@@ -1,0 +1,33 @@
+name: Lighthouse
+
+# A page budget that a person actually sees. The checks in scripts/check.mjs
+# measure bytes; this measures what a phone on a slow connection experiences.
+# It runs on demand and once a week rather than on every push, because it is
+# slow and because nothing here changes performance by accident any more.
+
+on:
+  schedule:
+    - cron: "19 7 * * 1"
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Audit the live site
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: |
+            https://onlybeachfronthomes.com/
+            https://onlybeachfronthomes.com/country/thailand/
+            https://onlybeachfronthomes.com/price/under-100k/
+            https://onlybeachfronthomes.com/es/costes/
+          configPath: ./.lighthouserc.json
+          uploadArtifacts: true
+          temporaryPublicStorage: true
