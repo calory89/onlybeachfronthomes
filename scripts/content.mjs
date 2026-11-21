@@ -1,0 +1,428 @@
+/* The written pages: the criterion, the method, the tables, the comparisons,
+   the FAQ, and the pages that say who we are and how we make money.
+   These are the pages that get linked to. The listings get found; the writing
+   is what makes someone trust the listings. */
+import { esc, slug, money, OWN, TYPES, BANDS, bandOf, typeOf, countryPath, listingPath, regionPath, bandPath, SITE, BRAND } from "./lib.mjs";
+
+const MAIL = "hello@onlybeachfronthomes.com";
+
+export function generateContent(ctx) {
+  const { INVENTORY, COSTS, OWN_RULES, REJECTED, layout, breadcrumbLD, grid, write, inv, countries, regions, cheapest } = ctx;
+  const H = ["/", "Home"];
+  const page = (url, label, title, desc, body, extra = []) => write(url, layout({
+    title, desc, canonical: url, crumbs: [H, [url, label]], body,
+    jsonld: [breadcrumbLD([H, [url, label]]), ...extra],
+  }));
+
+  /* ── the criterion: the whole reason the site exists ── */
+  page("/beachfront-criteria/", "Our criterion",
+    `What counts as beachfront, and what we reject | ${BRAND}`,
+    `Our test is one sentence: the seller's own page has to say the property is on the beach. Portal tags do not count, "5 minutes away" does not count, and a public road between the plot and the sand is a rejection.`,
+    `<h1>What counts as beachfront here</h1>
+<p class="lead">Every property index says it has beachfront listings. Almost none of them will tell you what they mean by it. Here is ours, in one sentence: <strong>the seller's own page has to say, in its own words, that the property is on the beach, the shore or the water.</strong></p>
+<h2>Why the seller's words and not the portal's tag</h2>
+<p>Large property portals let the person uploading a listing tick a "beachfront" box, and many of them also apply the tag automatically from a postcode or a development name. We have read hundreds of listings tagged beachfront whose own description said "a five-minute stroll to the sand". The tag is a filter for the portal's benefit, not a statement anyone will stand behind. The description is written by the agency that has to answer the phone when you arrive and find a dual carriageway in front of the house. So we quote the description and ignore the tag.</p>
+<h2>What we accept</h2>
+<ul class="plain">
+<li>"Absolute beachfront", "directly on the beach", "the sand is your garden", "frontline to the beach".</li>
+<li>A stated figure of beach frontage, such as "380 m frontage" or "over 100 metres of private beach".</li>
+<li>A description that puts the plot boundary at the water: "stretches from the main road directly to the beach".</li>
+<li>"Oceanfront" or "suspended over the ocean" on a rock shore, where there is no sand but the water is the boundary.</li>
+</ul>
+<h2>What we reject, however good the property is</h2>
+<ul class="plain">
+<li>"Five minutes from the beach", "walking distance", "a short stroll", "beach access nearby".</li>
+<li>"Sea views", "panoramic ocean views", "overlooking the bay". A view is not a frontage.</li>
+<li>"Almost on the beach", "one house back from the beach". We have seen both, word for word.</li>
+<li>A public road, a coastal road or a seawall between the plot and the sand, even when the seller still calls it beachfront.</li>
+<li>A marina or a lagoon berth sold as waterfront, where you reach the beach by boat.</li>
+<li>A listing whose only images are CGI renders, or a photo of the area rather than the property.</li>
+</ul>
+<h2>The road rule cost us a country</h2>
+<p>We researched Japan properly and published nothing. On the accessible Japanese coast, a public coastal road or a seawall runs between private plots and the water almost everywhere. The two strongest candidates we found were advertised as oceanfront and as beachfront, and both disclosed the coastal road in their own text, one of them in the same paragraph. Under this criterion they are rejections, so Japan has no listings here. We would rather cover 45 countries honestly than 46 with an asterisk.</p>
+<h2>Everything else we check before a listing goes up</h2>
+<ul class="plain">
+<li>The link answers, and it still shows that listing rather than a search page.</li>
+<li>The photo downloads as real image bytes from the seller's own page. A 225-byte placeholder is how fake inventory gets in.</li>
+<li>The price is the seller's, in the seller's currency, converted at a dated rate.</li>
+<li>What a foreigner can legally hold in that country, which is often not freehold.</li>
+<li>What it costs to close, which ranges from about 1% to 21% depending on the country.</li>
+</ul>
+<p><a class="btn" href="/rejected/">See what we turned down</a> <a class="btn ghost" href="/methodology/">Read the full method</a></p>`);
+
+  /* ── the rejections, published ── */
+  {
+    const url = "/rejected/";
+    page(url, "What we turned down",
+      `${REJECTED.length} properties that said beachfront and were not | ${BRAND}`,
+      `Published rejections: ${REJECTED.length} properties marketed as beachfront that failed our test, with the seller's own wording and the reason.`,
+      `<h1>${REJECTED.length} properties that called themselves beachfront</h1>
+<p class="lead">No index publishes its rejections. We do, because the rejections are the argument. Each of these was marketed as beachfront or waterfront, and each failed on the seller's own words.</p>
+<div class="tbl"><table><thead><tr><th>Property</th><th>Asking</th><th>Why it is not here</th></tr></thead><tbody>
+${REJECTED.map(r => `<tr><td>${esc(r.p)}</td><td>${esc(r.price)}</td><td>${esc(r.why)}</td></tr>`).join("")}
+</tbody></table></div>
+<p class="note" style="margin-top:18px">We name the property and the reason, never the individual agent. Several of these are good properties at fair prices. They are simply not on the beach, and this index only has one job.</p>
+<p><a href="/beachfront-criteria/">The criterion these failed</a></p>`);
+  }
+
+  /* ── closing costs, every country, one table ── */
+  {
+    const url = "/costs/";
+    const rows = countries.filter(c => COSTS[c]).sort((a, b) => COSTS[a].lo - COSTS[b].lo);
+    page(url, "Buying costs",
+      `What it costs to buy beachfront property, by country | ${BRAND}`,
+      `Acquisition costs for a foreign buyer in ${rows.length} countries, from about 1% to 21% of the price, with the components named.`,
+      `<h1>What you pay on top of the price</h1>
+<p class="lead">The asking price is not what leaves your account. Across the ${rows.length} countries in this index, a foreign buyer's acquisition costs run from about 1% to 21% of the price. On a $300,000 beachfront house that is the difference between $3,000 and $63,000, and almost nobody puts it in the brochure.</p>
+<div class="tbl"><table><thead><tr><th>Country</th><th>Cost to buy</th><th>On $300,000</th><th>Recurring</th></tr></thead><tbody>
+${rows.map(c => {
+        const x = COSTS[c], l = ctx.byCountry(c);
+        return `<tr><td><a href="${countryPath(c)}">${l[0] ? l[0].flag + " " : ""}${esc(c)}</a></td><td><strong>${x.lo}–${x.hi}%</strong></td><td>${money(Math.round(300000 * x.lo / 100))} to ${money(Math.round(300000 * x.hi / 100))}</td><td class="note">${esc(x.annual)}</td></tr>`;
+      }).join("")}
+</tbody></table></div>
+<h2>The expensive end, and why</h2>
+<p><strong>Seychelles, 10% to 21%.</strong> A non-Seychellois needs government sanction for every purchase, and the sanction duty is 12% of market value on a house or bare land. On a condominium unit the same duty is 1.5%, which is a difference worth understanding before you choose what to buy.</p>
+<p><strong>Mauritius, 11% to 13%.</strong> Registration duty for non-citizens went from 5% to 10% for deeds registered on or after 1 July 2026. Any guide still quoting 5% is out of date.</p>
+<p><strong>England, Australia.</strong> Both add a surcharge aimed at non-resident buyers on top of the ordinary duty, which is what pushes an otherwise mid-range jurisdiction up the table.</p>
+<h2>What these figures include</h2>
+<p>Transfer tax or stamp duty, notary and registration, legal fees, and any foreign-buyer surcharge or approval fee. They exclude the estate agent's commission wherever the seller customarily pays it, and they exclude what you may owe on the way out: several countries withhold a slice of the sale price from a non-resident seller and settle up later.</p>
+<p class="note">These are researched from tax authority publications and the large accounting firms' country summaries, not from agency marketing pages. They change, sometimes mid-year. Treat them as the number to check with a local notary, not as a quote.</p>
+<p><a href="/ownership/">And here is who can own what</a></p>`);
+  }
+
+  /* ── foreign ownership, every country ── */
+  {
+    const url = "/ownership/";
+    const groups = ["direct", "conditional", "structure"];
+    const titles = {
+      direct: "You can own it outright",
+      conditional: "You can own it, with conditions",
+      structure: "You cannot hold the land. A lease or a company can",
+    };
+    page(url, "Who can own what",
+      `Can a foreigner own beachfront property? By country | ${BRAND}`,
+      `What a foreign buyer can actually hold in ${OWN_RULES.length} countries: freehold, permit-gated freehold, or a lease or company structure because the land cannot be foreign-owned.`,
+      `<h1>What a foreigner can actually own</h1>
+<p class="lead">On a beachfront purchase this matters more than the price. In some of these countries you take exactly the same title as a citizen. In others the land cannot be foreign-owned at all, and what changes hands is a lease or a shareholding. We put every country in one of three buckets and say what the catch is.</p>
+${groups.map(g => {
+        const rows = OWN_RULES.filter(r => r[2] === g).sort((a, b) => a[1].localeCompare(b[1]));
+        if (!rows.length) return "";
+        const cls = g === "direct" ? "ok" : g === "conditional" ? "warn" : "crit";
+        return `<h2><span class="chip ${cls}">${esc(OWN[g][1])}</span> ${esc(titles[g])}</h2>
+<p class="note">${esc(OWN[g][2])}</p>
+<div class="tbl"><table><tbody>${rows.map(r => {
+          const has = countries.includes(r[1]);
+          return `<tr><td style="width:170px"><strong>${r[0]} ${has ? `<a href="${countryPath(r[1])}">${esc(r[1])}</a>` : esc(r[1])}</strong></td><td>${esc(r[3])}</td></tr>`;
+        }).join("")}</tbody></table></div>`;
+      }).join("")}
+<h2>Three traps that catch people on the coast specifically</h2>
+<p><strong>The coastal strip is often not for sale at all.</strong> Many countries reserve a band above the high-water mark as state land: a dune reserve, an admiralty reserve, a maritime zone. A plot can be genuinely beachfront and still stop short of the water on the title plan. Ask for the survey diagram, not the brochure.</p>
+<p><strong>Thresholds are set per state, not per country.</strong> Malaysia is the clearest case: the minimum price a foreigner must clear is set by each state, and a property priced below it simply cannot be sold to you, however willing both sides are.</p>
+<p><strong>A lease is not a short freehold.</strong> Where the answer is 50 or 99 years, read what happens at renewal and who decides. In Indonesia, Vietnam, Thailand and Zanzibar the structure is normal and workable, but it is a different asset from freehold and should be priced as one.</p>
+<p class="note">This is researched, published information, not legal advice, and we are not lawyers. Rules change and are applied locally. Use it to know which question to ask a notary in that country.</p>`);
+  }
+
+  /* ── FAQ with schema ── */
+  {
+    const url = "/faq/";
+    const top = countries.map(c => [c, ctx.byCountry(c).length]).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const qa = [
+      ["What makes a property beachfront on this site?",
+        `The seller's own page has to say so in its own words. A portal's beachfront tag does not count, "five minutes from the beach" does not count, and a public road between the plot and the sand is a rejection. We quote the sentence on every listing so you can judge it yourself.`],
+      ["What is the cheapest beachfront property you have?",
+        `${money(cheapest)}. There are ${inv.filter(p => p.usd < 100000).length} listings under $100,000 across the index. Anything cheaper than that which claims to be on the beach has, in our experience, turned out not to be.`],
+      ...top.map(([c]) => {
+        const r = OWN_RULES.find(x => x[1] === c);
+        return [`Can a foreigner buy beachfront property in ${c}?`, r ? r[3] : `See the ${c} page for what a foreign buyer can hold.`];
+      }),
+      ["How much does buying cost on top of the price?",
+        `Between about 1% and 21% of the price depending on the country. Seychelles and Mauritius are at the top, several Latin American and Balkan countries at the bottom. The full table, with the components named, is at /costs/.`],
+      ["Do you charge buyers anything?",
+        `No. There is no fee, no commission and no membership. We are not an estate agency and we do not represent the seller. Every listing links straight to whoever is selling it.`],
+      ["Are these listings still available?",
+        `Each one was live when we checked it, and the listing page shows that date. Property comes off the market without anyone telling us, so treat the link as the source of truth and tell us when one dies.`],
+      ["Can I list my beachfront property here?",
+        `Yes, if it passes the criterion. The form is at /submit/ and it asks for the three things we will not publish without: the sentence in your own listing that puts the property on the beach, a real photo, and a live link.`],
+    ];
+    page(url, "Questions",
+      `Beachfront property questions, answered | ${BRAND}`,
+      `What counts as beachfront, who can own it, what closing costs run to, and whether a foreigner can buy in Thailand, Indonesia, Greece and elsewhere.`,
+      `<h1>Questions we get</h1>
+${qa.map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join("")}
+<p class="note" style="margin-top:20px">Something missing? <a href="/contact/">Ask us</a> and the answer goes on this page.</p>`,
+      [{
+        "@context": "https://schema.org", "@type": "FAQPage",
+        mainEntity: qa.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+      }]);
+  }
+
+  /* ── country against country ── */
+  {
+    /* The pairs people actually weigh against each other, first. A pure
+       volume ranking produced eleven variations on Bulgaria, which is not
+       a comparison anybody was looking for. */
+    const WANTED = [
+      ["Thailand", "Indonesia"], ["Thailand", "Vietnam"], ["Thailand", "Malaysia"],
+      ["Indonesia", "Philippines"], ["Sri Lanka", "Thailand"],
+      ["Spain", "Portugal"], ["Greece", "Turkey"], ["Italy", "Croatia"],
+      ["Montenegro", "Albania"], ["Bulgaria", "Turkey"], ["Cyprus", "North Cyprus"],
+      ["Portugal", "Cape Verde"], ["Italy", "Greece"], ["Croatia", "Montenegro"],
+      ["Mexico", "Dominican Republic"], ["Brazil", "Colombia"], ["Panama", "Belize"],
+      ["Mauritius", "Seychelles"], ["Tanzania", "Mozambique"], ["Kenya", "Tanzania"],
+      ["South Africa", "Mozambique"], ["Egypt", "Turkey"], ["Morocco", "Spain"],
+      ["Australia", "New Zealand"], ["Fiji", "Philippines"],
+    ];
+    const ok = c => ctx.byCountry(c).length >= 1 && COSTS[c] && OWN_RULES.find(x => x[1] === c);
+    const chosen = WANTED.filter(([a, b]) => ok(a) && ok(b));
+    const have = new Set(chosen.map(p => p.join("|")));
+    const extra = [];
+    for (const r of regions) {
+      const cs = [...new Set(ctx.byRegion(r).map(p => p.country))].filter(c => ctx.byCountry(c).length >= 3 && ok(c)).sort();
+      for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) {
+        if (!have.has(`${cs[i]}|${cs[j]}`) && !have.has(`${cs[j]}|${cs[i]}`)) extra.push([cs[i], cs[j]]);
+      }
+    }
+    extra.sort((a, b) => (ctx.byCountry(b[0]).length + ctx.byCountry(b[1]).length) - (ctx.byCountry(a[0]).length + ctx.byCountry(a[1]).length));
+    chosen.push(...extra.slice(0, 10));
+    for (const [a, b] of chosen) {
+      const url = `/compare/${slug(a)}-vs-${slug(b)}/`;
+      const la = ctx.byCountry(a), lb = ctx.byCountry(b);
+      const ca = COSTS[a], cb = COSTS[b];
+      const ra = OWN_RULES.find(x => x[1] === a), rb = OWN_RULES.find(x => x[1] === b);
+      const row = (k, va, vb) => `<tr><th style="width:190px">${esc(k)}</th><td>${va}</td><td>${vb}</td></tr>`;
+      const crumbs = [H, ["/compare/", "Compare"], [url, `${a} vs ${b}`]];
+      write(url, layout({
+        title: `Buying beachfront in ${a} vs ${b} | ${BRAND}`,
+        desc: `${a} or ${b} for a beachfront purchase: what a foreigner can own, what closing costs run to, what is on the market and from how much.`,
+        canonical: url, crumbs,
+        body: `<h1>Beachfront in ${esc(a)} or ${esc(b)}</h1>
+<p class="lead">Two coasts, two legal systems. The honest comparison is not the price per square metre, it is what you end up holding and what it costs to get there.</p>
+<div class="tbl"><table><thead><tr><th></th><th>${la[0].flag} ${esc(a)}</th><th>${lb[0].flag} ${esc(b)}</th></tr></thead><tbody>
+${row("Listings here", la.length, lb.length)}
+${row("From", money(Math.min(...la.map(p => p.usd))), money(Math.min(...lb.map(p => p.usd))))}
+${row("To", money(Math.max(...la.map(p => p.usd))), money(Math.max(...lb.map(p => p.usd))))}
+${row("Cost to buy", `${ca.lo}–${ca.hi}%`, `${cb.lo}–${cb.hi}%`)}
+${row("Recurring", `<span class="note">${esc(ca.annual)}</span>`, `<span class="note">${esc(cb.annual)}</span>`)}
+${row("Foreign ownership", `<span class="chip ${ra[2] === "direct" ? "ok" : ra[2] === "conditional" ? "warn" : "crit"}">${esc(OWN[ra[2]][1])}</span>`, `<span class="chip ${rb[2] === "direct" ? "ok" : rb[2] === "conditional" ? "warn" : "crit"}">${esc(OWN[rb[2]][1])}</span>`)}
+</tbody></table></div>
+<h2>${esc(a)}: what you can hold</h2><p>${esc(ra[3])}</p>
+<h2>${esc(b)}: what you can hold</h2><p>${esc(rb[3])}</p>
+<h2>On the market in ${esc(a)}</h2>${grid(la.slice(0, 6))}
+<h2>On the market in ${esc(b)}</h2>${grid(lb.slice(0, 6))}
+<p style="margin-top:18px"><a href="${countryPath(a)}">Everything in ${esc(a)}</a> · <a href="${countryPath(b)}">Everything in ${esc(b)}</a> · <a href="/costs/">All closing costs</a></p>`,
+        jsonld: [breadcrumbLD(crumbs)],
+      }));
+    }
+    page("/compare/", "Compare",
+      `Compare beachfront markets country by country | ${BRAND}`,
+      `Side-by-side comparisons of beachfront buying: ownership, closing costs, price range and what is actually for sale.`,
+      `<h1>Compare two coasts</h1>
+<p class="lead">What a foreigner can hold, what closing costs run to, and what is actually on the market.</p>
+<ul class="plain">${chosen.map(([a, b]) => `<li><a href="/compare/${slug(a)}-vs-${slug(b)}/">${esc(a)} vs ${esc(b)}</a></li>`).join("")}</ul>`);
+  }
+
+  /* ── method ── */
+  page("/methodology/", "How we check",
+    `How every listing here is checked | ${BRAND}`,
+    `The method: the seller's own wording, a real downloaded photo, a link that answers, a dated price, and the foreign-ownership position. Published so you can audit it.`,
+    `<h1>How a listing gets here</h1>
+<p class="lead">Published in full, dated, and applied the same way to every listing. If we have broken our own rule somewhere, this page is what you use to hold us to it.</p>
+<h2>1. The beachfront test</h2>
+<p>The seller's own page must say the property is on the beach, the shore or the water. We copy the sentence verbatim onto the listing page and name where we read it. Portal tags, filter checkboxes and category labels are never used as evidence. <a href="/beachfront-criteria/">The full criterion, with the wording we accept and reject, is here.</a></p>
+<h2>2. The link has to answer</h2>
+<p>Every listing URL is fetched. A status code alone is not enough: some portals return a cheerful 200 for a dead listing and quietly redirect you to a regional search page, so we also confirm the page still carries that listing's own reference. A listing whose link stops answering gets marked, then removed.</p>
+<h2>3. The photo has to be real</h2>
+<p>The lead image is downloaded and inspected. It has to be real image bytes of a sensible size from the seller's own page. A 225-byte placeholder, a logo, a map, a stock shot of the region or a CGI render of an unbuilt project all fail. Where a render or an area shot is the only image a seller has, we either leave the property out or say so on the page.</p>
+<h2>4. The price is the seller's</h2>
+<p>We publish the seller's asking price in the seller's own currency, plus a US dollar conversion at a dated mid-market rate. We never adjust, estimate or "from" a price. Where a seller states two prices that disagree, we say so on the listing rather than pick the flattering one.</p>
+<h2>5. Ownership and costs before anything else</h2>
+<p>For every country we establish what a foreign buyer can legally hold and what the acquisition costs are, from tax authority publications and the large accounting firms' country summaries rather than agency marketing. Where a figure cannot be confirmed, it is left out. A missing number is recoverable; a wrong one published to a buyer is not.</p>
+<h2>What we will not do</h2>
+<ul class="plain">
+<li>No invented scarcity. No "only two left", no countdowns, no "prices rising".</li>
+<li>No projected returns, rental yields or appreciation forecasts. We do not know them and neither does anyone selling you one.</li>
+<li>No paid position in the ordinary results. Where something is paid for, it says so on the item.</li>
+<li>No listing without a photo and a working link, whatever it would add to the count.</li>
+</ul>
+<h2>Mistakes</h2>
+<p>We have made them and published them. The site ran for three months with every photo returning a 404 and every outbound seller link broken by a careless find-and-replace, and separately the page metadata told Google the index held 127 listings while it actually held 149. Both are fixed, and both are now checked automatically on every build, which is the only kind of fix that lasts. If you find another, <a href="/contact/">tell us</a>.</p>`);
+
+  /* ── about, money, agencies, submit, contact, changelog, press ── */
+  page("/about/", "Who runs this",
+    `Who runs ${BRAND}`,
+    `An independent index of beachfront property. Not an agency, no commission from buyers, and every claim quoted from the seller.`,
+    `<h1>Who runs this</h1>
+<p class="lead">${BRAND} is an independent index of property that is actually on the beach. It is run from Spain by Carlos de Ory, and it is small on purpose.</p>
+<h2>Why it exists</h2>
+<p>Search for beachfront property and you get tens of thousands of results, most of which are not on the beach. The word has been worn out by portals that apply it as a tag and by agencies that stretch it to mean "near the sea". There was no index anywhere that would commit to a definition and show its evidence. This is that index.</p>
+<h2>What it is not</h2>
+<p>Not an estate agency. We do not hold instructions, we do not represent sellers, we take no commission from buyers, and we have no interest in which property you choose. Every listing sends you straight to whoever is selling it.</p>
+<h2>How it is built</h2>
+<p>The whole index is a repository: the inventory, the photos and the code live in version control, and the site rebuilds on every change. Nothing is edited live and nothing is uploaded by hand. A set of automated refusals blocks the publish if a photo is missing, a link is not a real external URL, the cheapest listing is not the one we claim, or the page metadata disagrees with the inventory.</p>
+<h2>Get in touch</h2>
+<p><a href="/contact/">Use the form</a>, or write to ${MAIL}. If you are an agency, <a href="/for-agencies/">start here</a>.</p>`);
+
+  page("/how-we-make-money/", "How we make money",
+    `How ${BRAND} makes money`,
+    `Stated plainly: no fee to buyers, no commission, no display advertising, and anything paid for is labelled on the item itself.`,
+    `<h1>How we make money</h1>
+<p class="lead">Stated plainly, because an index that hides this is telling you something.</p>
+<h2>What buyers pay: nothing</h2>
+<p>No fee, no membership, no commission, no charge for an introduction. You click through to the seller and we are out of the transaction.</p>
+<h2>What we do and will charge for</h2>
+<ul class="plain">
+<li><strong>Agency subscriptions.</strong> An agency can pay to manage its own listings and receive the enquiries they generate.</li>
+<li><strong>Featured placement.</strong> A listing can be paid into a featured slot. Where that happens it is labelled as paid, on the item, every time it appears.</li>
+<li><strong>Market reports.</strong> As the price history behind the index grows, the analysis will be sold.</li>
+<li><strong>Sponsored country guides.</strong> A lawyer or notary in a country can sponsor its guide. The sponsorship is disclosed and does not change what the guide says.</li>
+</ul>
+<h2>What we will not do</h2>
+<ul class="plain">
+<li>No display advertising. It would pay less than it costs us in credibility.</li>
+<li>No paid position in the ordinary results, and no removing a competitor's listing for money.</li>
+<li>No selling your email address or your enquiry to a list of agents.</li>
+<li>No referral fee that is not written down and disclosed on the listing it applies to.</li>
+</ul>
+<p class="note">If you ever see a paid item here that is not labelled, that is a mistake and we want to know: ${MAIL}.</p>`);
+
+  page("/for-agencies/", "For agencies",
+    `List beachfront property with ${BRAND}`,
+    `What we require from an agency listing, what you get, and why your own wording is what we publish as evidence.`,
+    `<h1>For agencies and developers</h1>
+<p class="lead">We publish property that is on the beach, and we publish your own words as the proof. If your inventory is genuinely on the shore, this is the cheapest qualified traffic you will find, because nobody arrives here by accident.</p>
+<h2>What we require</h2>
+<ul class="plain">
+<li>A sentence in your own listing that puts the property on the beach, the shore or the water. We quote it and credit you. If your description only says "sea views", we cannot take the listing.</li>
+<li>A real photograph of the property, hosted on your own page. Renders alone are not enough.</li>
+<li>A live listing URL that keeps answering.</li>
+<li>The asking price, in your currency, and whether a foreign buyer can hold it.</li>
+</ul>
+<h2>What you get</h2>
+<ul class="plain">
+<li>Your agency named on the listing, with a direct link to your page.</li>
+<li>A page of your own on this site for every property, indexable and linked from its country, region and price band.</li>
+<li>Enquiries sent to you, not sold to a panel of competitors.</li>
+<li>No commission share and no exclusivity.</li>
+</ul>
+<h2>What we will not do for you</h2>
+<p>We will not call a property beachfront because the brochure does. We will not remove the note where a listing is missing something material, such as a tenure that is not stated or a photo that is a render. And we will not take a listing down because a competitor paid us to.</p>
+<p><a class="btn" href="/submit/">Submit a property</a> <a class="btn ghost" href="/contact/">Talk to us first</a></p>
+<p class="note">Writing from an agency? ${MAIL} reaches us directly.</p>`);
+
+  page("/changelog/", "What changed",
+    `What changed on ${BRAND}`,
+    `Listings added, countries covered and fixes made, in date order.`,
+    `<h1>What changed</h1>
+<p class="lead">Every listing that goes in or out, and every fix worth knowing about. Kept because an index that quietly rewrites itself is not an index.</p>
+<h2>22 November 2026</h2>
+<ul class="plain">
+<li>The whole site became indexable: a page per listing, per country, per region, per price band and per type, where before there was a single URL for the entire index.</li>
+<li>Published the criterion, the method, the rejections, the closing-cost table and the ownership table as pages of their own.</li>
+</ul>
+<h2>21 November 2026</h2>
+<ul class="plain">
+<li>Added 16 listings across Vietnam, Thailand, Malaysia, Mozambique, Mauritius, South Africa, Tanzania and Seychelles. ${inv.length} listings, ${countries.length} countries.</li>
+<li>Added 22 listings across Montenegro, Malta, Cyprus, North Cyprus, France, England, Ireland, Norway, Denmark, Portugal, Fiji, New Zealand and Australia. Oceania became a region.</li>
+<li>Fixed the page metadata, which had been telling search engines the index held 127 listings since August. It is now generated from the inventory and the build refuses to publish if the two disagree.</li>
+<li>Researched Japan and published nothing from it, on the coastal-road rule.</li>
+</ul>
+<h2>Earlier in 2026</h2>
+<ul class="plain">
+<li>Repaired every photo on the site: all of them had been returning a 404 and the pages were drawing a fallback illustration instead.</li>
+<li>Repaired every outbound seller link, which a global find-and-replace had prefixed with our own domain.</li>
+<li>Moved the whole site into version control with an automated build and a set of refusals, so neither of those can happen again unnoticed.</li>
+</ul>`);
+
+  page("/press/", "Press",
+    `Press and data: ${BRAND}`,
+    `Figures, definitions and datasets a journalist can use, with attribution.`,
+    `<h1>Press and data</h1>
+<p class="lead">Everything on this page is free to use with a link back. If you need a figure that is not here, ask: ${MAIL}.</p>
+<h2>The index today</h2>
+<div class="kv">
+<div><div class="k">Listings</div><div class="v">${inv.length}</div></div>
+<div><div class="k">Countries</div><div class="v">${countries.length}</div></div>
+<div><div class="k">Regions</div><div class="v">${regions.length}</div></div>
+<div><div class="k">Cheapest proven beachfront</div><div class="v">${money(cheapest)}</div></div>
+<div><div class="k">Under $100,000</div><div class="v">${inv.filter(p => p.usd < 100000).length} listings</div></div>
+<div><div class="k">Published rejections</div><div class="v">${REJECTED.length}</div></div>
+</div>
+<h2>Findings worth quoting</h2>
+<p><strong>Closing costs on a beachfront purchase vary by a factor of twenty.</strong> From about 1% of the price in the cheapest jurisdictions to 21% in Seychelles, where a non-citizen pays 12% sanction duty on a house but only 1.5% on a condominium unit.</p>
+<p><strong>In ${OWN_RULES.filter(r => r[2] === "structure").length} of the ${OWN_RULES.length} countries we cover, a foreigner cannot own the land at all.</strong> What changes hands is a lease or a company, and buyers routinely do not know this until a deposit is already paid.</p>
+<p><strong>Japan has no accessible private beachfront to speak of.</strong> A public coastal road or seawall runs between private plots and the water on essentially all of the reachable coast. Two listings marketed as oceanfront and beachfront both disclosed the road in their own text.</p>
+<p><strong>The word beachfront is applied by portals, not sellers.</strong> Of the properties we examined and rejected, the most common failure was a portal tag contradicted by the seller's own description.</p>
+<h2>Data</h2>
+<p><a href="/listings.json">Every listing as JSON</a> · <a href="/feed.xml">RSS of new listings</a> · <a href="/costs/">Closing costs by country</a> · <a href="/ownership/">Foreign ownership by country</a></p>
+<p class="note">Use requires attribution to ${BRAND} with a link. The prices and descriptions belong to the sellers and are quoted; the research, the structure and the rejections are ours.</p>`);
+
+  /* ── forms: contact and submit ── */
+  page("/contact/", "Contact",
+    `Contact ${BRAND}`,
+    `Ask about a listing, report a problem, or tell us about a property on the beach.`,
+    `<h1>Get in touch</h1>
+<p class="lead">A real person reads these. We aim to answer within two working days.</p>
+<form class="card" method="post" action="/api/lead" id="leadform">
+<input type="hidden" name="kind" value="contact">
+<input type="hidden" name="ref" id="leadref" value="">
+<p><label>Your name<br><input name="name" required style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
+<p><label>Email<br><input name="email" type="email" required style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
+<p><label>What do you need?<br><textarea name="message" rows="5" required style="width:100%;max-width:560px;padding:9px;border:1px solid var(--line2);border-radius:9px"></textarea></label></p>
+<p><label><input type="checkbox" name="alerts" value="1"> Email me when a listing matching my interest is added</label></p>
+<p><button class="btn" type="submit">Send</button></p>
+<p class="note" id="leadmsg"></p>
+</form>
+<p class="note">Prefer email? ${MAIL}. We do not publish a phone number and we never pass your details to an agency without asking you first.</p>
+<script>
+(function(){var f=document.getElementById("leadform"),m=document.getElementById("leadmsg");
+var r=new URLSearchParams(location.search).get("ref");if(r)document.getElementById("leadref").value=r;
+f.addEventListener("submit",function(e){e.preventDefault();m.textContent="Sending...";
+fetch("/api/lead",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(f)))})
+.then(function(x){return x.json()}).then(function(j){
+if(j&&j.ok){f.innerHTML='<h3 style="margin-top:0">Thank you.</h3><p>We have it, and we will come back to you by email.</p>';}
+else{m.innerHTML='That did not go through. Please write to <a href="mailto:${MAIL}">${MAIL}</a> instead.';}
+}).catch(function(){m.innerHTML='That did not go through. Please write to <a href="mailto:${MAIL}">${MAIL}</a> instead.';});
+});})();
+</script>`);
+
+  page("/submit/", "Submit a property",
+    `Submit a beachfront property | ${BRAND}`,
+    `Propose a listing. We need the sentence in your own page that puts it on the beach, a real photo and a live link.`,
+    `<h1>Submit a property</h1>
+<p class="lead">Owners, agencies and developers. Free, and reviewed by a person against <a href="/beachfront-criteria/">the criterion</a> before anything is published.</p>
+<form class="card" method="post" action="/api/lead" id="subform">
+<input type="hidden" name="kind" value="submission">
+<p><label>Listing URL<br><input name="url" type="url" required placeholder="https://..." style="width:100%;max-width:520px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
+<p><label>Where is it? Town, region, country<br><input name="loc" required style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
+<p><label>Asking price, in your currency<br><input name="price" required style="width:100%;max-width:260px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
+<p><label>The sentence in your own listing that says it is on the beach<br><textarea name="evidence" rows="3" required placeholder="Copy it word for word. We will quote it." style="width:100%;max-width:560px;padding:9px;border:1px solid var(--line2);border-radius:9px"></textarea></label></p>
+<p><label>Direct link to a photo of the property<br><input name="photo" type="url" required placeholder="https://.../photo.jpg" style="width:100%;max-width:520px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
+<p><label>What can a foreign buyer hold? Freehold, lease, company, not sure<br><input name="tenure" style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
+<p><label>Your name and agency<br><input name="name" required style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
+<p><label>Email<br><input name="email" type="email" required style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
+<p><button class="btn" type="submit">Submit for review</button></p>
+<p class="note" id="submsg"></p>
+</form>
+<h2>What happens next</h2>
+<p>We fetch your link, download the photo and check your sentence against the criterion. If it passes it goes up with your agency credited. If it does not, we tell you why, and the usual reason is that the description says "sea views" rather than putting the property on the sand. There is no charge either way.</p>
+<script>
+(function(){var f=document.getElementById("subform"),m=document.getElementById("submsg");
+f.addEventListener("submit",function(e){e.preventDefault();m.textContent="Sending...";
+fetch("/api/lead",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(f)))})
+.then(function(x){return x.json()}).then(function(j){
+if(j&&j.ok){f.innerHTML='<h3 style="margin-top:0">Got it.</h3><p>We will check it and come back to you by email.</p>';}
+else{m.innerHTML='That did not go through. Please send it to <a href="mailto:${MAIL}">${MAIL}</a> instead.';}
+}).catch(function(){m.innerHTML='That did not go through. Please send it to <a href="mailto:${MAIL}">${MAIL}</a> instead.';});
+});})();
+</script>`);
+
+  /* ── 404 ── */
+  write("/404.html", layout({
+    title: `Not found | ${BRAND}`, desc: "That page is not here.", canonical: "/404.html", noindex: true,
+    body: `<h1>That page is not here</h1>
+<p class="lead">A listing that has been sold or withdrawn is taken down, and old links sometimes point at one.</p>
+<p><a class="btn" href="/">Search all ${inv.length} listings</a> <a class="btn ghost" href="/countries/">Browse by country</a></p>
+<h2>Or start here</h2>
+<p><a href="/price/under-100k/">Beachfront under $100,000</a> · <a href="/type/villas/">Villas</a> · <a href="/type/land/">Land</a> · <a href="/costs/">Closing costs by country</a> · <a href="/ownership/">Who can own what</a></p>`,
+  }), { inSitemap: false });
+}

@@ -79,3 +79,80 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
     console.log(`head matches the inventory: ${n} listings · ${c} countries`);
   }
 }
+
+/* ─────────────────────────────────────────────────────────────────────
+   7 to 12 — the static pages. From 22 November 2026 the site is not one
+   page any more: there is a page per listing, country, region, price band
+   and type. These refusals are what keep 275 pages honest. */
+{
+  const pub = path.join(root, "public");
+  const fail2 = [];
+  const pages = [];
+  (function walk(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith(".html")) pages.push(p);
+    }
+  })(pub);
+
+  /* 7 — no unsubstituted placeholder may reach a visitor */
+  for (const f of pages) {
+    const h = fs.readFileSync(f, "utf8");
+    const left = h.match(/\{\{[A-Z_]+\}\}/g);
+    if (left) fail2.push(`${f.replace(pub, "")} still has ${[...new Set(left)].join(", ")}`);
+  }
+
+  /* 8 — every internal link has to resolve to a file we actually wrote */
+  const broken = new Map();
+  for (const f of pages) {
+    const h = fs.readFileSync(f, "utf8");
+    for (const m of h.matchAll(/href="(\/[^"#?]*)/g)) {
+      const u = m[1];
+      if (u.startsWith("/api/")) continue;
+      const t = u.endsWith("/") ? path.join(pub, u, "index.html") : path.join(pub, u);
+      if (!fs.existsSync(t)) broken.set(u, (broken.get(u) || 0) + 1);
+    }
+  }
+  if (broken.size) fail2.push(`${broken.size} internal link(s) go nowhere: ${[...broken.keys()].slice(0, 6).join(", ")}`);
+
+  /* 9 — every listing must have its own page, or it is invisible to search */
+  const invM2 = fs.readFileSync(path.join(pub, "index.html"), "utf8").match(/const INVENTORY = (\[[\s\S]*?\]);\n/);
+  if (invM2) {
+    const inv2 = JSON.parse(invM2[1]);
+    const sl = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70);
+    const noPage = inv2.filter(p => !fs.existsSync(path.join(pub, "home", sl(p.country), `${sl(p.name)}-${p.id}`, "index.html")));
+    if (noPage.length) fail2.push(`${noPage.length} listing(s) have no page of their own: ${noPage.slice(0, 3).map(p => p.name).join(", ")}`);
+    if (pages.length < inv2.length) fail2.push(`only ${pages.length} pages for ${inv2.length} listings`);
+  }
+
+  /* 10 — the sitemap may not promise a page that does not exist */
+  for (const sm of ["sitemap-homes.xml", "sitemap-pages.xml"]) {
+    const f = path.join(pub, sm);
+    if (!fs.existsSync(f)) { fail2.push(`${sm} was not written`); continue; }
+    const locs = [...fs.readFileSync(f, "utf8").matchAll(/<loc>https:\/\/onlybeachfronthomes\.com([^<]*)<\/loc>/g)].map(m => m[1]);
+    const ghosts = locs.filter(u => !fs.existsSync(u.endsWith("/") ? path.join(pub, u, "index.html") : path.join(pub, u)));
+    if (ghosts.length) fail2.push(`${sm} lists ${ghosts.length} page(s) that were not written: ${ghosts.slice(0, 3).join(", ")}`);
+    if (!locs.length) fail2.push(`${sm} is empty`);
+  }
+
+  /* 11 — a page budget, so the site does not quietly get heavy */
+  const over = pages
+    .map(f => [f.replace(pub, ""), fs.statSync(f).size])
+    .filter(([f, s]) => f === "/index.html" ? s > 600 * 1024 : s > 160 * 1024);
+  if (over.length) fail2.push(`page budget exceeded: ${over.map(([f, s]) => `${f} ${(s / 1024).toFixed(0)}KB`).join(", ")}`);
+
+  /* 12 — the open dataset and the feed have to be valid */
+  try { JSON.parse(fs.readFileSync(path.join(pub, "listings.json"), "utf8")) }
+  catch (e) { fail2.push("listings.json is not valid JSON: " + e.message) }
+  if (!fs.existsSync(path.join(pub, "feed.xml"))) fail2.push("feed.xml was not written");
+  if (!/Sitemap: https:\/\/onlybeachfronthomes\.com\/sitemap\.xml/.test(fs.readFileSync(path.join(pub, "robots.txt"), "utf8")))
+    fail2.push("robots.txt does not point at the sitemap");
+
+  if (fail2.length) {
+    console.error("\nBUILD REFUSED:");
+    fail2.forEach(f => console.error("  ✗ " + f));
+    process.exit(1);
+  }
+  console.log(`static side: ${pages.length} pages, every internal link resolves, every listing has a page`);
+}

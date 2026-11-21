@@ -643,6 +643,7 @@ html[data-theme="dark"] .t-new{color:#68d268}
       <button data-nav="agents">For agents</button>
       <button data-nav="panel">Panel</button>
     </nav>
+    <a class="btno sm" href="/map/" style="text-decoration:none">◉ Map</a>
     <button class="btno sm" id="submitBtn">＋ List a home</button>
     <select class="ctl" id="cur" title="Currency" aria-label="Display currency"><option>USD</option><option>EUR</option><option>GBP</option></select>
     <button class="ctl" id="units" title="Units" aria-label="Switch between square metres and square feet">m²</button>
@@ -840,10 +841,15 @@ html[data-theme="dark"] .t-new{color:#68d268}
     <div><b>Buyers</b>
       <a href="#" data-nav="panel">Saved listings</a><a href="#" data-nav="panel">Saved searches &amp; alerts</a>
       <a href="#" id="fBounty">Found something cheaper?</a></div>
+    <div><b>Read before you buy</b>
+      <a href="/map/">Map of every listing</a><a href="/countries/">All {{COUNTRIES}} countries</a>
+      <a href="/costs/">What buying costs, by country</a><a href="/ownership/">Who can own what</a>
+      <a href="/beachfront-criteria/">What counts as beachfront</a><a href="/rejected/">What we turned down</a>
+      <a href="/faq/">Questions</a><a href="/press/">Press and data</a></div>
   </div>
   <div class="fl3">onlybeachfronthomes.com</div>
-  <div>A marketplace for beachfront property only. Listings are contributed by owners, agents and developers and checked against the five rules before they go live; each links straight to its original source and this site takes no commission on any sale. Inventory last verified 27 July 2026 — 127 listings across 27 countries. Currency conversion at July 2026 mid-market rates, shown for comparison only. Nothing here is legal, tax or investment advice — coastal-zone rules and transfer taxes change, so use a local lawyer with no relationship to the seller.
-  <br><br><i>Accounts and listing submission are not live yet: sign-in and the add-a-listing form run entirely in your browser, so nothing is sent anywhere and nothing is stored on our side. Your shortlist, saved searches and preferences are kept on this device only.</i></div>
+  <div>A marketplace for beachfront property only. Listings are contributed by owners, agents and developers and checked against the five rules before they go live; each links straight to its original source and this site takes no commission on any sale. Inventory last checked {{TODAY}}: {{COUNT}} listings across {{COUNTRIES}} countries, from {{CHEAPEST}}. Currency conversion at July 2026 mid-market rates, shown for comparison only. Nothing here is legal, tax or investment advice — coastal-zone rules and transfer taxes change, so use a local lawyer with no relationship to the seller.
+  <br><br><i>Your shortlist, saved searches and preferences are kept on this device only, in this browser. Sign-in is not live yet. Submitting a property and contacting us are: both forms reach a person, at <a href="/submit/">/submit/</a> and <a href="/contact/">/contact/</a>.</i></div>
 </div></footer>
 
 <div class="scrim" id="scrim"></div>
@@ -2060,6 +2066,19 @@ function decorateDrawer(p){
   const pv=$("drPrev"),nx=$("drNext");
   if(pv)pv.disabled=i<=0;
   if(nx)nx.disabled=i<0||i>=a.length-1;
+
+  /* 101 · the listing's own page, which is what search engines index */
+  {
+    let pl=hd.querySelector(".drperma");
+    const own="/home"+"/"+slug(p.country)+"/"+slug(p.name)+"-"+p.id+"/";
+    if(!pl){
+      pl=document.createElement("a");pl.className="drperma btno sm";
+      pl.style.cssText="text-decoration:none;margin-left:8px";
+      hd.appendChild(pl);
+    }
+    pl.href=own;pl.textContent="Its own page ↗";
+    pl.title="Open this listing as a page of its own, with the costs, the ownership rule and the proof";
+  }
 
   /* 57-64 · action row */
   if(!body.querySelector(".dracts")){

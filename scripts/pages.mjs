@@ -1,0 +1,346 @@
+/* Generates every static page on the site from src/data.js.
+   Until 22 November 2026 the whole marketplace lived at one URL, with the
+   listings behind #/home/<id>. A hash is not a page: Google saw one page for
+   165 listings. This file turns the inventory into real, indexable pages. */
+import fs from "node:fs";
+import path from "node:path";
+import {
+  esc, slug, money, OWN, TYPES, BANDS, bandOf, typeOf,
+  listingPath, countryPath, regionPath, bandPath, typePath,
+  SITE, BRAND, CSS,
+} from "./lib.mjs";
+
+/* ─────────── page shell ─────────── */
+
+const NAV = [
+  ["/", "Search"],
+  ["/map/", "Map"],
+  ["/countries/", "Countries"],
+  ["/costs/", "Buying costs"],
+  ["/ownership/", "Who can own"],
+  ["/beachfront-criteria/", "Our criterion"],
+];
+
+function layout({ title, desc, canonical, body, jsonld = [], crumbs = [], image, noindex = false }) {
+  const og = image ? (image.startsWith("http") ? image : SITE + image) : SITE + "/img/social.jpg";
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${esc(SITE + canonical)}">
+${noindex ? '<meta name="robots" content="noindex,follow">\n' : ""}<meta name="theme-color" content="#08213f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${BRAND}">
+<meta property="og:url" content="${esc(SITE + canonical)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="${esc(og)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${esc(og)}">
+<link rel="stylesheet" href="/site.css">
+<link rel="alternate" type="application/rss+xml" title="New beachfront listings" href="/feed.xml">
+${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join("\n")}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav"><div class="wrap"><div class="navrow">
+<a class="logo" href="/">Only<span>Beachfront</span>Homes</a>
+<nav class="navlinks">${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</nav>
+</div></div></header>
+<main id="main"><div class="wrap">
+${crumbs.length ? `<nav class="crumbs">${crumbs.map((c, i) => i === crumbs.length - 1 ? esc(c[1]) : `<a href="${c[0]}">${esc(c[1])}</a>`).join(" › ")}</nav>` : ""}
+${body}
+</div></main>
+<footer class="ft"><div class="wrap">
+<div class="ftgrid">
+<div><h4>${BRAND}</h4><p class="note">A marketplace for beachfront property only. Every listing quotes the seller's own words proving the sea is in front of it.</p></div>
+<div><h4>Browse</h4>${["/countries/", "/map/", "/price/under-100k/", "/type/villas/", "/type/land/"].map(h => `<div><a href="${h}">${h.replace(/\//g, " ").trim().replace(/-/g, " ")}</a></div>`).join("")}</div>
+<div><h4>Know before you buy</h4><div><a href="/costs/">Buying costs by country</a></div><div><a href="/ownership/">Who can own what</a></div><div><a href="/faq/">Questions</a></div><div><a href="/rejected/">What we turned down</a></div></div>
+<div><h4>About</h4><div><a href="/about/">Who runs this</a></div><div><a href="/methodology/">How we check</a></div><div><a href="/how-we-make-money/">How we make money</a></div><div><a href="/for-agencies/">For agencies</a></div><div><a href="/submit/">Submit a property</a></div><div><a href="/contact/">Contact</a></div></div>
+</div>
+<p class="note" style="margin-top:22px">We are not an estate agency. We do not represent sellers and we take no commission from buyers. Every price and every claim on a listing page is the seller's, quoted and dated, with a link to where we read it.</p>
+</div></footer>
+</body>
+</html>`;
+}
+
+const breadcrumbLD = crumbs => ({
+  "@context": "https://schema.org", "@type": "BreadcrumbList",
+  itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c[1], item: SITE + c[0] })),
+});
+
+/* ─────────── reusable blocks ─────────── */
+
+const tile = p => `<article class="tile">
+<a href="${listingPath(p)}" tabindex="-1" aria-hidden="true"><img src="/${p.img}" alt="${esc(p.type + " on the beach at " + p.loc)}" width="380" height="253" loading="lazy" decoding="async"></a>
+<div class="tb">
+<h3 class="tn"><a href="${listingPath(p)}">${esc(p.name)}</a></h3>
+<p class="tl">${p.flag} ${esc(p.loc)}</p>
+<p class="tp">${money(p.usd)}${p.local && !/^from/i.test(p.local) ? ` <span class="note">${esc(p.local)}</span>` : ""}</p>
+</div></article>`;
+
+const grid = list => `<div class="grid">${list.map(tile).join("")}</div>`;
+
+function costBlock(country, COSTS) {
+  const c = COSTS[country];
+  if (!c) return "";
+  return `<h2>What it costs to buy in ${esc(country)}</h2>
+<p>On top of the asking price, a foreign buyer should expect <strong>${c.lo}% to ${c.hi}%</strong> in acquisition costs.</p>
+<ul class="plain">${c.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
+<p class="note">Recurring: ${esc(c.annual)}</p>`;
+}
+
+function ownBlock(country, OWN_RULES) {
+  const r = OWN_RULES.find(x => x[1] === country);
+  if (!r) return "";
+  const [, , kind, text] = r;
+  const [, label] = OWN[kind];
+  const cls = kind === "direct" ? "ok" : kind === "conditional" ? "warn" : "crit";
+  return `<h2>What a foreigner can actually own in ${esc(country)}</h2>
+<p><span class="chip ${cls}">${esc(label)}</span></p>
+<p>${esc(text)}</p>`;
+}
+
+/* ─────────── the generator ─────────── */
+
+export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED }) {
+  const out = [];              /* every path written, for the sitemap */
+  const write = (urlPath, html, { inSitemap = true, lastmod } = {}) => {
+    const file = urlPath.endsWith("/") ? path.join(root, "public", urlPath, "index.html") : path.join(root, "public", urlPath);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, html);
+    if (inSitemap) out.push({ loc: urlPath, lastmod });
+  };
+
+  const inv = INVENTORY.slice().sort((a, b) => a.usd - b.usd);
+  const countries = [...new Set(inv.map(p => p.country))].sort();
+  const regions = [...new Set(inv.map(p => p.region))].sort();
+  const byCountry = c => inv.filter(p => p.country === c);
+  const byRegion = r => inv.filter(p => p.region === r);
+  const cheapest = Math.min(...inv.map(p => p.usd));
+  const today = new Date().toISOString().slice(0, 10);
+  const liveTypes = new Set(TYPES.filter(t => inv.filter(p => typeOf(p)?.slug === t.slug).length >= 2).map(t => t.slug));
+  const lastmodOf = p => p.added || today;
+
+  /* one stylesheet for the whole static side */
+  fs.writeFileSync(path.join(root, "public/site.css"), CSS);
+
+  /* ── 1. a page per listing ── */
+  for (const p of inv) {
+    const url = listingPath(p);
+    const band = bandOf(p), ty = typeOf(p);
+    const cost = COSTS[p.country];
+    const rule = OWN_RULES.find(x => x[1] === p.country);
+    const [icon, ownLabel, ownExplain] = OWN[p.own] || OWN.conditional;
+    const allIn = cost ? Math.round(p.usd * (1 + (cost.lo + cost.hi) / 200)) : null;
+    const similar = inv.filter(x => x.id !== p.id && (x.country === p.country || bandOf(x).slug === band.slug)).slice(0, 3);
+    const crumbs = [["/", "Home"], [regionPath(p.region), p.region], [countryPath(p.country), p.country], [url, p.name]];
+    const title = `${p.name} — ${money(p.usd)} | ${BRAND}`;
+    const desc = `${p.type} on the beach at ${p.loc}, ${p.country}, ${money(p.usd)}. ${p.evid.slice(0, 95)}`;
+
+    const facts = [
+      ["Price", `${money(p.usd)}${p.local ? ` · ${p.local}` : ""}`],
+      ["Type", p.type],
+      p.bd ? ["Bedrooms", p.bd] : null,
+      p.ba ? ["Bathrooms", p.ba] : null,
+      p.built ? ["Built", `${p.built} m²`] : null,
+      p.land ? ["Plot", `${p.land} m²`] : null,
+      p.frontage ? ["Beach frontage", `${p.frontage} m`] : null,
+      p.built ? ["Per m² built", money(Math.round(p.usd / p.built))] : null,
+      p.frontage ? ["Per m² of beach front", money(Math.round(p.usd / p.frontage))] : null,
+      ["Listed by", p.seller || p.src],
+      ["Added", p.added],
+      allIn ? ["All in, with costs", `≈ ${money(allIn)}`] : null,
+    ].filter(Boolean);
+
+    const body = `<div class="hero">
+<div>
+<h1>${esc(p.name)}</h1>
+<p class="lead">${p.flag} ${esc(p.loc)}, ${esc(p.country)}</p>
+<p><span class="chip ${p.own === "direct" ? "ok" : p.own === "conditional" ? "warn" : "crit"}">${icon} ${esc(ownLabel)}</span>${p.verified ? '<span class="chip ok">✓ Link checked</span>' : ""}<span class="chip">${esc(band.label)}</span></p>
+<h2 style="margin-top:18px">Why this one counts as beachfront</h2>
+<blockquote class="quote">${esc(p.evid)}<cite>The seller's own words, on ${esc(p.src)}. We quote, we do not paraphrase.</cite></blockquote>
+<p><a class="btn" href="${esc(p.url)}" rel="nofollow noopener" target="_blank">See this property on ${esc(p.src)}</a>
+<a class="btn ghost" href="/contact/?ref=${p.id}">Ask us about it</a></p>
+</div>
+<div><img src="/${p.img}" alt="${esc(p.type + " on the beach at " + p.loc + ", " + p.country)}" width="760" height="507" fetchpriority="high" decoding="async">
+<p class="note" style="margin-top:8px">Photo published by ${esc(p.src)}${p.note ? "" : "."}</p></div>
+</div>
+
+<h2>The numbers</h2>
+<div class="kv">${facts.map(([k, v]) => `<div><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>
+
+${p.tenure ? `<h2>Title and tenure</h2><p>${esc(p.tenure)}</p>` : ""}
+${rule ? `<h2>Can a foreigner own this?</h2><p><strong>${esc(ownLabel)}.</strong> ${esc(ownExplain)}</p><p>${esc(rule[3])}</p>` : ""}
+${p.ownNote ? `<p>${esc(p.ownNote)}</p>` : ""}
+${p.note ? `<div class="card"><h3 style="margin-top:0">What we could not confirm</h3><p style="margin:0">${esc(p.note)}</p></div>` : ""}
+${cost ? `<h2>What you pay on top</h2><p>A foreign buyer in ${esc(p.country)} should budget <strong>${cost.lo}% to ${cost.hi}%</strong> of the price in acquisition costs, which on ${money(p.usd)} is roughly ${money(Math.round(p.usd * cost.lo / 100))} to ${money(Math.round(p.usd * cost.hi / 100))}.</p><ul class="plain">${cost.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul><p class="note">Recurring: ${esc(cost.annual)}</p>` : ""}
+${(p.fac || []).length ? `<h2>What the listing names</h2><ul class="cols">${p.fac.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+
+<h2>Where to look next</h2>
+<p><a href="${countryPath(p.country)}">All beachfront property in ${esc(p.country)}</a> · <a href="${regionPath(p.region)}">${esc(p.region)}</a> · <a href="${bandPath(band)}">Beachfront ${esc(band.label)}</a>${ty && liveTypes.has(ty.slug) ? ` · <a href="${typePath(ty)}">${esc(ty.label)}</a>` : ""}</p>
+${similar.length ? `<h2>Similar</h2>${grid(similar)}` : ""}
+<p class="note" style="margin-top:22px">Listing ${p.id}. Researched by ${esc(p.by || "editorial research")}, link last checked ${esc(p.added)}. If anything here is out of date, <a href="/contact/?ref=${p.id}">tell us</a> and we will fix or remove it.</p>`;
+
+    write(url, layout({
+      title, desc, canonical: url, crumbs, image: "/" + p.img, body,
+      jsonld: [
+        breadcrumbLD(crumbs),
+        {
+          "@context": "https://schema.org", "@type": "Residence",
+          name: p.name, description: p.evid, url: SITE + url, image: SITE + "/" + p.img,
+          address: { "@type": "PostalAddress", addressLocality: p.loc, addressCountry: p.country },
+          ...(p.built ? { floorSize: { "@type": "QuantitativeValue", value: p.built, unitCode: "MTK" } } : {}),
+          ...(p.bd ? { numberOfRooms: p.bd } : {}),
+          offers: { "@type": "Offer", price: p.usd, priceCurrency: "USD", availability: "https://schema.org/InStock", url: p.url, seller: { "@type": "Organization", name: p.seller || p.src } },
+        },
+      ],
+    }), { lastmod: lastmodOf(p) });
+  }
+
+  /* ── 2. a page per country, which doubles as the country guide ── */
+  for (const c of countries) {
+    const list = byCountry(c);
+    const url = countryPath(c);
+    const flag = list[0].flag, region = list[0].region;
+    const lo = Math.min(...list.map(p => p.usd)), hi = Math.max(...list.map(p => p.usd));
+    const places = [...new Set(list.map(p => p.loc.split(",")[0].trim()))];
+    const crumbs = [["/", "Home"], [regionPath(region), region], [url, c]];
+    const types = TYPES.filter(t => list.filter(p => typeOf(p)?.slug === t.slug).length >= 3);
+    const body = `<h1>Beachfront property for sale in ${esc(c)}</h1>
+<p class="lead">${flag} ${list.length} ${list.length === 1 ? "property" : "properties"} on the shore in ${esc(c)}, from ${money(lo)} to ${money(hi)}. Every one of them quotes the seller's own words proving the sea is in front of it, and says what a foreigner can legally hold.</p>
+<p><a class="btn ghost" href="/?country=${encodeURIComponent(c)}">Filter these on the map and search</a></p>
+${ownBlock(c, OWN_RULES)}
+${costBlock(c, COSTS)}
+<h2>Where on the coast</h2>
+<p>${places.map(x => esc(x)).join(" · ")}</p>
+<h2>The ${list.length === 1 ? "listing" : "listings"}</h2>
+${grid(list)}
+${types.length ? `<h2>By type</h2><p>${types.map(t => `<a href="${url}${t.slug}/">${esc(t.label)} in ${esc(c)}</a>`).join(" · ")}</p>` : ""}
+<h2>How we picked these</h2>
+<p>A property only appears here if the seller's own page says, in its own words, that it sits on the beach or the shore. A portal's "beachfront" tag does not count: those tags are applied by the portal, not by whoever is selling, and they are wrong often enough to be worthless. "Five minutes from the beach", "walking distance" and "sea views" are all rejections. Where a public road or a seawall runs between the plot and the sand, we say so or we leave the property out.</p>
+<p>We also check that the link answers, that the photo is a real downloaded image rather than a placeholder, and that the price clears our floor. <a href="/methodology/">The full method is here</a>, and <a href="/rejected/">the properties we turned down are published too</a>.</p>`;
+    write(url, layout({
+      title: `Beachfront property for sale in ${c} (${list.length} listings) | ${BRAND}`,
+      desc: `${list.length} beachfront ${list.length === 1 ? "property" : "properties"} in ${c}, ${money(lo)} to ${money(hi)}. What a foreigner can own, what closing costs are, and the seller's own proof the sea is in front.`,
+      canonical: url, crumbs, image: "/" + list[0].img, body,
+      jsonld: [breadcrumbLD(crumbs), {
+        "@context": "https://schema.org", "@type": "ItemList", name: `Beachfront property in ${c}`,
+        numberOfItems: list.length,
+        itemListElement: list.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + listingPath(p), name: p.name })),
+      }],
+    }));
+
+    /* ── 2b. country + type, only where there are three or more ── */
+    for (const t of types) {
+      const l2 = list.filter(p => typeOf(p)?.slug === t.slug);
+      const u2 = `${url}${t.slug}/`;
+      const cr2 = [["/", "Home"], [regionPath(region), region], [url, c], [u2, t.label]];
+      write(u2, layout({
+        title: `Beachfront ${t.label.toLowerCase()} for sale in ${c} | ${BRAND}`,
+        desc: `${l2.length} beachfront ${t.label.toLowerCase()} in ${c}, from ${money(Math.min(...l2.map(p => p.usd)))}. Each with the seller's own proof the sea is in front of it.`,
+        canonical: u2, crumbs: cr2, image: "/" + l2[0].img,
+        body: `<h1>Beachfront ${esc(t.label.toLowerCase())} for sale in ${esc(c)}</h1>
+<p class="lead">${l2.length} on the shore, from ${money(Math.min(...l2.map(p => p.usd)))}.</p>
+${grid(l2)}
+<p style="margin-top:18px"><a href="${url}">Everything in ${esc(c)}</a>${liveTypes.has(t.slug) ? ` · <a href="${typePath(t)}">${esc(t.label)} everywhere</a>` : ""}</p>`,
+        jsonld: [breadcrumbLD(cr2)],
+      }));
+    }
+  }
+
+  /* ── 3. a page per region ── */
+  for (const r of regions) {
+    const list = byRegion(r);
+    const url = regionPath(r);
+    const cs = [...new Set(list.map(p => p.country))].sort();
+    const crumbs = [["/", "Home"], [url, r]];
+    write(url, layout({
+      title: `Beachfront property for sale in ${r} | ${BRAND}`,
+      desc: `${list.length} beachfront properties across ${cs.length} countries in ${r}, from ${money(Math.min(...list.map(p => p.usd)))}.`,
+      canonical: url, crumbs, image: "/" + list[0].img,
+      body: `<h1>Beachfront property for sale in ${esc(r)}</h1>
+<p class="lead">${list.length} properties on the shore across ${cs.length} ${cs.length === 1 ? "country" : "countries"}, from ${money(Math.min(...list.map(p => p.usd)))}.</p>
+<h2>By country</h2>
+<div class="tbl"><table><thead><tr><th>Country</th><th>Listings</th><th>From</th><th>Can a foreigner own?</th></tr></thead><tbody>
+${cs.map(c => {
+        const l = byCountry(c), rule = OWN_RULES.find(x => x[1] === c);
+        const k = rule ? rule[2] : "conditional";
+        return `<tr><td><a href="${countryPath(c)}">${l[0].flag} ${esc(c)}</a></td><td>${l.length}</td><td>${money(Math.min(...l.map(p => p.usd)))}</td><td><span class="chip ${k === "direct" ? "ok" : k === "conditional" ? "warn" : "crit"}">${esc(OWN[k][1])}</span></td></tr>`;
+      }).join("")}
+</tbody></table></div>
+<h2>All ${list.length} listings in ${esc(r)}</h2>
+${grid(list)}`,
+      jsonld: [breadcrumbLD(crumbs)],
+    }));
+  }
+
+  /* ── 4. a page per price band ── */
+  for (const b of BANDS) {
+    const list = inv.filter(p => bandOf(p).slug === b.slug);
+    if (!list.length) continue;
+    const url = bandPath(b);
+    const crumbs = [["/", "Home"], [url, `Beachfront ${b.label}`]];
+    const cs = [...new Set(list.map(p => p.country))].sort();
+    write(url, layout({
+      title: `Beachfront property ${b.label} | ${BRAND}`,
+      desc: `${list.length} beachfront properties ${b.label}, in ${cs.length} countries. Every one with the seller's own proof the sea is in front of it.`,
+      canonical: url, crumbs, image: "/" + list[0].img,
+      body: `<h1>Beachfront property ${esc(b.label)}</h1>
+<p class="lead">${list.length} properties on the shore ${esc(b.label)}, spread across ${cs.length} countries. The cheapest beachfront we can prove anywhere is ${money(cheapest)}.</p>
+<p><a class="btn ghost" href="/?min=${b.lo}${b.hi === Infinity ? "" : "&max=" + b.hi}">Filter this band in the search</a></p>
+<h2>Countries in this band</h2><p>${cs.map(c => `<a href="${countryPath(c)}">${esc(c)}</a>`).join(" · ")}</p>
+<h2>The listings</h2>${grid(list)}
+<p class="note" style="margin-top:20px">Prices are the seller's asking price converted to US dollars. Acquisition costs are extra and vary from 1% to 21% depending on the country: <a href="/costs/">the table is here</a>.</p>`,
+      jsonld: [breadcrumbLD(crumbs)],
+    }));
+  }
+
+  /* ── 5. a page per type ── */
+  for (const t of TYPES) {
+    const list = inv.filter(p => typeOf(p)?.slug === t.slug);
+    if (list.length < 2) continue;
+    const url = typePath(t);
+    const crumbs = [["/", "Home"], [url, t.label]];
+    const cs = [...new Set(list.map(p => p.country))].sort();
+    write(url, layout({
+      title: `Beachfront ${t.label.toLowerCase()} for sale worldwide | ${BRAND}`,
+      desc: `${list.length} beachfront ${t.label.toLowerCase()} for sale in ${cs.length} countries, from ${money(Math.min(...list.map(p => p.usd)))}.`,
+      canonical: url, crumbs, image: "/" + list[0].img,
+      body: `<h1>Beachfront ${esc(t.label.toLowerCase())} for sale</h1>
+<p class="lead">${list.length} on the shore in ${cs.length} countries, from ${money(Math.min(...list.map(p => p.usd)))}.</p>
+<p><a class="btn ghost" href="/?q=${encodeURIComponent(t.label.replace(/s$/, ""))}">Open this in the search</a></p>
+<h2>By country</h2><p>${cs.map(c => `<a href="${countryPath(c)}${list.filter(p => p.country === c).length >= 3 ? t.slug + "/" : ""}">${esc(c)} (${list.filter(p => p.country === c).length})</a>`).join(" · ")}</p>
+<h2>The listings</h2>${grid(list)}`,
+      jsonld: [breadcrumbLD(crumbs)],
+    }));
+  }
+
+  /* ── 6. the country index ── */
+  {
+    const url = "/countries/";
+    const crumbs = [["/", "Home"], [url, "Countries"]];
+    write(url, layout({
+      title: `Beachfront property by country: all ${countries.length} | ${BRAND}`,
+      desc: `Every country where we can prove a property is on the beach: ${countries.length} of them, ${inv.length} listings, with closing costs and foreign-ownership rules for each.`,
+      canonical: url, crumbs,
+      body: `<h1>Every country we cover</h1>
+<p class="lead">${countries.length} countries, ${inv.length} listings. For each one we publish what a foreigner can legally hold and what it costs to close, because those two facts decide more beachfront purchases than the price does.</p>
+${regions.map(r => {
+        const cs = [...new Set(byRegion(r).map(p => p.country))].sort();
+        return `<h2>${esc(r)}</h2><div class="tbl"><table><thead><tr><th>Country</th><th>Listings</th><th>From</th><th>Closing costs</th><th>Foreign ownership</th></tr></thead><tbody>${cs.map(c => {
+          const l = byCountry(c), co = COSTS[c], rule = OWN_RULES.find(x => x[1] === c), k = rule ? rule[2] : "conditional";
+          return `<tr><td><a href="${countryPath(c)}">${l[0].flag} ${esc(c)}</a></td><td>${l.length}</td><td>${money(Math.min(...l.map(p => p.usd)))}</td><td>${co ? `${co.lo}–${co.hi}%` : "—"}</td><td><span class="chip ${k === "direct" ? "ok" : k === "conditional" ? "warn" : "crit"}">${esc(OWN[k][1])}</span></td></tr>`;
+        }).join("")}</tbody></table></div>`;
+      }).join("")}`,
+      jsonld: [breadcrumbLD(crumbs)],
+    }));
+  }
+
+  return { out, inv, countries, regions, cheapest, layout, breadcrumbLD, grid, write, byCountry, byRegion };
+}
