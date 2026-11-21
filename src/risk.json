@@ -1,0 +1,79 @@
+{
+ "profiles": {
+  "atlantic_hurricane": {
+   "en": "Atlantic hurricane season runs 1 June to 30 November, with the peak in September. A beachfront property here is an insurance question before it is a price question: ask for the last five years of premiums, whether windstorm and storm surge are covered or excluded, and what the deductible is as a percentage of the insured value. Ask also what the elevation above sea level is and whether the structure is built to a post-hurricane code.",
+   "es": "La temporada de huracanes del Atlántico va del 1 de junio al 30 de noviembre, con el pico en septiembre. Aquí un inmueble en primera línea es antes una cuestión de seguro que de precio: pida los recibos de los últimos cinco años, si el viento y la marea de tormenta están cubiertos o excluidos, y cuál es la franquicia como porcentaje del valor asegurado. Pregunte también la altura sobre el nivel del mar y si la estructura cumple un código posterior al último huracán grande."
+  },
+  "indian_cyclone": {
+   "en": "The south-west Indian Ocean cyclone season runs November to April. Landfall is far more frequent on the Mozambique Channel coast than on the islands, and Mozambique has taken several severe cyclones in recent years. Ask what the property is built of, how it came through the last big storm, and whether cyclone cover is available locally at all.",
+   "es": "La temporada de ciclones del suroeste del Índico va de noviembre a abril. Tocan tierra con mucha más frecuencia en la costa del canal de Mozambique que en las islas, y Mozambique ha recibido varios ciclones severos en los últimos años. Pregunte de qué está construido el inmueble, cómo pasó la última tormenta grande y si hay cobertura de ciclón disponible en el mercado local."
+  },
+  "pacific_cyclone": {
+   "en": "The South Pacific cyclone season runs November to April, and Fiji sits in the middle of the belt. Severe cyclones have made direct landfall in the last decade. Insurance is available but expensive, construction standards vary enormously between a resort build and an owner build, and remoteness is itself a risk: ask how long the property was without power, water and road access after the last one.",
+   "es": "La temporada de ciclones del Pacífico Sur va de noviembre a abril y Fiyi está en el centro del cinturón. En la última década han tocado tierra ciclones severos. Hay seguro, pero es caro, los estándares de construcción varían enormemente entre una obra de resort y una obra de particular, y el aislamiento es un riesgo en sí: pregunte cuántos días estuvo el inmueble sin luz, sin agua y sin acceso por carretera después del último."
+  },
+  "nw_pacific_typhoon": {
+   "en": "The north-west Pacific typhoon season runs roughly June to November, and this is the most typhoon-exposed coastline on earth. The east-facing coast takes the worst of it. Ask which typhoons have hit this stretch, what they did to this building, and whether the roof and openings have been upgraded since.",
+   "es": "La temporada de tifones del noroeste del Pacífico va aproximadamente de junio a noviembre, y esta es la costa más expuesta a tifones del planeta. La fachada que mira al este se lleva lo peor. Pregunte qué tifones han pasado por este tramo, qué le hicieron a este edificio y si la cubierta y los huecos se han reforzado desde entonces."
+  },
+  "australia_north_cyclone": {
+   "en": "Cyclones affect the northern coasts, Queensland, the Northern Territory and northern Western Australia, from November to April. New South Wales and Victoria are outside the cyclone belt but take east-coast lows and serious coastal erosion: several beachfront houses on the Illawarra and Northern Beaches have been undermined in recent storms. Ask the council for the coastal hazard mapping on the property.",
+   "es": "Los ciclones afectan a las costas del norte, Queensland, el Territorio del Norte y el norte de Australia Occidental, de noviembre a abril. Nueva Gales del Sur y Victoria quedan fuera del cinturón de ciclones, pero reciben borrascas de la costa este y una erosión costera seria: varias casas en primera línea de Illawarra y de las Northern Beaches han quedado descalzadas en tormentas recientes. Pida al ayuntamiento la cartografía de riesgo costero de la parcela."
+  },
+  "nz_extropical": {
+   "en": "New Zealand is outside the tropics but takes ex-tropical cyclones between January and March, and the 2023 storms did severe damage to coastal property in the north. Erosion and the regional council's coastal hazard lines matter more here than wind: a line drawn across your section can stop you rebuilding.",
+   "es": "Nueva Zelanda está fuera de los trópicos, pero recibe ciclones extratropicales entre enero y marzo, y las tormentas de 2023 causaron daños severos en la propiedad costera del norte. Aquí importan más la erosión y las líneas de riesgo costero del consejo regional que el viento: una línea trazada sobre su parcela puede impedirle reconstruir."
+  },
+  "mediterranean_storm": {
+   "en": "No tropical cyclones. The real risks on this coast are winter storm surge, beach erosion and, in several of these countries, earthquakes. Beaches on the Mediterranean are frequently maintained by sand replenishment: ask whether the beach in front of the property is natural or replenished, and who pays for it.",
+   "es": "No hay ciclones tropicales. Los riesgos reales de esta costa son la marea de tormenta de invierno, la erosión de la playa y, en varios de estos países, los terremotos. Muchas playas del Mediterráneo se mantienen con aportes de arena: pregunte si la playa que hay delante es natural o regenerada, y quién la paga."
+  },
+  "atlantic_storm_erosion": {
+   "en": "No tropical cyclones, but Atlantic swell and winter storms are powerful and this coast erodes. Ask for the local coastal setback line and whether the property sits inside it, because on an eroding shoreline the setback is what decides whether you may ever rebuild or extend.",
+   "es": "No hay ciclones tropicales, pero el oleaje atlántico y las tormentas de invierno son potentes y esta costa se come el terreno. Pregunte por la línea de retranqueo costero y si el inmueble está dentro, porque en una orilla en retroceso ese retranqueo es lo que decide si algún día podrá reconstruir o ampliar."
+  },
+  "north_sea_surge": {
+   "en": "No cyclones. Storm surge and sea-level rise are the issue, and the national flood maps are detailed and public: look the address up before you offer. Dune and shoreline protection rules are strict and will limit what you can build.",
+   "es": "No hay ciclones. El problema es la marea de tormenta y la subida del nivel del mar, y los mapas nacionales de inundación son detallados y públicos: consulte la dirección antes de ofertar. Las normas de protección de dunas y de la orilla son estrictas y limitarán lo que pueda construir."
+  },
+  "red_sea_flood": {
+   "en": "No cyclones and almost no rain, so the risks here are the unusual ones: flash flooding down the wadis after a rare downpour, and the reef. Building or dredging on a Red Sea reef is tightly controlled, which is good for the reef and a constraint on what you can do with the frontage.",
+   "es": "No hay ciclones y casi no llueve, así que los riesgos aquí son los menos obvios: las riadas por los uadis después de un chubasco raro, y el arrecife. Construir o dragar sobre un arrecife del Mar Rojo está muy controlado, lo cual es bueno para el arrecife y una limitación para lo que pueda hacer en el frente."
+  },
+  "se_asia_monsoon_tsunami": {
+   "en": "The monsoon decides the year: one coast is calm while the other takes the swell, so ask which months this beach is usable and which months it is not. This is also tsunami coast. The 2004 Indian Ocean tsunami reached this shoreline, and the sensible questions are the elevation of the plot and whether there is a warning system and a route inland.",
+   "es": "El monzón decide el año: una costa está en calma mientras la otra se lleva el oleaje, así que pregunte qué meses se puede usar esta playa y qué meses no. Esta es además costa de tsunami. El tsunami del Índico de 2004 llegó a esta orilla, y las preguntas sensatas son la altura de la parcela y si hay sistema de aviso y una ruta hacia el interior."
+  },
+  "tropical_outside_belt": {
+   "en": "Outside the main cyclone and hurricane belts, which is a genuine advantage on this coast and worth understanding properly: it means wind is not usually the binding risk, while erosion, rainy-season access and river mouths that move are. Ask what the beach looks like at the end of the rainy season, not just in the photographs.",
+   "es": "Está fuera de los cinturones principales de ciclones y huracanes, lo que es una ventaja real de esta costa y conviene entenderla bien: significa que el viento no suele ser el riesgo que manda, mientras sí lo son la erosión, el acceso en temporada de lluvias y las bocas de río que se mueven. Pregunte qué aspecto tiene la playa al final de la temporada de lluvias, no solo en las fotos."
+  },
+  "post_tropical_north_atlantic": {
+   "en": "Hurricanes reach this coast as post-tropical storms, usually in September, and they still take roofs and trees: Fiona in 2022 is the recent benchmark. Winter ice and storm surge matter as much as wind, and shoreline erosion here is fast on soft sandstone coast.",
+   "es": "Los huracanes llegan a esta costa como tormentas postropicales, normalmente en septiembre, y siguen llevándose cubiertas y árboles: Fiona, en 2022, es la referencia reciente. El hielo del invierno y la marea de tormenta importan tanto como el viento, y la erosión es rápida en una costa de arenisca blanda."
+  }
+ },
+ "byCountry": {
+  "Belize": "atlantic_hurricane", "Dominican Republic": "atlantic_hurricane", "Honduras": "atlantic_hurricane",
+  "Mexico": "atlantic_hurricane", "Nicaragua": "atlantic_hurricane", "United States": "atlantic_hurricane",
+  "Cape Verde": "atlantic_hurricane",
+  "Panama": "tropical_outside_belt", "Colombia": "tropical_outside_belt", "Brazil": "tropical_outside_belt",
+  "Ecuador": "tropical_outside_belt", "Gambia": "tropical_outside_belt", "Kenya": "tropical_outside_belt",
+  "Mozambique": "indian_cyclone", "Mauritius": "indian_cyclone", "Seychelles": "indian_cyclone", "Tanzania": "indian_cyclone",
+  "Fiji": "pacific_cyclone",
+  "Philippines": "nw_pacific_typhoon", "Vietnam": "nw_pacific_typhoon",
+  "Australia": "australia_north_cyclone", "New Zealand": "nz_extropical",
+  "Indonesia": "se_asia_monsoon_tsunami", "Sri Lanka": "se_asia_monsoon_tsunami", "Thailand": "se_asia_monsoon_tsunami",
+  "Malaysia": "se_asia_monsoon_tsunami", "Cambodia": "se_asia_monsoon_tsunami",
+  "Spain": "mediterranean_storm", "Italy": "mediterranean_storm", "Greece": "mediterranean_storm",
+  "Croatia": "mediterranean_storm", "Montenegro": "mediterranean_storm", "Albania": "mediterranean_storm",
+  "Turkey": "mediterranean_storm", "Malta": "mediterranean_storm", "Cyprus": "mediterranean_storm",
+  "North Cyprus": "mediterranean_storm", "France": "mediterranean_storm", "Bulgaria": "mediterranean_storm",
+  "Romania": "mediterranean_storm",
+  "Portugal": "atlantic_storm_erosion", "Morocco": "atlantic_storm_erosion", "Ireland": "atlantic_storm_erosion",
+  "England": "atlantic_storm_erosion", "South Africa": "atlantic_storm_erosion",
+  "Denmark": "north_sea_surge", "Norway": "north_sea_surge",
+  "Egypt": "red_sea_flood",
+  "Canada": "post_tropical_north_atlantic"
+ }
+}
