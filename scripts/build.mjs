@@ -13,6 +13,7 @@ import { generate } from "./pages.mjs";
 import { generateContent } from "./content.mjs";
 import { generateExtras } from "./extras.mjs";
 import { generateEs } from "./es.mjs";
+import { listingPath, SITE, BRAND } from "./lib.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const tmpl = fs.readFileSync(path.join(root, "src/template.html"), "utf8");
@@ -53,11 +54,29 @@ for (const [id, o] of Object.entries(OVERRIDES)) {
 }
 if (dropped) console.log(`retired: ${dropped} listing(s) withheld by data/retired.json`);
 
-/* The application ships the inventory as a literal, so the same two edits have
-   to be applied to the text that gets embedded, not only to the array we build
-   the pages from. Otherwise the pages and the search would disagree. */
-let dataOut = data;
-if (dropped || Object.keys(OVERRIDES).length) {
+/* The same no-em-dash rule, applied to the research fields in src/data.js and
+   to the inventory, before the data is serialised into the application, so the
+   search and the static pages say the same thing. Done to the loaded data and
+   not to the 224 KB file itself, so src/data.js never has to move. A listing's
+   name is left alone, because its name makes its URL, and so is a seller's
+   evidence quote, because the point of that field is that the words are
+   theirs and not ours. */
+{
+  const nodash = t => typeof t === "string" ? t.split(" — ").join(", ").split("—").join(",") : t;
+  for (const p of INVENTORY) { if (p.tenure) p.tenure = nodash(p.tenure); if (p.note) p.note = nodash(p.note) }
+  for (const c of Object.values(COSTS)) {
+    if (c.annual) c.annual = nodash(c.annual);
+    if (Array.isArray(c.items)) c.items = c.items.map(nodash);
+  }
+  for (const r of OWN_RULES) r[3] = nodash(r[3]);
+  for (const r of REJECTED) { if (r.why) r.why = nodash(r.why); if (r.price) r.price = nodash(r.price) }
+}
+
+/* The application ships the inventory as a literal, so every edit above has to
+   be applied to the text that gets embedded too, not only to the array the
+   pages are built from. Otherwise the search and the pages would disagree. */
+let dataOut;
+{
   const head0 = "const INVENTORY = ";
   const i0 = data.indexOf(head0);
   const nextConst = data.indexOf("\nconst ", i0 + head0.length);
@@ -111,6 +130,133 @@ app = app
   .replace(/\{\{COUNTRIES\}\}/g, String(c))
   .replace(/\{\{CHEAPEST\}\}/g, price)
   .replace(/\{\{TODAY\}\}/g, new Date().toISOString().slice(0, 10));
+
+/* Carlos does not want em dashes in the copy, and the application template
+   was written before that rule. Applied here rather than in the template so
+   the template stays byte-identical to what is in the repository, which is
+   what lets the build run without re-uploading a 175 KB file. Listing names
+   keep theirs: those are the sellers' own titles and changing one would
+   change its URL. A dash standing in for a missing value also stays, since
+   it is a marker in a table cell and not prose. */
+const NO_DASH = [
+  ["own page — and says whether", "own page, and says whether"],
+  ["counts are literal — every amenity a listing names, counted — so they", "counts are literal, every amenity a listing names counted, so they"],
+  ["country we list — and each card carries", "country we list, and each card carries"],
+  ["a beachfront plot — which is why", "a beachfront plot, which is why"],
+  ["fronts the sea — <i>p", "fronts the sea: <i>p"],
+  ["at different times — all fifteen were pulled", "at different times. All fifteen were pulled"],
+  ["we have verified — nothing more", "we have verified, nothing more"],
+  ["and no contract — your listing links", "and no contract. Your listing links"],
+  ["beach\" is rejected — not to be difficult", "beach\" is rejected, not to be difficult"],
+  ["in one pass — we already read", "in one pass. We already read"],
+  ["listings appear here — the shortlist to contact first", "listings appear here, the shortlist to contact first"],
+  ["Add a listing — free", "Add a listing, free"],
+  ["or investment advice — coastal-zone rules", "or investment advice. Coastal-zone rules"],
+  ["that fits, add it — the marketplace only grows", "that fits, add it. The marketplace only grows"],
+  ["${esc(p.name)} — ${esc(p.loc)}", "${esc(p.name)}, ${esc(p.loc)}"],
+  ["published by ${esc(p.src)} — the original listing has the full gallery", "published by ${esc(p.src)}. The original listing has the full gallery"],
+  ["Illustration, not a photograph — the seller has published no image", "Illustration, not a photograph. The seller has published no image"],
+  ["and your residency — a local lawyer", "and your residency. A local lawyer"],
+  ["${esc(p.roi.src)} — not verified by this marketplace", "${esc(p.roi.src)}, not verified by this marketplace"],
+  ["your arithmetic — this marketplace publishes no rental", "your arithmetic. This marketplace publishes no rental"],
+  ["Facilities — ${p.facN}, by category", "Facilities: ${p.facN}, by category"],
+  ["(July 2026), in full — nine categories", "(July 2026), in full: nine categories"],
+  ["Facilities — ${p.facN} named on the listing", "Facilities: ${p.facN} named on the listing"],
+  ["<b>${money(x.usd)}</b> — ${esc(x.name)}", "<b>${money(x.usd)}</b>, ${esc(x.name)}"],
+  ["is pulled, not hidden — and it shows up", "is pulled, not hidden, and it shows up"],
+  ["<b>${money(cheapest)}</b> — beat it", "<b>${money(cheapest)}</b>. Beat it"],
+  ["de frente para o mar” — feet in the sand", "de frente para o mar”, feet in the sand"],
+  ["the seller's own words — in any language — that say", "the seller's own words, in any language, that say"],
+  ["get more views — buyers filter on this", "get more views. Buyers filter on this"],
+  ["in your panel either way — and if it's rejected", "in your panel either way, and if it's rejected"],
+  ["what is being sold — freehold, leasehold", "what is being sold: freehold, leasehold"],
+  ["matching it appears — which, in the", "matching it appears, which, in the"],
+  ["in the browser tab — no account is created", "in the browser tab. No account is created"],
+  ["You are offline — photos and source links", "You are offline. Photos and source links"],
+  ["to non-residents at all — check before you count", "to non-residents at all. Check before you count"],
+  ["OnlyBeachfrontHomes — the marketplace for beachfront property only", "OnlyBeachfrontHomes: the marketplace for beachfront property only"],
+  ["from $34,500 — OnlyBeachfrontHomes", "from $34,500 | OnlyBeachfrontHomes"],
+  ["Thanks — flagged for review", "Thanks, flagged for review"],
+  ["Facilities on site — tick everything that applies", "Facilities on site, tick everything that applies"],
+  ["Tenure — what exactly is being sold?", "Tenure: what exactly is being sold?"],
+  ["Submitted by the seller — the verification team confirms", "Submitted by the seller. The verification team confirms"],
+  ["Submitted — and it's the cheapest on the marke", "Submitted, and it's the cheapest on the marke"],
+  ["`${p.name} — ${p.facN} facilities`", "`${p.name}: ${p.facN} facilities`"],
+];
+for (const [from, to] of NO_DASH) {
+  if (!app.includes(from)) { console.error(`the no-em-dash pass no longer matches: ${from.slice(0, 48)}`); process.exit(1) }
+  app = app.split(from).join(to);
+}
+
+/* The homepage's structured data was a 16 KB literal typed into the template
+   in August: it promised 127 items and pointed every one of them at a hash
+   fragment, which is not how a listing is reached any more. Generated here
+   from the same inventory the pages come from, so it cannot drift again. */
+{
+  const i0 = app.indexOf('<script type="application/ld+json">');
+  const i1 = app.indexOf("</script>", i0);
+  if (i0 < 0 || i1 < 0) { console.error("the app has lost its JSON-LD block"); process.exit(1); }
+  const first = INVENTORY.slice().sort((a, b) => a.usd - b.usd).slice(0, 24);
+  const graph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite", "@id": SITE + "/#site", url: SITE + "/", name: BRAND,
+        description: `A marketplace for beachfront property only: ${n} listings in ${c} countries.`,
+        potentialAction: {
+          "@type": "SearchAction",
+          target: { "@type": "EntryPoint", urlTemplate: SITE + "/?q={search_term_string}" },
+          "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@type": "ItemList", name: "Cheapest beachfront homes for sale", numberOfItems: n,
+        itemListElement: first.map((p, i) => ({
+          "@type": "ListItem", position: i + 1, url: SITE + listingPath(p), name: p.name,
+          item: {
+            "@type": "Residence", name: p.name, url: SITE + listingPath(p),
+            address: { "@type": "PostalAddress", addressLocality: p.loc, addressCountry: p.country },
+            image: SITE + "/" + p.img,
+            offers: { "@type": "Offer", price: p.usd, priceCurrency: "USD", availability: "https://schema.org/InStock", url: p.url },
+          },
+        })),
+      },
+    ],
+  };
+  app = app.slice(0, i0) + '<script type="application/ld+json">' + JSON.stringify(graph) + app.slice(i1);
+}
+
+/* The two numbers in the hero are set by the app once it runs, but the HTML
+   that leaves the server carried August's figures, so a crawler and the first
+   paint both read the wrong count. Written in at build time as well. */
+app = app
+  .replace(/(id="heroN">)\d+(<)/, `$1${n}$2`)
+  .replace(/(id="heroC">)\d+(<)/, `$1${c}$2`);
+
+/* And a refusal, because the two rewrites above are the kind that fail quietly.
+   If the template ever loses the ids or the block they target, the numbers go
+   stale again and nobody finds out for three months. */
+{
+  const bad = [];
+  if (app.includes("/#/home/")) bad.push("the build still points at hash-fragment listing URLs");
+  const ld = app.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  if (!ld) bad.push("the build has no JSON-LD block");
+  else {
+    let g; try { g = JSON.parse(ld[1]) } catch (e) { bad.push("the JSON-LD is not valid JSON: " + e.message) }
+    const il = g && (g["@graph"] || []).find(x => x["@type"] === "ItemList");
+    if (!il) bad.push("the JSON-LD carries no ItemList");
+    else if (il.numberOfItems !== n) bad.push(`the ItemList claims ${il.numberOfItems} items, the inventory has ${n}`);
+  }
+  for (const [, k, v] of app.matchAll(/id="hero(N|C)">(\d+)</g)) {
+    if (k === "N" && +v !== n) bad.push(`the hero says ${v} listings, the inventory has ${n}`);
+    if (k === "C" && +v !== c) bad.push(`the hero says ${v} countries, the inventory has ${c}`);
+  }
+  if (bad.length) {
+    console.error("BUILD REFUSED:");
+    bad.forEach(b => console.error("  ✗ " + b));
+    process.exit(1);
+  }
+}
 
 fs.mkdirSync(path.join(root, "public"), { recursive: true });
 fs.writeFileSync(path.join(root, "public/index.html"), app);
