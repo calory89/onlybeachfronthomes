@@ -2,6 +2,7 @@
    the FAQ, and the pages that say who we are and how we make money.
    These are the pages that get linked to. The listings get found; the writing
    is what makes someone trust the listings. */
+import { WRITTEN } from "./i18n.mjs";
 import { esc, slug, money, OWN, TYPES, BANDS, bandOf, typeOf, countryPath, listingPath, regionPath, bandPath, SITE, BRAND } from "./lib.mjs";
 
 const MAIL = "hello@onlybeachfronthomes.com";
@@ -11,6 +12,7 @@ export function generateContent(ctx) {
   const H = ["/", "Home"];
   const page = (url, label, title, desc, body, extra = []) => write(url, layout({
     title, desc, canonical: url, crumbs: [H, [url, label]], body,
+    alt: WRITTEN[url] ? [{ lang: "en", href: url }, { lang: "es", href: WRITTEN[url] }] : [],
     jsonld: [breadcrumbLD([H, [url, label]]), ...extra],
   }));
 
@@ -87,7 +89,7 @@ ${rows.map(c => {
 <h2>What these figures include</h2>
 <p>Transfer tax or stamp duty, notary and registration, legal fees, and any foreign-buyer surcharge or approval fee. They exclude the estate agent's commission wherever the seller customarily pays it, and they exclude what you may owe on the way out: several countries withhold a slice of the sale price from a non-resident seller and settle up later.</p>
 <p class="note">These are researched from tax authority publications and the large accounting firms' country summaries, not from agency marketing pages. They change, sometimes mid-year. Treat them as the number to check with a local notary, not as a quote.</p>
-<p><a href="/ownership/">And here is who can own what</a></p>`);
+<p><a href="/ownership/">And here is who can own what</a> · <a href="/buying-costs.csv">the same table as CSV</a></p>`);
   }
 
   /* ── foreign ownership, every country ── */
@@ -353,7 +355,8 @@ ${row("Foreign ownership", `<span class="chip ${ra[2] === "direct" ? "ok" : ra[2
 <p><strong>Japan has no accessible private beachfront to speak of.</strong> A public coastal road or seawall runs between private plots and the water on essentially all of the reachable coast. Two listings marketed as oceanfront and beachfront both disclosed the road in their own text.</p>
 <p><strong>The word beachfront is applied by portals, not sellers.</strong> Of the properties we examined and rejected, the most common failure was a portal tag contradicted by the seller's own description.</p>
 <h2>Data</h2>
-<p><a href="/listings.json">Every listing as JSON</a> · <a href="/feed.xml">RSS of new listings</a> · <a href="/costs/">Closing costs by country</a> · <a href="/ownership/">Foreign ownership by country</a></p>
+<p><a href="/listings.json">Every listing as JSON</a> · <a href="/listings.csv">as CSV</a> · <a href="/buying-costs.csv">Closing costs, CSV</a> · <a href="/foreign-ownership.csv">Foreign ownership, CSV</a> · <a href="/feed.xml">RSS of new listings</a></p>
+<p>The two tables as pages: <a href="/costs/">closing costs by country</a> and <a href="/ownership/">who can own what</a>. Both print cleanly to PDF.</p>
 <p class="note">Use requires attribution to ${BRAND} with a link. The prices and descriptions belong to the sellers and are quoted; the research, the structure and the rejections are ours.</p>`);
 
   /* ── forms: contact and submit ── */
@@ -418,7 +421,6 @@ else{m.innerHTML='That did not go through. Please send it to <a href="mailto:${M
 });})();
 </script>`);
 
-
   /* ── where the forms land ── */
   write("/admin/", layout({
     title: `Enquiries | ${BRAND}`, desc: "Private.", canonical: "/admin/", noindex: true,
@@ -463,6 +465,84 @@ else{m.innerHTML='That did not go through. Please send it to <a href="mailto:${M
 })();
 </script>`,
   }), { inSitemap: false });
+
+  /* ── a report that is worth linking to, generated from the inventory ── */
+  {
+    const url = "/reports/beachfront-under-250k/";
+    const cheap = inv.filter(p => p.usd <= 250000).sort((a, b) => a.usd - b.usd);
+    const byC = {};
+    cheap.forEach(p => (byC[p.country] = byC[p.country] || []).push(p));
+    const order = Object.keys(byC).sort((a, b) => byC[b].length - byC[a].length);
+    const median = a => { const v = a.map(p => p.usd).sort((x, y) => x - y); return v.length % 2 ? v[(v.length - 1) / 2] : Math.round((v[v.length / 2 - 1] + v[v.length / 2]) / 2) };
+    page(url, "Beachfront under $250,000",
+      `Where you can buy beachfront under $250,000, as of ${new Date().toISOString().slice(0, 7)} | ${BRAND}`,
+      `${cheap.length} properties on the shore for $250,000 or less, in ${order.length} countries, with what a foreigner can own and what closing costs add.`,
+      `<h1>Where beachfront still costs under $250,000</h1>
+<p class="lead">${cheap.length} of our ${inv.length} listings are on the shore and priced at $250,000 or less, spread across ${order.length} countries. This is the whole of that set, generated from the index rather than curated, so it changes when the inventory does.</p>
+<h2>The countries, by how much of this there is</h2>
+<div class="tbl"><table><thead><tr><th>Country</th><th>Under $250k</th><th>Cheapest</th><th>Median of these</th><th>Closing costs</th><th>Foreign ownership</th></tr></thead><tbody>
+${order.map(c => {
+        const l = byC[c], co = COSTS[c], r = OWN_RULES.find(x => x[1] === c), k = r ? r[2] : "conditional";
+        return `<tr><td><a href="${countryPath(c)}">${l[0].flag} ${esc(c)}</a></td><td>${l.length}</td><td>${money(l[0].usd)}</td><td>${money(median(l))}</td><td>${co ? `${co.lo}–${co.hi}%` : "—"}</td><td><span class="chip ${k === "direct" ? "ok" : k === "conditional" ? "warn" : "crit"}">${esc(OWN[k][1])}</span></td></tr>`;
+      }).join("")}
+</tbody></table></div>
+<h2>What the cheap end actually is</h2>
+<p>Three things recur at this price. The first is a studio or one-bedroom flat in a Black Sea or Red Sea resort block, which is why Bulgaria and Egypt dominate the count: that product exists in volume, it is genuinely on the sand, and it is cheap because the resort economy around it is seasonal. The second is land, which is cheap per square metre and expensive in everything else, because a plot with no services on a coast with a five-year build requirement is a project, not a purchase. The third is a house in a country where a foreigner cannot hold the land, where the low price is partly a discount for the structure you have to buy it through.</p>
+<p>What almost never appears under $250,000 is a finished detached house, on its own plot, on the sand, in a country where you can hold freehold in your own name. When you see one advertised, that is the moment to read the description word for word and look at the satellite image.</p>
+<h2>The cheapest twelve</h2>
+${grid(cheap.slice(0, 12))}
+<p><a class="btn ghost" href="/price/under-100k/">Under $100,000</a> <a class="btn ghost" href="/price/100k-250k/">$100,000 to $250,000</a> <a class="btn ghost" href="/costs/">What closing adds</a></p>
+<p class="note">Free to quote with a link back. Prices are the sellers' asking prices converted to US dollars at dated mid-market rates, not transaction prices: nobody publishes those for this market, and anyone who tells you they have them is estimating.</p>`);
+  }
+
+  /* ── coverage: the gaps, published ── */
+  {
+    const url = "/coverage/";
+    const rows = countries.map(c => [c, ctx.byCountry(c).length]).sort((a, b) => b[1] - a[1]);
+    const thin = rows.filter(([, n]) => n <= 3).map(([c]) => c);
+    const byRegion = regions.map(r => [r, ctx.byRegion(r).length]).sort((a, b) => b[1] - a[1]);
+    page(url, "Coverage",
+      `Where this index is thin, and where it is not | ${BRAND}`,
+      `An honest map of our own coverage: ${inv.length} listings across ${countries.length} countries, the countries with three or fewer, and the coastlines we have not reached.`,
+      `<h1>Where this index is thin</h1>
+<p class="lead">${inv.length} listings in ${countries.length} countries. That is not the same as covering the world's beachfront, and an index that will not say where it is weak is not worth trusting on where it is strong.</p>
+<h2>By region</h2>
+<div class="tbl"><table><thead><tr><th>Region</th><th>Listings</th><th>Countries</th></tr></thead><tbody>
+${byRegion.map(([r, n]) => `<tr><td><a href="${regionPath(r)}">${esc(r)}</a></td><td>${n}</td><td>${new Set(ctx.byRegion(r).map(p => p.country)).size}</td></tr>`).join("")}
+</tbody></table></div>
+<h2>The honest gaps</h2>
+<p><strong>Spain has ${ctx.byCountry("Spain").length}.</strong> Spain alone has thousands of kilometres of coast and a mature market in foreign buyers. Three listings is a placeholder, not coverage. The same goes for Greece at ${ctx.byCountry("Greece").length} and Italy at ${ctx.byCountry("Italy").length}, both of which should be among the deepest countries here.</p>
+<p><strong>Bulgaria has ${ctx.byCountry("Bulgaria").length} and Egypt ${ctx.byCountry("Egypt").length}.</strong> Those two are over-represented, not because those coasts are better but because their inventory is cheap, in English, and easy to verify. Treat the shape of this index as a map of where verification is easy, not of where the good property is.</p>
+<p><strong>Japan has none, on purpose.</strong> A public coastal road or seawall runs between the plot and the water on essentially all the accessible Japanese coast. <a href="/beachfront-criteria/">That is a rejection under our criterion</a>, so Japan stays empty until something genuinely qualifies.</p>
+<p><strong>Not reached yet:</strong> most of the Caribbean island nations, the Pacific beyond Fiji, west Africa beyond Cape Verde and the Gambia, the Adriatic beyond Croatia and Montenegro, Scandinavia beyond Norway and Denmark, and all of Asia north of Vietnam.</p>
+<h2>Countries with three listings or fewer</h2>
+<p>${thin.map(c => `<a href="${countryPath(c)}">${esc(c)}</a>`).join(" · ")}</p>
+<h2>If you can fix a gap</h2>
+<p>We would rather have one verified beachfront property in a country we do not cover than ten more in Bulgaria. If you sell on a coast that is thin here, <a href="/submit/">submit it</a>: it is free, and the criterion is published so you can check before you bother.</p>
+<p class="note">Updated automatically on every build, so this page cannot drift from the inventory.</p>`);
+  }
+
+  /* ── a listing that has been retired keeps its URL ──
+     An indexed page that starts 404ing throws away whatever authority it had
+     earned and leaves whoever follows the link nowhere. These pages say what
+     happened, point at the replacement, and ask not to be indexed. */
+  for (const r of (ctx.RETIRED || [])) {
+    const url = `/home/${slug(r.country)}/${slug(r.name)}-${r.id}/`;
+    const rep = r.replacement ? inv.find(p => p.id === r.replacement) : null;
+    const same = inv.filter(p => p.country === r.country).slice(0, 3);
+    write(url, layout({
+      title: `No longer listed: ${r.name} | ${BRAND}`,
+      desc: `This listing has been retired. ${r.reason === "duplicate" ? "It was the same property as another listing." : "The advert came down."}`,
+      canonical: url, noindex: true,
+      crumbs: [H, [countryPath(r.country), r.country], [url, "No longer listed"]],
+      body: `<h1>This one is no longer listed</h1>
+<p class="lead">${esc(r.name)}, ${esc(r.loc)}. Retired on ${esc(r.retired)}.</p>
+<div class="card"><p style="margin:0">${esc(r.note || "The seller's advert came down.")}</p></div>
+${rep ? `<h2>The listing we kept</h2>${grid([rep])}` : ""}
+${same.length ? `<h2>Else in ${esc(r.country)}</h2>${grid(same)}<p><a href="${countryPath(r.country)}">Everything in ${esc(r.country)}</a></p>` : ""}
+<p class="note">We keep this page rather than let the link break. It is marked not to be indexed, so it will drop out of search results on its own.</p>`,
+    }), { inSitemap: false });
+  }
 
   /* ── 404 ── */
   write("/404.html", layout({
