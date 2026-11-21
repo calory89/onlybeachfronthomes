@@ -23,9 +23,12 @@ export function generateExtras(ctx) {
       title: `Map of beachfront property for sale worldwide | ${BRAND}`,
       desc: `All ${pins.length} beachfront properties on one map, with satellite view so you can check the shoreline yourself before you contact anyone.`,
       canonical: url, crumbs,
+      alt: [{ lang: "en", href: "/map/" }, { lang: "es", href: "/es/mapa/" }],
       body: `<h1>Every listing on the map</h1>
 <p class="lead">All ${pins.length} properties, ${countries.length} countries. Switch to satellite and look at the shoreline yourself: whether a road, a seawall or a dune sits between the plot and the water is something you can see from here in ten seconds, and it is the single most useful check you can make before contacting anyone.</p>
+<p id="inview" class="note" aria-live="polite" style="min-height:1.5em"></p>
 <div id="map" style="height:min(70vh,640px);border:1px solid var(--line);border-radius:var(--r);background:var(--sunk2)"></div>
+<div id="list" style="margin-top:14px"></div>
 <p class="note" style="margin-top:10px">Pins are placed at the locality the seller names, not at the plot boundary, because almost no seller publishes an exact address. Treat a pin as "this village, on this stretch of coast", and use the satellite layer plus the seller's own photos to place it precisely. Where we know the plot is separated from the water by a road, the listing page says so.</p>
 <p><a class="btn ghost" href="/countries/">Browse by country instead</a> <a class="btn ghost" href="/">Use the filters</a></p>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -51,6 +54,19 @@ export function generateExtras(ctx) {
     });
     map.addLayer(cluster);
     try{map.fitBounds(cluster.getBounds().pad(0.1))}catch(e){}
+    /* move the map, and the list below it becomes the search result */
+    var iv=document.getElementById("inview"),ls=document.getElementById("list");
+    function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+    function refresh(){
+      var b=map.getBounds();
+      var vis=d.filter(function(p){return b.contains([p.y,p.x])});
+      iv.textContent=vis.length?vis.length+" of "+d.length+" listings are in this view, from $"+Math.min.apply(null,vis.map(function(p){return p.u})).toLocaleString("en-US"):"Nothing in this view. Zoom out or drag the map.";
+      vis.sort(function(a,b2){return a.u-b2.u});
+      ls.innerHTML=vis.length?'<div class="tbl"><table><thead><tr><th>Listing</th><th>Where</th><th>Asking</th></tr></thead><tbody>'+
+        vis.slice(0,40).map(function(p){return '<tr><td><a href="'+p.h+'">'+esc(p.n)+'</a></td><td>'+p.f+' '+esc(p.l)+'</td><td>$'+p.u.toLocaleString("en-US")+'</td></tr>'}).join("")+
+        '</tbody></table></div>'+(vis.length>40?'<p class="note">Showing the 40 cheapest of '+vis.length+'. Zoom in to narrow it.</p>':""):"";
+    }
+    map.on("moveend zoomend",refresh);refresh();
   }).catch(function(){document.getElementById("map").innerHTML='<p style="padding:20px">The listings could not load. <a href="/countries/">Browse by country</a> instead.</p>'});
 })();
 </script>`,
@@ -84,6 +100,35 @@ export function generateExtras(ctx) {
     })),
   }, null, 1));
 
+  /* ── the two tables as CSV, because a journalist or an analyst will not
+        scrape an HTML table and should not have to ── */
+  {
+    const q = v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
+    const { COSTS, OWN_RULES } = ctx;
+    const costRows = [["country", "acquisition_cost_low_pct", "acquisition_cost_high_pct", "components", "recurring"]];
+    for (const c of Object.keys(COSTS).sort()) {
+      const x = COSTS[c];
+      costRows.push([c, x.lo, x.hi, x.items.join(" | "), x.annual]);
+    }
+    fs.writeFileSync(path.join(root, "public/buying-costs.csv"),
+      costRows.map(r => r.map(q).join(",")).join("\n") + "\n");
+
+    const ownRows = [["country", "category", "what_a_foreigner_can_hold"]];
+    for (const r of OWN_RULES.slice().sort((a, b) => a[1].localeCompare(b[1]))) ownRows.push([r[1], r[2], r[3]]);
+    fs.writeFileSync(path.join(root, "public/foreign-ownership.csv"),
+      ownRows.map(r => r.map(q).join(",")).join("\n") + "\n");
+
+    const listRows = [["id", "name", "country", "location", "price_usd", "price_local", "type",
+      "beds", "baths", "built_m2", "plot_m2", "beach_frontage_m", "usd_per_m_frontage",
+      "foreign_ownership", "evidence_quote", "evidence_source", "seller", "seller_url", "page", "lat", "lon", "added"]];
+    for (const p of inv) listRows.push([p.id, p.name, p.country, p.loc, p.usd, p.local, p.type,
+      p.bd, p.ba, p.built, p.land, p.frontage, p.frontage ? Math.round(p.usd / p.frontage) : "",
+      p.own, p.evid, p.src, p.seller, p.url, SITE + listingPath(p),
+      COORDS.byId[p.id] ? COORDS.byId[p.id].lat : "", COORDS.byId[p.id] ? COORDS.byId[p.id].lon : "", p.added]);
+    fs.writeFileSync(path.join(root, "public/listings.csv"),
+      listRows.map(r => r.map(q).join(",")).join("\n") + "\n");
+  }
+
   /* ── RSS of what is new ── */
   {
     const recent = inv.slice().sort((a, b) => String(b.added).localeCompare(String(a.added))).slice(0, 40);
@@ -108,18 +153,21 @@ ${recent.map(p => `<item>
   /* ── sitemaps: one index, two children ── */
   {
     const homes = out.filter(o => o.loc.startsWith("/home/"));
-    const pages = out.filter(o => !o.loc.startsWith("/home/"));
+    const spanish = out.filter(o => o.loc.startsWith("/es/"));
+    const pages = out.filter(o => !o.loc.startsWith("/home/") && !o.loc.startsWith("/es/"));
     const today = new Date().toISOString().slice(0, 10);
     const urlset = items => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${items.map(o => `<url><loc>${SITE}${o.loc}</loc><lastmod>${o.lastmod || today}</lastmod></url>`).join("\n")}
 </urlset>`;
     fs.writeFileSync(path.join(root, "public/sitemap-homes.xml"), urlset(homes));
+    fs.writeFileSync(path.join(root, "public/sitemap-es.xml"), urlset(spanish));
     fs.writeFileSync(path.join(root, "public/sitemap-pages.xml"), urlset([{ loc: "/", lastmod: today }, ...pages]));
     fs.writeFileSync(path.join(root, "public/sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <sitemap><loc>${SITE}/sitemap-pages.xml</loc><lastmod>${today}</lastmod></sitemap>
 <sitemap><loc>${SITE}/sitemap-homes.xml</loc><lastmod>${today}</lastmod></sitemap>
+<sitemap><loc>${SITE}/sitemap-es.xml</loc><lastmod>${today}</lastmod></sitemap>
 </sitemapindex>`);
     fs.writeFileSync(path.join(root, "public/robots.txt"), `User-agent: *
 Allow: /
@@ -127,6 +175,6 @@ Disallow: /api/
 
 Sitemap: ${SITE}/sitemap.xml
 `);
-    return { homes: homes.length, pages: pages.length + 1 };
+    return { homes: homes.length, pages: pages.length + 1, spanish: spanish.length };
   }
 }
