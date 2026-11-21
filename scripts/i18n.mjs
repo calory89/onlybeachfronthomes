@@ -1,0 +1,31 @@
+/* Where the Spanish twin of each page lives, so both sides can declare
+   hreflang and point at each other. Spanish because the owner is Spanish and
+   because Spain, Mexico, Colombia and Argentina are where a large share of the
+   people who buy a beach house in another country actually live. */
+import fs from "node:fs";
+import path from "node:path";
+import { slug } from "./lib.mjs";
+
+const root = path.resolve(import.meta.dirname, "..");
+export const ES = JSON.parse(fs.readFileSync(path.join(root, "src/i18n-es.json"), "utf8"));
+
+export const esCountry = c => ES.countries[c] || c;
+export const esRegion = r => ES.regions[r] || r;
+
+export const esCountryPath = c => `/es/pais/${slug(esCountry(c))}/`;
+export const esRegionPath = r => `/es/region/${slug(esRegion(r))}/`;
+export const esBandPath = b => `/es/precio/${b.slug}/`;
+export const esTypePath = t => `/es/tipo/${t.slug}/`;
+export const esListingPath = p => `/es/casa/${slug(esCountry(p.country))}/${slug(p.name)}-${p.id}/`;
+
+/* the written pages that exist in both languages */
+export const WRITTEN = {
+  "/": "/es/",
+  "/countries/": "/es/paises/",
+  "/costs/": "/es/costes/",
+  "/ownership/": "/es/propiedad-extranjera/",
+  "/beachfront-criteria/": "/es/que-es-primera-linea/",
+  "/faq/": "/es/preguntas/",
+  "/methodology/": "/es/metodo/",
+  "/map/": "/es/mapa/",
+};

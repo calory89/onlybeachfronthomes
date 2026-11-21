@@ -1,0 +1,24 @@
+[
+ {
+  "id": 7,
+  "name": "Studio 06, ground floor, first line at the Black Sea",
+  "country": "Romania",
+  "loc": "Faleza Portului, Costinești, Constanța",
+  "usd": 61040,
+  "retired": "2026-11-22",
+  "reason": "duplicate",
+  "replacement": 6,
+  "note": "The same studio was listed on two portals, OLX.ro and Storia.ro, and we had counted it twice. The OLX listing is the one we keep."
+ },
+ {
+  "id": 9,
+  "name": "Studio 10 metres from the sand, Ștefan Building",
+  "country": "Romania",
+  "loc": "Mamaia Nord, Năvodari, Constanța",
+  "usd": 65291,
+  "retired": "2026-11-22",
+  "reason": "duplicate",
+  "replacement": 8,
+  "note": "The same studio was listed on two portals, OLX.ro and Storia.ro, and we had counted it twice. The OLX listing is the one we keep."
+ }
+]

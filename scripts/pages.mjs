@@ -9,8 +9,10 @@ import {
   listingPath, countryPath, regionPath, bandPath, typePath,
   SITE, BRAND, CSS,
 } from "./lib.mjs";
+import { esCountryPath, esRegionPath, esBandPath, esTypePath, esListingPath } from "./i18n.mjs";
 
 /* ─────────── page shell ─────────── */
+/* exported at the bottom of the file for the Spanish generator */
 
 const NAV = [
   ["/", "Search"],
@@ -21,16 +23,20 @@ const NAV = [
   ["/beachfront-criteria/", "Our criterion"],
 ];
 
-function layout({ title, desc, canonical, body, jsonld = [], crumbs = [], image, noindex = false }) {
+function layout({ title, desc, canonical, body, jsonld = [], crumbs = [], image, noindex = false, alt = [], lang = "en", nav = NAV, footer }) {
   const og = image ? (image.startsWith("http") ? image : SITE + image) : SITE + "/img/social.jpg";
+  const alternates = alt.length
+    ? alt.map(a => `<link rel="alternate" hreflang="${a.lang}" href="${esc(SITE + a.href)}">`).join("\n") + "\n"
+    : "";
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(SITE + canonical)}">
+${alternates}
 ${noindex ? '<meta name="robots" content="noindex,follow">\n' : ""}<meta name="theme-color" content="#08213f">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${BRAND}">
@@ -50,21 +56,39 @@ ${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j)}</scri
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav"><div class="wrap"><div class="navrow">
 <a class="logo" href="/">Only<span>Beachfront</span>Homes</a>
-<nav class="navlinks">${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</nav>
+<nav class="navlinks">${nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</nav>
 </div></div></header>
 <main id="main"><div class="wrap">
 ${crumbs.length ? `<nav class="crumbs">${crumbs.map((c, i) => i === crumbs.length - 1 ? esc(c[1]) : `<a href="${c[0]}">${esc(c[1])}</a>`).join(" › ")}</nav>` : ""}
 ${body}
 </div></main>
-<footer class="ft"><div class="wrap">
+${footer || `<footer class="ft"><div class="wrap">
 <div class="ftgrid">
 <div><h4>${BRAND}</h4><p class="note">A marketplace for beachfront property only. Every listing quotes the seller's own words proving the sea is in front of it.</p></div>
 <div><h4>Browse</h4>${["/countries/", "/map/", "/price/under-100k/", "/type/villas/", "/type/land/"].map(h => `<div><a href="${h}">${h.replace(/\//g, " ").trim().replace(/-/g, " ")}</a></div>`).join("")}</div>
-<div><h4>Know before you buy</h4><div><a href="/costs/">Buying costs by country</a></div><div><a href="/ownership/">Who can own what</a></div><div><a href="/faq/">Questions</a></div><div><a href="/rejected/">What we turned down</a></div></div>
+<div><h4>Know before you buy</h4><div><a href="/reports/beachfront-under-250k/">Beachfront under $250,000</a></div><div><a href="/coverage/">Where this index is thin</a></div><div><a href="/costs/">Buying costs by country</a></div><div><a href="/ownership/">Who can own what</a></div><div><a href="/faq/">Questions</a></div><div><a href="/rejected/">What we turned down</a></div></div>
+<div><h4>En español</h4><div><a href="/es/" hreflang="es">El índice en español</a></div><div><a href="/es/costes/" hreflang="es">Costes de compra por país</a></div><div><a href="/es/propiedad-extranjera/" hreflang="es">Qué puede tener un extranjero</a></div><div><a href="/es/que-es-primera-linea/" hreflang="es">Nuestro criterio</a></div></div>
 <div><h4>About</h4><div><a href="/about/">Who runs this</a></div><div><a href="/methodology/">How we check</a></div><div><a href="/how-we-make-money/">How we make money</a></div><div><a href="/for-agencies/">For agencies</a></div><div><a href="/submit/">Submit a property</a></div><div><a href="/contact/">Contact</a></div></div>
 </div>
 <p class="note" style="margin-top:22px">We are not an estate agency. We do not represent sellers and we take no commission from buyers. Every price and every claim on a listing page is the seller's, quoted and dated, with a link to where we read it.</p>
-</div></footer>
+</div></footer>`}
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FJKJE77K4V"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('js',new Date());gtag('config','G-FJKJE77K4V');
+/* Which listing sends someone to a seller, and which page makes them ask us a
+   question. Without these two events there is no way to tell which of the 165
+   listings is doing any work. */
+document.addEventListener('click',function(e){
+  var a=e.target&&e.target.closest?e.target.closest('a'):null;if(!a)return;
+  var h=a.getAttribute('href')||'';
+  if(/^https?:/.test(h)&&h.indexOf('onlybeachfronthomes.com')<0){
+    gtag('event','seller_click',{link_url:h.slice(0,120),page_path:location.pathname});
+  } else if(h.indexOf('/contact/')===0||h.indexOf('/submit/')===0){
+    gtag('event','lead_intent',{page_path:location.pathname});
+  }
+},true);
+</script>
 </body>
 </html>`;
 }
@@ -85,6 +109,7 @@ const tile = p => `<article class="tile">
 </picture></a>
 <div class="tb">
 <h3 class="tn"><a href="${listingPath(p)}">${esc(p.name)}</a></h3>
+${p.featured ? '<p><span class="chip warn">Featured placement, paid for</span></p>' : ""}
 <p class="tl">${p.flag} ${esc(p.loc)}</p>
 <p class="tp">${money(p.usd)}${p.local && !/^from/i.test(p.local) ? ` <span class="note">${esc(p.local)}</span>` : ""}</p>
 </div></article>`;
@@ -113,7 +138,7 @@ function ownBlock(country, OWN_RULES) {
 
 /* ─────────── the generator ─────────── */
 
-export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = { results: {} }, PRICES = {} }) {
+export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = { results: {} }, PRICES = {}, RISK = { profiles: {}, byCountry: {} } }) {
   const out = [];              /* every path written, for the sitemap */
   const write = (urlPath, html, { inSitemap = true, lastmod } = {}) => {
     const file = urlPath.endsWith("/") ? path.join(root, "public", urlPath, "index.html") : path.join(root, "public", urlPath);
@@ -167,7 +192,7 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
 <div>
 <h1>${esc(p.name)}</h1>
 <p class="lead">${p.flag} ${esc(p.loc)}, ${esc(p.country)}</p>
-<p><span class="chip ${p.own === "direct" ? "ok" : p.own === "conditional" ? "warn" : "crit"}">${icon} ${esc(ownLabel)}</span>${p.verified ? '<span class="chip ok">✓ Link checked</span>' : ""}<span class="chip">${esc(band.label)}</span></p>
+<p>${p.featured ? '<span class="chip warn">Featured placement, paid for</span>' : ""}<span class="chip ${p.own === "direct" ? "ok" : p.own === "conditional" ? "warn" : "crit"}">${icon} ${esc(ownLabel)}</span>${p.verified ? '<span class="chip ok">✓ Link checked</span>' : ""}<span class="chip">${esc(band.label)}</span></p>
 <h2 style="margin-top:18px">Why this one counts as beachfront</h2>
 <blockquote class="quote">${esc(p.evid)}<cite>The seller's own words, on ${esc(p.src)}. We quote, we do not paraphrase.</cite></blockquote>
 <p><a class="btn" href="${esc(p.url)}" rel="nofollow noopener" target="_blank">See this property on ${esc(p.src)}</a>
@@ -215,6 +240,18 @@ ${p.road ? '<span class="chip crit">A public road runs between the plot and the 
 <a href="https://web.archive.org/web/${esc(p.url)}" rel="nofollow noopener" target="_blank">the Internet Archive's copy of this page</a>.
 We archive every listing we publish, so the quote above stays checkable after the advert comes down.</p>
 
+${(() => {
+  const key = RISK.byCountry[p.country];
+  const prof = key && RISK.profiles[key];
+  return prof ? `<h2>What the coast does here</h2><p>${esc(prof.en)}</p>` : "";
+})()}
+
+<h2>Check the shoreline yourself</h2>
+<p>Before you contact anyone, look at the satellite image. Whether a public road, a seawall or a dune reserve sits between the plot and the water is visible in seconds, and it is the single thing most likely to change your mind.</p>
+<p><a class="btn ghost" href="/map/">Open the map</a>
+<a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.loc + ", " + p.country)}" rel="nofollow noopener" target="_blank">Satellite view of ${esc(p.loc.split(",")[0])}</a>
+<a class="btn ghost" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${encodeURIComponent(p.loc + ", " + p.country)}" rel="nofollow noopener" target="_blank">Street view, where it exists</a></p>
+
 <h2>Where to look next</h2>
 <p><a href="${countryPath(p.country)}">All beachfront property in ${esc(p.country)}</a> · <a href="${regionPath(p.region)}">${esc(p.region)}</a> · <a href="${bandPath(band)}">Beachfront ${esc(band.label)}</a>${ty && liveTypes.has(ty.slug) ? ` · <a href="${typePath(ty)}">${esc(ty.label)}</a>` : ""}</p>
 ${similar.length ? `<h2>Similar</h2>${grid(similar)}` : ""}
@@ -222,6 +259,7 @@ ${similar.length ? `<h2>Similar</h2>${grid(similar)}` : ""}
 
     write(url, layout({
       title, desc, canonical: url, crumbs, image: "/" + p.img, body,
+      alt: [{ lang: "en", href: url }, { lang: "es", href: esListingPath(p) }],
       jsonld: [
         breadcrumbLD(crumbs),
         {
@@ -238,7 +276,9 @@ ${similar.length ? `<h2>Similar</h2>${grid(similar)}` : ""}
 
   /* ── 2. a page per country, which doubles as the country guide ── */
   for (const c of countries) {
-    const list = byCountry(c);
+    /* Anything paid for goes first and says so on the item. That is the whole
+       deal: position can be bought, silence cannot. */
+    const list = byCountry(c).slice().sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
     const url = countryPath(c);
     const flag = list[0].flag, region = list[0].region;
     const lo = Math.min(...list.map(p => p.usd)), hi = Math.max(...list.map(p => p.usd));
@@ -250,11 +290,38 @@ ${similar.length ? `<h2>Similar</h2>${grid(similar)}` : ""}
 <p><a class="btn ghost" href="/?country=${encodeURIComponent(c)}">Filter these on the map and search</a></p>
 ${ownBlock(c, OWN_RULES)}
 ${costBlock(c, COSTS)}
+<h2>What it costs here, in numbers</h2>
+${(() => {
+  const v = list.map(p => p.usd).sort((a, b) => a - b);
+  const med = v.length % 2 ? v[(v.length - 1) / 2] : Math.round((v[v.length / 2 - 1] + v[v.length / 2]) / 2);
+  const withBuilt = list.filter(p => p.built);
+  const perM2 = withBuilt.length ? Math.round(withBuilt.reduce((a, p) => a + p.usd / p.built, 0) / withBuilt.length) : null;
+  const withFront = list.filter(p => p.frontage);
+  const perFront = withFront.length ? Math.round(withFront.reduce((a, p) => a + p.usd / p.frontage, 0) / withFront.length) : null;
+  return `<div class="kv">
+<div><div class="k">Cheapest</div><div class="v">${money(lo)}</div></div>
+<div><div class="k">Median of what we list</div><div class="v">${money(med)}</div></div>
+<div><div class="k">Dearest</div><div class="v">${money(hi)}</div></div>
+${perM2 ? `<div><div class="k">Average per m² built</div><div class="v">${money(perM2)}</div></div>` : ""}
+${perFront ? `<div><div class="k">Average per metre of beach front</div><div class="v">${money(perFront)}</div></div>` : ""}
+</div>
+<p class="note">These describe the ${list.length} ${list.length === 1 ? "property" : "properties"} we have verified in ${esc(c)}, not the whole market. We publish price per metre of beach frontage because it is the figure that actually prices a beachfront plot, and no portal in this niche publishes it.</p>`;
+})()}
+
 <h2>Where on the coast</h2>
 <p>${places.map(x => esc(x)).join(" · ")}</p>
 <h2>The ${list.length === 1 ? "listing" : "listings"}</h2>
 ${grid(list)}
 ${types.length ? `<h2>By type</h2><p>${types.map(t => `<a href="${url}${t.slug}/">${esc(t.label)} in ${esc(c)}</a>`).join(" · ")}</p>` : ""}
+${(() => {
+  const key = RISK.byCountry[c];
+  const prof = key && RISK.profiles[key];
+  if (!prof) return "";
+  return `<h2>What the coast does</h2>
+<p>${esc(prof.en)}</p>
+<p class="note">We publish this because it is the question a beachfront buyer should ask first and the one a brochure never answers. It is general information about this coastline, not an assessment of any individual property.</p>`;
+})()}
+
 <h2>How we picked these</h2>
 <p>A property only appears here if the seller's own page says, in its own words, that it sits on the beach or the shore. A portal's "beachfront" tag does not count: those tags are applied by the portal, not by whoever is selling, and they are wrong often enough to be worthless. "Five minutes from the beach", "walking distance" and "sea views" are all rejections. Where a public road or a seawall runs between the plot and the sand, we say so or we leave the property out.</p>
 <p>We also check that the link answers, that the photo is a real downloaded image rather than a placeholder, and that the price clears our floor. <a href="/methodology/">The full method is here</a>, and <a href="/rejected/">the properties we turned down are published too</a>.</p>`;
@@ -262,6 +329,7 @@ ${types.length ? `<h2>By type</h2><p>${types.map(t => `<a href="${url}${t.slug}/
       title: `Beachfront property for sale in ${c} (${list.length} listings) | ${BRAND}`,
       desc: `${list.length} beachfront ${list.length === 1 ? "property" : "properties"} in ${c}, ${money(lo)} to ${money(hi)}. What a foreigner can own, what closing costs are, and the seller's own proof the sea is in front.`,
       canonical: url, crumbs, image: "/" + list[0].img, body,
+      alt: [{ lang: "en", href: url }, { lang: "es", href: esCountryPath(c) }],
       jsonld: [breadcrumbLD(crumbs), {
         "@context": "https://schema.org", "@type": "ItemList", name: `Beachfront property in ${c}`,
         numberOfItems: list.length,
@@ -297,6 +365,7 @@ ${grid(l2)}
       title: `Beachfront property for sale in ${r} | ${BRAND}`,
       desc: `${list.length} beachfront properties across ${cs.length} countries in ${r}, from ${money(Math.min(...list.map(p => p.usd)))}.`,
       canonical: url, crumbs, image: "/" + list[0].img,
+      alt: [{ lang: "en", href: url }, { lang: "es", href: esRegionPath(r) }],
       body: `<h1>Beachfront property for sale in ${esc(r)}</h1>
 <p class="lead">${list.length} properties on the shore across ${cs.length} ${cs.length === 1 ? "country" : "countries"}, from ${money(Math.min(...list.map(p => p.usd)))}.</p>
 <h2>By country</h2>
@@ -324,6 +393,7 @@ ${grid(list)}`,
       title: `Beachfront property ${b.label} | ${BRAND}`,
       desc: `${list.length} beachfront properties ${b.label}, in ${cs.length} countries. Every one with the seller's own proof the sea is in front of it.`,
       canonical: url, crumbs, image: "/" + list[0].img,
+      alt: [{ lang: "en", href: url }, { lang: "es", href: esBandPath(b) }],
       body: `<h1>Beachfront property ${esc(b.label)}</h1>
 <p class="lead">${list.length} properties on the shore ${esc(b.label)}, spread across ${cs.length} countries. The cheapest beachfront we can prove anywhere is ${money(cheapest)}.</p>
 <p><a class="btn ghost" href="/?min=${b.lo}${b.hi === Infinity ? "" : "&max=" + b.hi}">Filter this band in the search</a></p>
@@ -345,6 +415,7 @@ ${grid(list)}`,
       title: `Beachfront ${t.label.toLowerCase()} for sale worldwide | ${BRAND}`,
       desc: `${list.length} beachfront ${t.label.toLowerCase()} for sale in ${cs.length} countries, from ${money(Math.min(...list.map(p => p.usd)))}.`,
       canonical: url, crumbs, image: "/" + list[0].img,
+      alt: [{ lang: "en", href: url }, { lang: "es", href: esTypePath(t) }],
       body: `<h1>Beachfront ${esc(t.label.toLowerCase())} for sale</h1>
 <p class="lead">${list.length} on the shore in ${cs.length} countries, from ${money(Math.min(...list.map(p => p.usd)))}.</p>
 <p><a class="btn ghost" href="/?q=${encodeURIComponent(t.label.replace(/s$/, ""))}">Open this in the search</a></p>
@@ -362,6 +433,7 @@ ${grid(list)}`,
       title: `Beachfront property by country: all ${countries.length} | ${BRAND}`,
       desc: `Every country where we can prove a property is on the beach: ${countries.length} of them, ${inv.length} listings, with closing costs and foreign-ownership rules for each.`,
       canonical: url, crumbs,
+      alt: [{ lang: "en", href: url }, { lang: "es", href: "/es/paises/" }],
       body: `<h1>Every country we cover</h1>
 <p class="lead">${countries.length} countries, ${inv.length} listings. For each one we publish what a foreigner can legally hold and what it costs to close, because those two facts decide more beachfront purchases than the price does.</p>
 ${regions.map(r => {
@@ -377,3 +449,5 @@ ${regions.map(r => {
 
   return { out, inv, countries, regions, cheapest, layout, breadcrumbLD, grid, write, byCountry, byRegion };
 }
+
+export { layout, breadcrumbLD, tile, grid };
