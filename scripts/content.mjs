@@ -364,6 +364,7 @@ ${row("Foreign ownership", `<span class="chip ${ra[2] === "direct" ? "ok" : ra[2
 <p class="lead">A real person reads these. We aim to answer within two working days.</p>
 <form class="card" method="post" action="/api/lead" id="leadform">
 <input type="hidden" name="kind" value="contact">
+<p style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></p>
 <input type="hidden" name="ref" id="leadref" value="">
 <p><label>Your name<br><input name="name" required style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
 <p><label>Email<br><input name="email" type="email" required style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
@@ -392,6 +393,7 @@ else{m.innerHTML='That did not go through. Please write to <a href="mailto:${MAI
 <p class="lead">Owners, agencies and developers. Free, and reviewed by a person against <a href="/beachfront-criteria/">the criterion</a> before anything is published.</p>
 <form class="card" method="post" action="/api/lead" id="subform">
 <input type="hidden" name="kind" value="submission">
+<p style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></p>
 <p><label>Listing URL<br><input name="url" type="url" required placeholder="https://..." style="width:100%;max-width:520px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
 <p><label>Where is it? Town, region, country<br><input name="loc" required style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
 <p><label>Asking price, in your currency<br><input name="price" required style="width:100%;max-width:260px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
@@ -415,6 +417,52 @@ else{m.innerHTML='That did not go through. Please send it to <a href="mailto:${M
 }).catch(function(){m.innerHTML='That did not go through. Please send it to <a href="mailto:${MAIL}">${MAIL}</a> instead.';});
 });})();
 </script>`);
+
+
+  /* ── where the forms land ── */
+  write("/admin/", layout({
+    title: `Enquiries | ${BRAND}`, desc: "Private.", canonical: "/admin/", noindex: true,
+    body: `<h1>Enquiries</h1>
+<p class="lead">What the contact form, the submit form and the alert sign-up collected. Private, and not linked from anywhere.</p>
+<div class="card">
+<p><label>Admin token<br><input id="tk" type="password" style="width:100%;max-width:340px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label>
+<button class="btn" id="go" style="margin-left:8px">Open</button></p>
+<p class="note">Set <code>ADMIN_TOKEN</code> on the Cloudflare Pages project first: Settings, then Variables and secrets. Invent the value yourself and give it to nobody. Until it is set, this answers 503 and shows nothing. The token is kept in this tab only and is gone when you close it.</p>
+</div>
+<p><button class="btn ghost" data-k="lead">Enquiries</button> <button class="btn ghost" data-k="sub">Submitted properties</button> <button class="btn ghost" data-k="alert">Alert sign-ups</button></p>
+<div id="out"></div>
+<script>
+(function(){
+  var tk=document.getElementById("tk"),out=document.getElementById("out");
+  try{ if(sessionStorage.obhtk) tk.value=sessionStorage.obhtk }catch(e){}
+  function load(kind){
+    var t=tk.value.trim(); if(!t){out.innerHTML='<p class="note">Paste the token first.</p>';return}
+    try{ sessionStorage.obhtk=t }catch(e){}
+    out.innerHTML='<p class="note">Loading…</p>';
+    fetch("/api/leads?kind="+kind+"&limit=120",{headers:{"x-admin-token":t}})
+      .then(function(r){return r.json()})
+      .then(function(j){
+        if(!j.ok){out.innerHTML='<p class="note">'+(j.error||"no")+'</p>';return}
+        if(!j.count){out.innerHTML='<p class="note">Nothing here yet.</p>';return}
+        var h='<p class="note">'+j.count+' '+kind+(j.more?", and more":"")+'</p>';
+        j.items.forEach(function(x){
+          h+='<div class="card"><p style="margin:0 0 6px"><strong>'+esc(x.name||x.email||"")+'</strong> <span class="note">'+esc(x.email||"")+' · '+esc((x.at||"").slice(0,16).replace("T"," "))+(x.from_country?" · "+esc(x.from_country):"")+'</span></p>';
+          if(x.listing_ref)h+='<p class="note" style="margin:0 0 6px">About listing '+esc(x.listing_ref)+'</p>';
+          if(x.message)h+='<p style="margin:0 0 6px">'+esc(x.message)+'</p>';
+          if(x.url)h+='<p style="margin:0 0 6px"><a href="'+esc(x.url)+'" rel="nofollow noopener" target="_blank">'+esc(x.url)+'</a></p>';
+          if(x.location||x.price)h+='<p class="note" style="margin:0 0 6px">'+esc(x.location||"")+(x.price?" · "+esc(x.price):"")+'</p>';
+          if(x.evidence)h+='<blockquote class="quote" style="margin:0">'+esc(x.evidence)+'</blockquote>';
+          h+='</div>';
+        });
+        out.innerHTML=h;
+      }).catch(function(){out.innerHTML='<p class="note">Could not load.</p>'});
+  }
+  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+  document.getElementById("go").addEventListener("click",function(){load("lead")});
+  document.querySelectorAll("[data-k]").forEach(function(b){b.addEventListener("click",function(){load(b.getAttribute("data-k"))})});
+})();
+</script>`,
+  }), { inSitemap: false });
 
   /* ── 404 ── */
   write("/404.html", layout({

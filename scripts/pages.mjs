@@ -182,6 +182,16 @@ ${p.note ? `<div class="card"><h3 style="margin-top:0">What we could not confirm
 ${cost ? `<h2>What you pay on top</h2><p>A foreign buyer in ${esc(p.country)} should budget <strong>${cost.lo}% to ${cost.hi}%</strong> of the price in acquisition costs, which on ${money(p.usd)} is roughly ${money(Math.round(p.usd * cost.lo / 100))} to ${money(Math.round(p.usd * cost.hi / 100))}.</p><ul class="plain">${cost.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul><p class="note">Recurring: ${esc(cost.annual)}</p>` : ""}
 ${(p.fac || []).length ? `<h2>What the listing names</h2><ul class="cols">${p.fac.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
 
+<h2>How sure are we?</h2>
+<p><span class="chip ${p.note ? "warn" : "ok"}">${p.note ? "Confidence: medium" : "Confidence: high"}</span>
+${p.road ? '<span class="chip crit">A public road runs between the plot and the sand</span>' : ""}</p>
+<p>${p.note
+  ? "High would mean the seller's wording is unambiguous, the photograph clearly shows the property, and nothing material is missing from the listing. This one carries the caveat above, so we call it medium and we publish the caveat rather than hide it."
+  : "The seller's wording is unambiguous, the photograph is a real picture of the property, and nothing material is missing from the listing. If you find otherwise, tell us and the listing changes or goes."}</p>
+<p class="note">Proof of what the seller said, in case the listing changes or disappears:
+<a href="https://web.archive.org/web/${esc(p.url)}" rel="nofollow noopener" target="_blank">the Internet Archive's copy of this page</a>.
+We archive every listing we publish, so the quote above stays checkable after the advert comes down.</p>
+
 <h2>Where to look next</h2>
 <p><a href="${countryPath(p.country)}">All beachfront property in ${esc(p.country)}</a> · <a href="${regionPath(p.region)}">${esc(p.region)}</a> · <a href="${bandPath(band)}">Beachfront ${esc(band.label)}</a>${ty && liveTypes.has(ty.slug) ? ` · <a href="${typePath(ty)}">${esc(ty.label)}</a>` : ""}</p>
 ${similar.length ? `<h2>Similar</h2>${grid(similar)}` : ""}
