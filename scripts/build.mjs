@@ -27,6 +27,9 @@ const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(data + ";globalThis.__d={INVENTORY,COSTS,OWN_RULES,REJECTED};", sandbox);
 const { INVENTORY, COSTS, OWN_RULES, REJECTED } = sandbox.__d;
+const readJSON = f => fs.existsSync(path.join(root, f)) ? JSON.parse(fs.readFileSync(path.join(root, f), "utf8")) : null;
+const LINK = readJSON("data/linkcheck.json") || { results: {} };
+const PRICES = readJSON("data/prices.json") || {};
 const COORDS = fs.existsSync(path.join(root, "src/coords.json"))
   ? JSON.parse(fs.readFileSync(path.join(root, "src/coords.json"), "utf8"))
   : { byId: {}, queries: {} };
@@ -60,8 +63,8 @@ console.log(`built public/index.html — ${(app.length / 1024).toFixed(0)} KB`);
 console.log(`head: ${n} listings · ${c} countries · from ${price}`);
 
 /* ── 2. every static page ── */
-const ctx = generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED });
-Object.assign(ctx, { root, INVENTORY, COSTS, OWN_RULES, REJECTED, COORDS });
+const ctx = generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK, PRICES });
+Object.assign(ctx, { root, INVENTORY, COSTS, OWN_RULES, REJECTED, COORDS, LINK, PRICES });
 generateContent(ctx);
 const sm = generateExtras(ctx);
 

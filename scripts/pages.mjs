@@ -76,8 +76,13 @@ const breadcrumbLD = crumbs => ({
 
 /* ─────────── reusable blocks ─────────── */
 
+const small = img => img.replace(/\.webp$/, "@480");
 const tile = p => `<article class="tile">
-<a href="${listingPath(p)}" tabindex="-1" aria-hidden="true"><img src="/${p.img}" alt="${esc(p.type + " on the beach at " + p.loc)}" width="380" height="253" loading="lazy" decoding="async"></a>
+<a href="${listingPath(p)}" tabindex="-1" aria-hidden="true"><picture>
+<source type="image/avif" srcset="/${small(p.img)}.avif 480w, /${p.img} 1200w" sizes="(max-width:760px) 100vw, 300px">
+<source type="image/webp" srcset="/${small(p.img)}.webp 480w, /${p.img} 1200w" sizes="(max-width:760px) 100vw, 300px">
+<img src="/${small(p.img)}.webp" alt="${esc(p.type + " on the beach at " + p.loc)}" width="380" height="253" loading="lazy" decoding="async">
+</picture></a>
 <div class="tb">
 <h3 class="tn"><a href="${listingPath(p)}">${esc(p.name)}</a></h3>
 <p class="tl">${p.flag} ${esc(p.loc)}</p>
@@ -108,7 +113,7 @@ function ownBlock(country, OWN_RULES) {
 
 /* ─────────── the generator ─────────── */
 
-export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED }) {
+export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = { results: {} }, PRICES = {} }) {
   const out = [];              /* every path written, for the sitemap */
   const write = (urlPath, html, { inSitemap = true, lastmod } = {}) => {
     const file = urlPath.endsWith("/") ? path.join(root, "public", urlPath, "index.html") : path.join(root, "public", urlPath);
@@ -181,6 +186,24 @@ ${p.ownNote ? `<p>${esc(p.ownNote)}</p>` : ""}
 ${p.note ? `<div class="card"><h3 style="margin-top:0">What we could not confirm</h3><p style="margin:0">${esc(p.note)}</p></div>` : ""}
 ${cost ? `<h2>What you pay on top</h2><p>A foreign buyer in ${esc(p.country)} should budget <strong>${cost.lo}% to ${cost.hi}%</strong> of the price in acquisition costs, which on ${money(p.usd)} is roughly ${money(Math.round(p.usd * cost.lo / 100))} to ${money(Math.round(p.usd * cost.hi / 100))}.</p><ul class="plain">${cost.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul><p class="note">Recurring: ${esc(cost.annual)}</p>` : ""}
 ${(p.fac || []).length ? `<h2>What the listing names</h2><ul class="cols">${p.fac.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+
+${(() => {
+  const lc = (LINK.results || {})[p.id];
+  const hist = (PRICES[p.id] || []);
+  const bits = [];
+  if (lc) {
+    if (lc.state === "gone" || lc.state === "error")
+      bits.push(`<div class="card"><h3 style="margin-top:0">This advert has come down</h3><p style="margin:0">Our daily check could not find the seller's listing on ${esc(lc.at)}. It was last confirmed live on ${esc(lc.last_live || p.added)}. The property may be sold, withdrawn or simply moved. <a href="/contact/?ref=${p.id}">Tell us</a> if you know which, and look at <a href="${countryPath(p.country)}">what else is on that coast</a>.</p></div>`);
+    else if (lc.last_live)
+      bits.push(`<p class="note">Seller's page confirmed live on ${esc(lc.last_live)} by an automated check that runs every morning.${lc.evidence === false ? " The wording we quote was not found on the page that day, so treat the quote as of the date we recorded it." : ""}</p>`);
+  }
+  if (hist.length > 1) {
+    const first = hist[0], last = hist[hist.length - 1];
+    const dir = last.usd > first.usd ? "up" : "down";
+    bits.push(`<h2>Price history</h2><p>We have published this property at ${hist.length} different prices since ${esc(first.on)}, and it has gone ${dir} ${money(Math.abs(last.usd - first.usd))} in that time.</p><div class="tbl"><table><thead><tr><th>Recorded</th><th>Asking</th></tr></thead><tbody>${hist.slice().reverse().map(h => `<tr><td>${esc(h.on)}</td><td>${money(h.usd)}${h.local ? ` <span class="note">${esc(h.local)}</span>` : ""}</td></tr>`).join("")}</tbody></table></div>`);
+  }
+  return bits.join("\n");
+})()}
 
 <h2>How sure are we?</h2>
 <p><span class="chip ${p.note ? "warn" : "ok"}">${p.note ? "Confidence: medium" : "Confidence: high"}</span>

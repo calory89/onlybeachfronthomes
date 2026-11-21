@@ -966,7 +966,7 @@ function card(p){
     p.built?area(p.built):null,p.land?area(p.land)+" plot":null].filter(Boolean);
   return `<article class="lc" data-id="${p.id}">
     <div class="tile ${p.img?"haspic":""}" style="${tile(p)}">
-      ${p.img?`<img class="tp" src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('.tile').classList.remove('haspic');this.remove()">`:""}
+      ${p.img?`<img class="tp" src="${esc(p.img.replace(/\.webp$/,"@480.webp"))}" srcset="${esc(p.img.replace(/\.webp$/,"@480.webp"))} 480w, ${esc(p.img)} 1200w" sizes="(max-width:760px) 100vw, 380px" alt="${esc(p.type)} on the beach at ${esc(p.loc)}, ${esc(p.country)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(this.src.indexOf('@480')>-1){this.removeAttribute('srcset');this.src=this.src.replace('@480','')}else{this.closest('.tile').classList.remove('haspic');this.remove()}">`:""}
       <span class="fl">${p.flag}</span>
       <div class="tileTop">${p.verified?'<span class="vchip">✓ VERIFIED</span>':""}</div>
       <button class="fav ${S.fav.has(p.id)?"on":""}" data-fav="${p.id}" aria-label="Save to shortlist" title="Save to shortlist">${S.fav.has(p.id)?"★":"☆"}</button>
@@ -2330,7 +2330,7 @@ function renderRecent(){
     ids.map(id=>{const p=INVENTORY.find(x=>x.id===id);
       return `<button type="button" data-id="${p.id}" style="flex:0 0 190px;text-align:left;border:1px solid var(--line);
         border-radius:12px;background:var(--surface);padding:0;overflow:hidden;cursor:pointer">
-        ${p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" width="380" height="250"
+        ${p.img?`<img src="${esc(p.img.replace(/\.webp$/,"@480.webp"))}" alt="${esc(p.type)} at ${esc(p.loc)}" loading="lazy" width="380" height="250"
           style="width:100%;aspect-ratio:3/2;object-fit:cover;display:block">`:""}
         <span style="display:block;padding:8px 10px 10px">
           <b style="display:block;font-size:15px">${money(p.usd)}</b>

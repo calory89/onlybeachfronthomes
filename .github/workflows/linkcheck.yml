@@ -1,0 +1,49 @@
+name: Check every listing link
+
+# A listing whose advert has come down is worse than no listing: the visitor
+# clicks, lands on a 404, and stops believing the rest of the index. This runs
+# every morning, records the result in data/linkcheck.json, and goes red when
+# an advert is actually gone. A portal blocking a datacentre IP is not "gone"
+# and never marks a property dead.
+
+on:
+  schedule:
+    - cron: "37 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: linkcheck
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check the links
+        id: run
+        continue-on-error: true
+        run: node scripts/linkcheck.mjs | tee /tmp/out.txt
+
+      - name: Record the result
+        run: |
+          git config user.name "link checker"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/linkcheck.json data/prices.json
+          git diff --cached --quiet || git commit -m "Link check $(date -u +%F) [skip ci]"
+          git pull --rebase -q || true
+          git push || true
+
+      - name: Fail if an advert is gone
+        if: steps.run.outcome == 'failure'
+        run: |
+          echo "At least one listing's advert is gone. See the log above and data/linkcheck.json."
+          exit 1

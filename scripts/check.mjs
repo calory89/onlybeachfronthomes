@@ -15,7 +15,7 @@ const glued = [...new Set(html.match(/onlybeachfronthomes\.com\/\$\{[^}]*\}/g) |
 if (glued.length) fail.push(`our domain is prefixed to template values: ${glued.join(", ")}`);
 
 /* 2 — every image the page asks for has to exist in public/ */
-const refs = [...new Set(html.match(/img\/[A-Za-z0-9_-]+\.(?:webp|jpg|jpeg|png)/g) || [])];
+const refs = [...new Set(html.match(/img\/[A-Za-z0-9_@-]+\.(?:webp|avif|jpg|jpeg|png)/g) || [])];
 const missing = refs.filter(r => !fs.existsSync(path.join(root, "public", r)));
 if (missing.length) fail.push(`${missing.length} image(s) referenced but not in public/: ${missing.slice(0, 5).join(", ")}`);
 if (!refs.length) warn.push("no images referenced at all — is that right?");
@@ -115,6 +115,23 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
     }
   }
   if (broken.size) fail2.push(`${broken.size} internal link(s) go nowhere: ${[...broken.keys()].slice(0, 6).join(", ")}`);
+
+  /* 8b — every image any page asks for, including the @480 variants the card
+      grids use, has to exist. The application computes those paths at runtime
+      so they never appear as literal strings in index.html; the static pages
+      name them outright, which is what makes this check possible at all. */
+  {
+    const want = new Set();
+    for (const f of pages) {
+      const h = fs.readFileSync(f, "utf8");
+      for (const m of h.matchAll(/\/(img\/[A-Za-z0-9_@-]+\.(?:webp|avif|jpg|jpeg|png))/g)) want.add(m[1]);
+    }
+    const gone = [...want].filter(r => !fs.existsSync(path.join(pub, r)));
+    if (gone.length) fail2.push(`${gone.length} image(s) referenced by a page but missing: ${gone.slice(0, 4).join(", ")}`);
+    const variants = [...want].filter(r => r.includes("@480"));
+    if (variants.length < 100) fail2.push(`only ${variants.length} small image variants are referenced: the card grids are serving full-size photos to phones`);
+    console.log(`images: ${want.size} referenced across the pages, ${variants.length} of them small variants`);
+  }
 
   /* 9 — every listing must have its own page, or it is invisible to search */
   const invM2 = fs.readFileSync(path.join(pub, "index.html"), "utf8").match(/const INVENTORY = (\[[\s\S]*?\]);\n/);
