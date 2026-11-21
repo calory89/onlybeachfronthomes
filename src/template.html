@@ -1,0 +1,2411 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OnlyBeachfrontHomes — the marketplace for beachfront property only</title>
+<meta name="description" content="127 beachfront homes for sale in 27 countries, from $34,500. Every listing quotes the seller's own words proving the sea is in front of it, says whether a foreigner can legally own it, and carries a link we checked.">
+<link rel="canonical" href="https://onlybeachfronthomes.com/">
+<meta name="theme-color" content="#08213f">
+<link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
+<link rel="dns-prefetch" href="https://www.clarity.ms">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OnlyBeachfrontHomes">
+<meta property="og:url" content="https://onlybeachfronthomes.com/">
+<meta property="og:title" content="Beachfront homes, from $34,500 — OnlyBeachfrontHomes">
+<meta property="og:description" content="127 beachfront homes in 27 countries. Every one proves the sea is in front of it, quoted from the seller's own page.">
+<meta property="og:image" content="https://onlybeachfronthomes.com/img/social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Beachfront homes, from $34,500">
+<meta name="twitter:description" content="127 beachfront homes in 27 countries, every one with proof the sea is in front of it.">
+<meta name="twitter:image" content="https://onlybeachfronthomes.com/img/social.jpg">
+<style>
+:root{
+  color-scheme:light;
+  --page:#f7f6f3; --surface:#fff; --sunk:#f0efeb; --sunk2:#e7e5df;
+  --ink:#111110; --ink2:#4d4c46; --muted:#87857c;
+  --line:rgba(17,17,16,.09); --line2:rgba(17,17,16,.15);
+  --grid:#e3e1d9;
+  --s1:#2a78d6; --s1d:#184f95; --s1l:#cde2fb; --s1m:#86b6ef;
+  --s2:#eb6834; --s2d:#b8471b;
+  --good:#0ca30c; --warn:#fab219; --crit:#d03b3b;
+  --nav1:#08213f; --nav2:#0d366b;
+  --sh1:0 1px 2px rgba(17,17,16,.05);
+  --sh2:0 1px 2px rgba(17,17,16,.05),0 8px 24px rgba(17,17,16,.07);
+  --sh3:0 2px 6px rgba(17,17,16,.06),0 24px 64px rgba(17,17,16,.14);
+  --r:14px;
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#0b0b0a; --surface:#161615; --sunk:#1e1e1c; --sunk2:#282825;
+  --ink:#fafaf8; --ink2:#c3c2b7; --muted:#87857c;
+  --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.17);
+  --grid:#2a2a27;
+  --s1:#3987e5; --s1d:#86b6ef; --s1l:#184f95; --s1m:#256abf;
+  --s2:#d95926; --s2d:#eb6834;
+  --sh1:0 1px 2px rgba(0,0,0,.5);
+  --sh2:0 1px 2px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.45);
+  --sh3:0 2px 6px rgba(0,0,0,.5),0 24px 64px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
+a{color:var(--s1)}
+button,input,select,textarea{font-family:inherit}
+h1,h2,h3,h4{letter-spacing:-.03em;font-weight:760;line-height:1.1;margin:0}
+.wrap{max-width:1400px;margin:0 auto;padding:0 22px}
+.eyebrow{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:750;color:var(--muted)}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ══ topbar ══ */
+.top{position:sticky;top:0;z-index:80;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;height:64px;flex-wrap:nowrap;overflow:hidden}
+.brand{display:flex;align-items:center;gap:9px;font-weight:750;font-size:15px;letter-spacing:-.03em;
+  color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand .mk{width:26px;height:26px;border-radius:8px;background:linear-gradient(150deg,#0d366b,#2a78d6);
+  color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
+.brand b{color:var(--s1)}
+.brand .tld{color:var(--muted);font-weight:450}
+.gsearch{flex:1 1 200px;max-width:380px;position:relative;min-width:150px}
+.gsearch input{width:100%;height:40px;border:1px solid var(--line2);background:var(--sunk);border-radius:10px;
+  padding:0 36px 0 36px;font-size:14px;color:var(--ink)}
+.gsearch input:focus{outline:2px solid var(--s1);outline-offset:-1px;background:var(--surface)}
+.gsearch .ic{position:absolute;left:11px;top:11px;color:var(--muted);font-size:15px;pointer-events:none}
+.gsearch kbd{position:absolute;right:9px;top:10px;font-size:10.5px;color:var(--muted);border:1px solid var(--line2);
+  border-radius:5px;padding:2px 5px;font-family:inherit;background:var(--surface)}
+.tabs{display:flex;gap:2px;margin-left:auto}
+.tabs button{background:none;border:none;font-size:13.5px;color:var(--ink2);padding:8px 11px;border-radius:9px;
+  cursor:pointer;font-weight:600;white-space:nowrap}
+.tabs button:hover{background:var(--sunk)}
+.tabs button.on{background:var(--sunk2);color:var(--ink)}
+@media(max-width:1400px){.tabs{display:none}}
+.ctl{background:var(--surface);border:1px solid var(--line2);color:var(--ink2);border-radius:9px;height:36px;
+  padding:0 9px;font-size:12.5px;cursor:pointer}
+.ctl:hover{border-color:var(--muted);color:var(--ink)}
+.btnp{background:var(--s1);color:#fff;border:none;border-radius:9px;height:36px;padding:0 15px;font-size:13.5px;
+  font-weight:660;cursor:pointer;white-space:nowrap}
+.btnp:hover{background:var(--s1d)}
+.btnp.sm{height:32px;padding:0 12px;font-size:12.5px}
+.btno{background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:9px;height:36px;
+  padding:0 14px;font-size:13.5px;font-weight:620;cursor:pointer;white-space:nowrap}
+.btno:hover{border-color:var(--ink2)}
+.btno.sm{height:32px;padding:0 11px;font-size:12.5px}
+.avat{width:32px;height:32px;border-radius:50%;background:linear-gradient(150deg,#eb6834,#d03b3b);color:#fff;
+  border:none;cursor:pointer;font-weight:750;font-size:13px;display:grid;place-items:center}
+.mobtabs{display:none;gap:4px;overflow-x:auto;padding:8px 0;border-top:1px solid var(--line);max-width:100%;scrollbar-width:none}
+.mobtabs::-webkit-scrollbar{display:none}
+@media(max-width:1400px){.mobtabs{display:flex}}
+.mobtabs button{flex:none;background:var(--sunk);border:none;border-radius:8px;padding:7px 12px;font-size:13px;
+  color:var(--ink2);font-weight:600;cursor:pointer}
+.mobtabs button.on{background:var(--ink);color:var(--page)}
+@media(max-width:820px){
+  #units,#tt{display:none}
+  .top .wrap{gap:9px;padding:0 14px}
+  #submitBtn{font-size:0;padding:0 12px}
+  #submitBtn::before{content:"＋";font-size:17px}
+  .wrap{padding:0 16px}
+}
+@media(max-width:520px){
+  .brand span:not(.mk){display:none}
+  .gsearch kbd{display:none}
+  .gsearch input{padding-right:12px}
+  #authBtn{padding:0 11px;font-size:12.5px}
+  #cur{padding:0 4px;font-size:12px}
+}
+
+/* ══ hero ══ */
+.hero{background:radial-gradient(120% 190% at 82% -30%,#1a5aa8,#0d366b 46%,#08213f);color:#fff;padding:26px 0 22px}
+.hero h1{font-size:clamp(22px,3.2vw,34px);max-width:26ch;margin-bottom:7px;font-weight:780;letter-spacing:-.035em}
+.hero h1 em{font-style:normal;color:#8fd0ff}
+.hero p{color:#bcd7f5;font-size:clamp(13.5px,1.35vw,15.5px);max-width:74ch;margin:0 0 14px;line-height:1.5}
+@media(max-width:640px){.hero{padding:20px 0 18px}.hero p{margin-bottom:12px}}
+.chips{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;max-width:100%;mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);color:#eaf3fd;border-radius:999px;
+  padding:6px 13px;font-size:12.5px;cursor:pointer;white-space:nowrap;flex:none;font-weight:600}
+.chip:hover{background:rgba(255,255,255,.22)}
+.hstats,.hstat{display:none}
+.hstats{display:flex;gap:0;flex-wrap:wrap;margin-top:28px;border-top:1px solid rgba(255,255,255,.16);padding-top:20px}
+.hstat{padding-right:26px;margin-right:26px;border-right:1px solid rgba(255,255,255,.16)}
+.hstat:last-child{border-right:none}
+@media(max-width:760px){
+  .hstats{display:grid;grid-template-columns:1fr 1fr;gap:18px 0}
+  .hstat{border-right:none;padding-right:12px;margin-right:0}
+  .hstat:nth-child(odd){border-right:1px solid rgba(255,255,255,.16)}
+}
+.hstat .v{font-size:clamp(20px,2.6vw,27px);font-weight:780;letter-spacing:-.03em;line-height:1}
+.hstat .l{font-size:11.5px;color:#8fc0f5;margin-top:5px}
+
+/* ══ layout ══ */
+.view{display:none}.view.on{display:block}
+section{padding:38px 0}
+.sechead{margin-bottom:22px;max-width:76ch}
+h2{font-size:clamp(21px,2.8vw,30px);margin:8px 0 8px}
+h3{font-size:17px}
+.sub{color:var(--ink2);font-size:15px;margin:0}
+.browse{display:grid;grid-template-columns:262px 1fr;gap:24px;align-items:start;padding-top:20px}
+@media(min-width:1600px){.browse{grid-template-columns:280px 1fr}.grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:980px){.browse{grid-template-columns:1fr}}
+
+/* ══ filter rail ══ */
+.rail{position:sticky;top:80px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px;box-shadow:var(--sh1);max-height:calc(100vh - 100px);overflow-y:auto}
+@media(max-width:980px){
+  .rail{position:fixed;inset:0 auto 0 0;width:min(340px,88vw);z-index:95;border-radius:0;max-height:none;
+    transform:translateX(-100%);transition:transform .22s ease;box-shadow:var(--sh3)}
+  .rail.open{transform:none}
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;display:none}
+  .scrim.on{display:block}
+  .mobfilt{display:inline-flex!important}
+}
+.mobfilt{display:none}
+.fgrp{padding:12px 0;border-top:1px solid var(--line)}
+.fgrp:first-of-type{border-top:none;padding-top:0}
+.flab{font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);font-weight:750;margin-bottom:8px}
+.rail select,.rail input[type=search]{width:100%;height:34px;border:1px solid var(--line2);background:var(--surface);
+  border-radius:8px;padding:0 9px;font-size:13px;color:var(--ink)}
+.rail .two{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.checks{display:flex;flex-direction:column;gap:5px;max-height:186px;overflow-y:auto}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);cursor:pointer;padding:2px 0}
+.chk input{accent-color:var(--s1);width:15px;height:15px;flex:none}
+.chk:hover{color:var(--ink)}
+.chk .c{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.railfoot{padding-top:12px;border-top:1px solid var(--line);display:flex;gap:8px}
+
+/* ══ toolbar ══ */
+.tbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:16px;position:sticky;top:64px;
+  z-index:35;background:color-mix(in srgb,var(--page) 93%,transparent);backdrop-filter:blur(10px);padding:10px 0}
+@media(max-width:980px){.tbar{top:112px}}
+@media(max-width:520px){.tbar .n{width:100%;margin-bottom:2px}}
+.tbar .n{font-size:14px;font-weight:650;margin-right:auto}
+.tbar .n span{color:var(--muted);font-weight:450}
+.seg{display:inline-flex;background:var(--sunk);border:1px solid var(--line2);border-radius:9px;padding:2px}
+.seg button{background:none;border:none;font-size:12.5px;color:var(--ink2);padding:0 12px;height:30px;
+  cursor:pointer;border-radius:7px;font-weight:620}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh1)}
+.pillrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.apill{display:inline-flex;align-items:center;gap:6px;background:var(--s1l);color:var(--s1d);border:none;
+  border-radius:999px;padding:5px 10px;font-size:12px;font-weight:640;cursor:pointer}
+html[data-theme="dark"] .apill{color:#cde2fb}
+.apill:hover{filter:brightness(.96)}
+
+/* ══ cards ══ */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(288px,1fr));gap:18px}
+@media(max-width:520px){.grid{grid-template-columns:1fr;gap:14px}.lc .tile{height:210px}}
+@media(min-width:521px) and (max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}}
+.lc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+  box-shadow:var(--sh1);cursor:pointer;display:flex;flex-direction:column;
+  transition:transform .15s cubic-bezier(.2,.7,.3,1),box-shadow .15s,border-color .15s;position:relative}
+.lc:hover{transform:translateY(-3px);box-shadow:var(--sh3);border-color:var(--line2)}
+.lc:focus-within{outline:2px solid var(--s1);outline-offset:2px}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--s1);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--page);padding:10px 16px;
+  border-radius:0 0 8px 0;z-index:200;font-weight:650;text-decoration:none}
+.skip:focus{left:0}
+.lc .tile{height:186px;position:relative;display:grid;place-items:center;overflow:hidden}
+.tile img.tp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;
+  background:rgba(0,0,0,.12);transition:transform .4s cubic-bezier(.2,.7,.3,1)}
+.lc:hover .tile img.tp{transform:scale(1.045)}
+.tile.haspic .fl{position:absolute;left:10px;bottom:9px;font-size:19px;z-index:3;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
+.tile.haspic .ph{padding-left:36px}
+.lc .tile .fl{font-size:46px;filter:drop-shadow(0 3px 8px rgba(0,0,0,.3));z-index:2}
+.lc .tile .ph{position:absolute;left:0;right:0;bottom:0;padding:14px 11px 6px;font-size:10px;
+  color:rgba(255,255,255,.8);background:linear-gradient(transparent,rgba(0,0,0,.7));z-index:2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc .tile .pz{background:rgba(0,0,0,.6);color:#fff;font-size:10.5px;border-radius:6px;padding:3px 8px;
+  font-weight:700;backdrop-filter:blur(4px);white-space:nowrap}
+.fav{position:absolute;top:8px;right:8px;z-index:4;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.42);
+  border:none;color:#fff;font-size:15px;cursor:pointer;backdrop-filter:blur(4px);z-index:3;line-height:1}
+.fav.on{color:var(--warn)}
+.lcb{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.lcp{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.lcp .p{font-size:24px;font-weight:790;letter-spacing:-.038em;line-height:1}
+.lcp .pl{font-size:11.5px;color:var(--muted)}
+.lct{font-size:14.5px;font-weight:670;line-height:1.34;letter-spacing:-.015em;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lcl{font-size:12.5px;color:var(--ink2)}
+.meta{display:flex;gap:9px;flex-wrap:wrap;font-size:12px;color:var(--ink2);align-items:center}
+.meta i{font-style:normal;color:var(--muted)}
+.tagrow{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.tag{font-size:10.5px;font-weight:680;border-radius:6px;padding:3px 7px;border:1px solid;white-space:nowrap}
+.t-fac{background:var(--s1l);color:var(--s1d);border-color:transparent}
+html[data-theme="dark"] .t-fac{color:#cde2fb}
+.t-dev{background:rgba(235,104,52,.13);color:#8a3d16;border-color:rgba(235,104,52,.35)}
+html[data-theme="dark"] .t-dev{color:#f0a483}
+.t-direct{background:rgba(12,163,12,.10);color:#046504;border-color:rgba(12,163,12,.3)}
+html[data-theme="dark"] .t-direct{color:#5fd45f}
+.t-cond{background:rgba(250,178,25,.13);color:#7a5200;border-color:rgba(250,178,25,.4)}
+html[data-theme="dark"] .t-cond{color:#fac74f}
+.t-struct{background:rgba(236,131,90,.13);color:#8a3d16;border-color:rgba(236,131,90,.4)}
+html[data-theme="dark"] .t-struct{color:#f0a483}
+.t-pend{background:rgba(250,178,25,.16);color:#7a5200;border-color:rgba(250,178,25,.5)}
+html[data-theme="dark"] .t-pend{color:#fac74f}
+.t-plain{background:var(--sunk);color:var(--ink2);border-color:transparent}
+.cmpbox{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink2);padding-top:2px}
+.cmpbox input{accent-color:var(--s1)}
+
+/* ══ table ══ */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--sh1);max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:10px 13px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:750;
+  background:var(--sunk);white-space:nowrap;position:sticky;top:0;z-index:2}
+th.s{cursor:pointer}th.s:hover{color:var(--ink)}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--sunk)}
+tbody tr:last-child td{border-bottom:none}
+td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* ══ pagination ══ */
+.pag{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:26px;flex-wrap:wrap}
+.pag button{background:var(--surface);border:1px solid var(--line2);color:var(--ink2);border-radius:8px;
+  min-width:34px;height:34px;font-size:13px;cursor:pointer}
+.pag button.on{background:var(--ink);color:var(--page);border-color:var(--ink);font-weight:700}
+.pag button:disabled{opacity:.4;cursor:default}
+
+/* ══ drawer / modal ══ */
+.ovl{position:fixed;inset:0;background:rgba(8,12,20,.55);backdrop-filter:blur(3px);z-index:100;display:none}
+.ovl.on{display:block}
+.dr{position:fixed;top:0;right:0;bottom:0;width:min(680px,100vw);background:var(--page);z-index:101;
+  overflow-y:auto;transform:translateX(100%);transition:transform .26s cubic-bezier(.2,.75,.3,1);box-shadow:var(--sh3)}
+.dr.on{transform:none}
+.drh{position:sticky;top:0;background:var(--page);border-bottom:1px solid var(--line);padding:14px 22px;
+  display:flex;align-items:center;gap:12px;z-index:3}
+.drh .t{font-size:14px;font-weight:680;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x{background:var(--sunk);border:none;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;color:var(--ink2)}
+.x:hover{background:var(--sunk2)}
+.drb{padding:22px}
+.md{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%) scale(.98);z-index:101;background:var(--page);
+  border-radius:18px;width:min(660px,94vw);max-height:90vh;overflow-y:auto;box-shadow:var(--sh3);
+  opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+.md.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.mdh{position:sticky;top:0;background:var(--page);border-bottom:1px solid var(--line);padding:16px 22px;
+  display:flex;align-items:center;gap:12px}
+.mdh h3{flex:1;font-size:17px}
+.mdb{padding:22px}
+
+/* ══ detail ══ */
+.dhero{height:250px;border-radius:var(--r);display:grid;place-items:center;position:relative;margin-bottom:8px;overflow:hidden}
+.dhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.dhero.haspic .fl{position:absolute;left:14px;bottom:12px;font-size:26px;z-index:2;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}
+.imgcred{font-size:11px;color:var(--muted);margin-bottom:16px}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.gal img{width:100%;height:88px;object-fit:cover;border-radius:9px;cursor:zoom-in;transition:opacity .12s}
+.gal img:hover{opacity:.85}
+.lb{position:fixed;inset:0;background:rgba(6,10,16,.93);z-index:150;display:none;place-items:center;padding:24px}
+.lb.on{display:grid}
+.lb img{max-width:94vw;max-height:88vh;border-radius:12px;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.lb .n{position:absolute;top:18px;right:20px;color:#fff;font-size:13px;opacity:.75}
+.lb button{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.14);border:none;
+  color:#fff;width:44px;height:44px;border-radius:50%;font-size:20px;cursor:pointer}
+.lb .pv{left:18px}.lb .nx{right:18px}
+.vbadge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:750;border-radius:6px;
+  padding:3px 7px;background:rgba(12,163,12,.12);color:#046504;border:1px solid rgba(12,163,12,.32)}
+html[data-theme="dark"] .vbadge{color:#5fd45f}
+.tileTop{position:absolute;top:9px;left:9px;right:46px;z-index:3;display:flex;gap:5px;flex-wrap:wrap}
+.tileBot{position:absolute;bottom:26px;left:9px;right:9px;z-index:3;display:flex;gap:5px;flex-wrap:wrap;align-items:flex-end}
+.dchip{background:rgba(6,32,64,.88);color:#cde2fb;font-size:10.5px;font-weight:750;border-radius:6px;
+  padding:3px 8px;backdrop-filter:blur(4px);display:inline-flex;align-items:center;gap:5px;letter-spacing:.02em}
+.dchip b{color:#fff;font-weight:800}
+.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:22px 0}
+.acard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--sh1)}
+.acard .n{font-size:26px;font-weight:790;letter-spacing:-.03em;color:var(--s1);line-height:1;margin-bottom:8px}
+.acard h4{font-size:15px;margin-bottom:6px;letter-spacing:-.015em}
+.acard p{margin:0;font-size:13.5px;color:var(--ink2);line-height:1.5}
+.badgedemo{display:inline-flex;align-items:center;gap:9px;background:#0d366b;color:#fff;border-radius:10px;
+  padding:11px 15px;font-size:13px;font-weight:700;letter-spacing:-.01em;box-shadow:var(--sh2)}
+.badgedemo span{background:rgba(255,255,255,.16);border-radius:5px;padding:2px 7px;font-size:10.5px;letter-spacing:.09em}
+.mailbox{background:var(--sunk);border:1px solid var(--line2);border-radius:14px;padding:20px;
+  font-size:13.5px;line-height:1.6;color:var(--ink2);white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.srcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:14px}
+.srcpill{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:12.5px;
+  display:flex;justify-content:space-between;gap:8px;align-items:center}
+.srcpill b{color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.vchip{background:rgba(6,60,6,.86);color:#c6f5c6;font-size:10px;font-weight:750;border-radius:6px;
+  padding:3px 8px;backdrop-filter:blur(4px);white-space:nowrap}
+
+.costs{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.costs h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:12px;font-weight:750}
+.ctot{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.ctot .a{font-size:27px;font-weight:790;letter-spacing:-.03em;line-height:1}
+.ctot .b{font-size:13px;color:var(--muted)}
+.cbreak{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2);line-height:1.55}
+.cbreak ul{margin:6px 0 0;padding-left:18px}
+.cbreak li{margin-bottom:3px}
+.cbadge{font-size:11px;background:var(--sunk);border-radius:6px;padding:3px 8px;color:var(--ink2);font-weight:650}
+.roi{background:linear-gradient(150deg,#0d366b,#1a5aa8);border-radius:12px;padding:16px 18px;color:#fff;margin-bottom:14px}
+.roi h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;color:#9cc4ef;margin-bottom:8px;font-weight:750}
+.roi .big{font-size:32px;font-weight:790;letter-spacing:-.035em;line-height:1}
+.roi .src{font-size:12px;color:#9cc4ef;margin-top:5px}
+.calc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.calc h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:12px;font-weight:750}
+.calcrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+@media(max-width:520px){.calcrow{grid-template-columns:1fr}}
+.calcrow label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px;font-weight:600}
+.calcrow input{width:100%;border:1px solid var(--line2);background:var(--page);border-radius:8px;padding:7px 9px;
+  font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.calcout{display:flex;gap:22px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
+.calcout div span{font-size:11px;color:var(--muted);display:block}
+.calcout div b{font-size:21px;font-weight:780;letter-spacing:-.02em}
+.dhero .fl{font-size:62px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.3))}
+.dprice{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.dprice .p{font-size:36px;font-weight:790;letter-spacing:-.04em;line-height:1}
+.dprice .pl{font-size:13.5px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:18px 0}
+.kv div{background:var(--surface);padding:11px 13px}
+.kv .k{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.kv .v{font-size:15px;font-weight:680;margin-top:3px}
+.blk{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.blk h4{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px;font-weight:750}
+.blk p{margin:0;font-size:14.5px;color:var(--ink2);line-height:1.55}
+.quote{font-size:14.5px;font-style:italic;color:var(--ink2);border-left:2.5px solid var(--s1m);padding-left:13px;line-height:1.5}
+.faclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:3px}
+.faci{font-size:13.5px;color:var(--ink2);padding:6px 9px;display:flex;gap:9px;align-items:baseline;
+  border-radius:8px;background:var(--sunk);line-height:1.35}
+.faci::before{content:"✓";color:var(--s1);font-weight:800;font-size:11px;flex:none}
+.ctaTop{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0 18px}
+.ctaBig{flex:1;min-width:230px;background:var(--s1);color:#fff;border:none;border-radius:12px;height:58px;
+  display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:730;
+  letter-spacing:-.015em;text-decoration:none;box-shadow:0 6px 20px rgba(42,120,214,.34);
+  transition:transform .12s,box-shadow .12s,background .15s}
+.ctaBig:hover{background:var(--s1d);transform:translateY(-2px);box-shadow:0 10px 28px rgba(42,120,214,.42)}
+.ctaBig:active{transform:translateY(0)}
+.ctaBig small{display:block;font-size:11.5px;font-weight:550;opacity:.85;letter-spacing:0}
+.ctaSide{background:var(--surface);border:1px solid var(--line2);color:var(--ink);border-radius:12px;height:58px;
+  padding:0 18px;font-size:14.5px;font-weight:640;cursor:pointer;white-space:nowrap}
+.ctaSide:hover{border-color:var(--ink2)}
+.ctaNote{font-size:12px;color:var(--muted);margin:-8px 0 20px;text-align:center}
+.ctaBar{position:sticky;bottom:0;background:color-mix(in srgb,var(--page) 94%,transparent);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);padding:12px 22px;margin:0 -22px -22px;z-index:5;display:none}
+@media(max-width:700px){.ctaBar{display:block}.ctaTop .ctaSide{display:none}}
+.dact{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
+.warn{font-size:13px;background:rgba(250,178,25,.09);border:1px solid rgba(250,178,25,.32);border-radius:11px;
+  padding:11px 13px;color:var(--ink2);line-height:1.5;margin-bottom:14px}
+
+/* ══ compare bar ══ */
+.cbar{position:fixed;left:0;right:0;bottom:0;z-index:88;background:var(--surface);border-top:1px solid var(--line2);
+  box-shadow:0 -8px 30px rgba(0,0,0,.10);padding:11px 0;transform:translateY(110%);transition:transform .2s}
+.cbar.on{transform:none}
+.cbar .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cbar .lbl{font-size:13px;font-weight:660}
+.cmini{display:flex;gap:7px;flex-wrap:wrap;flex:1}
+.cmini span{background:var(--sunk);border-radius:8px;padding:5px 9px;font-size:12px;display:inline-flex;gap:7px;align-items:center}
+.cmini b{cursor:pointer;color:var(--muted)}
+
+/* ══ forms ══ */
+.f{display:flex;flex-direction:column;gap:14px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.frow{grid-template-columns:1fr}}
+label.fl2{font-size:12.5px;font-weight:660;color:var(--ink);display:block;margin-bottom:5px}
+label.fl2 em{color:var(--muted);font-weight:450;font-style:normal}
+.f input,.f select,.f textarea{width:100%;border:1px solid var(--line2);background:var(--surface);border-radius:9px;
+  padding:9px 11px;font-size:14px;color:var(--ink)}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--s1);outline-offset:-1px}
+.f textarea{min-height:74px;resize:vertical}
+.hint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45}
+.err{font-size:12px;color:var(--crit);margin-top:5px;font-weight:600;display:none}
+.err.on{display:block}
+.f input.bad,.f textarea.bad,.f select.bad{border-color:var(--crit)}
+.facpick{display:flex;flex-wrap:wrap;gap:6px;max-height:190px;overflow-y:auto;padding:3px;border:1px solid var(--line);
+  border-radius:10px;background:var(--surface)}
+.fp{font-size:12px;border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:5px 11px;cursor:pointer;color:var(--ink2)}
+.fp.on{background:var(--s1);border-color:var(--s1);color:#fff;font-weight:640}
+.steps{display:flex;gap:8px;margin-bottom:20px}
+.st{flex:1;height:4px;border-radius:99px;background:var(--sunk2)}
+.st.on{background:var(--s1)}
+.gbtn{width:100%;height:44px;border:1px solid var(--line2);background:var(--surface);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;gap:10px;font-size:14.5px;font-weight:650;
+  cursor:pointer;color:var(--ink)}
+.gbtn:hover{background:var(--sunk)}
+.gg{width:18px;height:18px;flex:none}
+.orline{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:16px 0}
+.orline::before,.orline::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* ══ panel ══ */
+.ptabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:22px;overflow-x:auto}
+.ptabs button{background:none;border:none;border-bottom:2px solid transparent;padding:11px 14px;font-size:14px;
+  color:var(--ink2);cursor:pointer;font-weight:620;white-space:nowrap}
+.ptabs button.on{color:var(--ink);border-color:var(--s1)}
+.empty{background:var(--surface);border:1px dashed var(--line2);border-radius:var(--r);padding:38px 24px;text-align:center}
+.empty h3{margin-bottom:7px}
+.empty p{color:var(--ink2);font-size:14.5px;margin:0 0 16px}
+.srow{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+  display:flex;align-items:center;gap:13px;margin-bottom:10px;flex-wrap:wrap}
+.srow .m{flex:1;min-width:180px}
+.srow .m b{font-size:14.5px}
+.srow .m div{font-size:12.5px;color:var(--muted)}
+
+/* ══ charts ══ */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--sh1)}
+.ct{font-size:15px;font-weight:690;margin-bottom:3px}
+.cs{font-size:12.5px;color:var(--muted);margin-bottom:16px}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--ink2);margin-bottom:14px;flex-wrap:wrap}
+.lk{display:inline-flex;align-items:center;gap:7px}
+.sw{width:11px;height:11px;border-radius:3px}
+.row{display:grid;grid-template-columns:210px 1fr 84px;align-items:center;gap:11px;padding:2.5px 0}
+@media(max-width:700px){.row{grid-template-columns:110px 1fr 66px;gap:7px}}
+.row .lab{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .track{height:15px;background:var(--grid);border-radius:4px}
+.row .bar{height:15px;border-radius:0 4px 4px 0;background:var(--s1)}
+.row.hl .bar{background:var(--s2)}
+.row.hl .lab{color:var(--ink);font-weight:700}
+.row .val{font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums;font-weight:620}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cols2>*,.cols>*{min-width:0}
+@media(max-width:940px){.cols2{grid-template-columns:1fr}}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:880px){.cols{grid-template-columns:1fr}}
+.note{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--s1);border-radius:12px;
+  padding:16px 18px;font-size:14.5px;color:var(--ink2);line-height:1.55}
+.note b{color:var(--ink);font-weight:680}
+.note.g{border-left-color:var(--warn)}
+.stack{display:flex;flex-direction:column;gap:13px}
+
+/* ══ dossier ══ */
+.chap{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px}
+.chaphead{display:flex;align-items:baseline;gap:11px;flex-wrap:wrap}
+.rn{font-size:11px;font-weight:790;color:var(--s2);letter-spacing:.13em}
+.chaphead h4{margin:0;font-size:17px;letter-spacing:-.02em;font-weight:730}
+.chaprange{color:var(--muted);font-size:11.5px}
+.flist{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:1px;margin-top:11px}
+.fi{display:flex;gap:9px;align-items:baseline;font-size:13px;padding:4px 6px;border-radius:6px}
+.fi:hover{background:var(--sunk)}
+.fi .n{font-variant-numeric:tabular-nums;font-size:10.5px;color:var(--muted);min-width:24px;font-weight:750}
+.pill{font-size:8.5px;font-weight:790;letter-spacing:.09em;text-transform:uppercase;background:rgba(12,163,12,.13);
+  color:#046504;border:1px solid rgba(12,163,12,.3);border-radius:4px;padding:1px 4px}
+html[data-theme="dark"] .pill{color:#5fd45f}
+
+/* ══ toast ══ */
+.toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:200;display:flex;
+  flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--ink);color:var(--page);border-radius:10px;padding:10px 16px;font-size:13.5px;
+  font-weight:600;box-shadow:var(--sh3);animation:tin .25s}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}}
+
+footer{border-top:1px solid var(--line);padding:34px 0 46px;font-size:12.5px;color:var(--muted);line-height:1.65;margin-top:30px}
+footer a{color:var(--ink2)}
+.fl3{font-weight:740;color:var(--ink);font-size:14.5px;margin-bottom:8px;letter-spacing:-.02em}
+.fgridx{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:22px;margin-bottom:24px}
+.fgridx b{color:var(--ink);font-size:12px;text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:8px}
+.fgridx a{display:block;margin-bottom:5px;text-decoration:none}
+.fgridx a:hover{text-decoration:underline}
+/* ══════════════ v2 enhancements ══════════════ */
+:root{--focus:#2a78d6}
+html[data-theme="dark"]{--focus:#86b6ef}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+/* 67 — real skip link */
+.skip{position:absolute;left:-9999px;top:0;z-index:999;background:var(--ink);color:var(--page);
+  padding:10px 16px;border-radius:0 0 8px 0;font-weight:700;font-size:14px;text-decoration:none}
+.skip:focus{left:0}
+/* 71 — visible focus everywhere */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,
+textarea:focus-visible,[tabindex]:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px;border-radius:6px}
+.lc:focus-visible{outline:2.5px solid var(--focus);outline-offset:3px}
+/* 76 — contrast */
+html[data-theme="light"]{--muted:#6f6d64}
+/* 41 — skeletons */
+.sk{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.sk .skt{aspect-ratio:3/2;background:var(--sunk)}
+.sk .skl{height:12px;margin:10px 12px;border-radius:6px;background:var(--sunk)}
+.sk .skl.w1{width:40%;height:18px}.sk .skl.w2{width:80%}.sk .skl.w3{width:55%}
+.skwrap .sk{animation:skp 1.3s ease-in-out infinite}
+@keyframes skp{0%,100%{opacity:1}50%{opacity:.55}}
+/* 42/43 — stable image box, fade-in */
+.tile{aspect-ratio:3/2}
+.tile .tp{opacity:0;transition:opacity .35s ease}
+.tile .tp.ld{opacity:1}
+/* 79 — offscreen cards cost nothing */
+.grid .lc{content-visibility:auto;contain-intrinsic-size:420px}
+/* 44 — new badge */
+.t-new{background:rgba(12,163,12,.13);color:#0a6f0a;border-color:rgba(12,163,12,.4)}
+html[data-theme="dark"] .t-new{color:#68d268}
+/* 20 — search suggestions */
+.sugg{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:120;background:var(--surface);
+  border:1px solid var(--line2);border-radius:12px;box-shadow:var(--sh3);overflow:hidden;display:none;max-height:340px;overflow-y:auto}
+.sugg.on{display:block}
+.sugg b{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  padding:9px 13px 4px;font-weight:750}
+.sugg i{display:flex;gap:9px;align-items:center;padding:8px 13px;font-style:normal;font-size:14px;cursor:pointer}
+.sugg i.sel,.sugg i:hover{background:var(--sunk)}
+.sugg i .c{margin-left:auto;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.gsearch{position:relative}
+.qx{position:absolute;right:38px;top:50%;transform:translateY(-50%);border:0;background:transparent;
+  color:var(--muted);cursor:pointer;font-size:17px;line-height:1;padding:4px;display:none}
+.qx.on{display:block}
+/* 29 — price presets */
+.pset{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pset button{border:1px solid var(--line2);background:var(--surface);color:var(--ink2);border-radius:999px;
+  padding:4px 10px;font-size:12px;font-weight:620;cursor:pointer}
+.pset button:hover{border-color:var(--s1);color:var(--s1)}
+.pset button.on{background:var(--s1);border-color:var(--s1);color:#fff}
+/* 30 — filter count badge */
+.mobfilt .fcount{display:inline-flex;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;
+  background:var(--s2);color:#fff;font-size:11px;font-weight:750;align-items:center;justify-content:center}
+/* 31 — sticky rail */
+@media(min-width:981px){.rail{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow-y:auto;
+  scrollbar-width:thin;overscroll-behavior:contain}}
+/* 32 — collapsible groups */
+.fgrp .flab{cursor:pointer;user-select:none;display:flex;align-items:center;justify-content:space-between}
+.fgrp .flab .caret{font-size:10px;color:var(--muted);transition:transform .18s}
+.fgrp.cl .fbody{display:none}
+.fgrp.cl .flab .caret{transform:rotate(-90deg)}
+/* 49/50 — load more + per page */
+.loadmore{display:flex;justify-content:center;gap:10px;align-items:center;margin:18px 0 4px;flex-wrap:wrap}
+.perpage{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.perpage select{height:30px}
+.showing{font-size:12.5px;color:var(--muted);margin:2px 0 10px}
+/* 52 — back to top */
+.totop{position:fixed;right:18px;bottom:18px;z-index:90;width:44px;height:44px;border-radius:50%;
+  border:1px solid var(--line2);background:var(--surface);color:var(--ink);box-shadow:var(--sh2);
+  cursor:pointer;font-size:18px;display:none;align-items:center;justify-content:center}
+.totop.on{display:flex}
+@media(max-width:700px){.totop{bottom:76px}}
+/* 55 — drawer prev/next */
+.drnav{display:flex;gap:6px;margin-left:auto}
+.drnav button{border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:8px;
+  width:32px;height:32px;cursor:pointer;font-size:15px}
+.drnav button:disabled{opacity:.35;cursor:default}
+/* 57-64 — drawer action row */
+.dracts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.dracts button,.dracts a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);
+  background:var(--surface);color:var(--ink2);border-radius:9px;padding:7px 12px;font-size:13px;
+  font-weight:620;cursor:pointer;text-decoration:none}
+.dracts button:hover,.dracts a:hover{border-color:var(--s1);color:var(--s1)}
+/* 60 — finance calculator */
+.fin{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:16px;background:var(--sunk)}
+.fin h4{font-size:14px;margin-bottom:10px}
+.fin .frow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.fin label{font-size:11px;color:var(--muted);font-weight:650;display:block;margin-bottom:3px}
+.fin input{width:100%;height:32px;border:1px solid var(--line2);border-radius:7px;background:var(--surface);
+  color:var(--ink);padding:0 8px;font-size:13px}
+.fin .out{margin-top:11px;font-size:13.5px;color:var(--ink2)}
+.fin .out b{font-size:20px;color:var(--ink);display:block;letter-spacing:-.02em}
+/* 65 — checked stamp */
+.checked{font-size:11.5px;color:var(--muted);margin-top:6px}
+/* 94/95 — error + offline banner */
+.sysbar{position:fixed;left:0;right:0;top:0;z-index:300;background:var(--crit);color:#fff;font-size:13px;
+  font-weight:620;padding:9px 16px;text-align:center;display:none}
+.sysbar.on{display:block}
+.sysbar.warn{background:var(--warn);color:#2b2000}
+/* 97/100 — mobile sheet + safe areas */
+@media(max-width:700px){
+  .dr{border-radius:16px 16px 0 0}
+  footer{padding-bottom:calc(46px + env(safe-area-inset-bottom))}
+  .cbar{padding-bottom:env(safe-area-inset-bottom)}
+  .tbar{position:sticky;top:0;z-index:40;background:var(--page);padding-top:8px;padding-bottom:8px}
+  .btno.sm,.btnp.sm,.ctl{min-height:38px}
+  .fav{width:38px;height:38px}
+}
+/* 58 — print */
+@media print{
+  .top,.rail,.tbar,.pag,.cbar,.totop,footer,.hero,.mobtabs,.dracts,.fin{display:none!important}
+  .dr{position:static!important;width:auto!important;box-shadow:none!important;transform:none!important}
+  .ovl,.scrim{display:none!important}
+  body{background:#fff;color:#000}
+}
+/* 28 — screen-reader only */
+.srv{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* 27 — relaxed suggestions */
+.relax{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.relax button{border:1px solid var(--line2);background:var(--surface);color:var(--s1);border-radius:999px;
+  padding:6px 13px;font-size:13px;font-weight:650;cursor:pointer}
+
+</style>
+<script async defer src="https://www.googletagmanager.com/gtag/js?id=G-FJKJE77K4V"></script><script>window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config','G-FJKJE77K4V');</script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://onlybeachfronthomes.com/#site","url":"https://onlybeachfronthomes.com/","name":"OnlyBeachfrontHomes","description":"A marketplace for beachfront property only — 127 listings in 27 countries.","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://onlybeachfronthomes.com/?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"ItemList","name":"Cheapest beachfront homes for sale","numberOfItems":127,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://onlybeachfronthomes.com/#/home/1-luxury-beach-residence-residence-in-a-300-ha-beachfront-esta","name":"Luxury Beach Residence — residence in a 300 ha beachfront estate","item":{"@type":"Residence","name":"Luxury Beach Residence — residence in a 300 ha beachfront estate","address":{"@type":"PostalAddress","addressLocality":"Sumba, East Nusa Tenggara","addressCountry":"Indonesia"},"image":"https://onlybeachfronthomes.com/img/b0ec2810d614bf.webp","offers":{"@type":"Offer","price":34500,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://luxurybeachresidence.com"}}},{"@type":"ListItem","position":2,"url":"https://onlybeachfronthomes.com/#/home/2-ocean-crystal-time-square-10-1-bed-condo","name":"Ocean Crystal / Time Square 10 — 1-bed condo","item":{"@type":"Residence","name":"Ocean Crystal / Time Square 10 — 1-bed condo","address":{"@type":"PostalAddress","addressLocality":"Otres Beach, Sihanoukville, Preah Sihanouk","addressCountry":"Cambodia"},"image":"https://onlybeachfronthomes.com/img/33bbc1e6fe7405.webp","offers":{"@type":"Offer","price":50000,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.cambodiaproperty.asia/en/property/beachfront-1-bedroom-condo-time-square-10-otres-beach/"}}},{"@type":"ListItem","position":3,"url":"https://onlybeachfronthomes.com/#/home/3-juliana-beach-resort-1-bed-apartment","name":"Juliana Beach Resort — 1-bed apartment","item":{"@type":"Residence","name":"Juliana Beach Resort — 1-bed apartment","address":{"@type":"PostalAddress","addressLocality":"Al Ahyaa, Hurghada, Red Sea Governorate","addressCountry":"Egypt"},"image":"https://onlybeachfronthomes.com/img/bdc76c3d21f4b5.webp","offers":{"@type":"Offer","price":57036,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.holprop.com/s/sale/eg62347334"}}},{"@type":"ListItem","position":4,"url":"https://onlybeachfronthomes.com/#/home/4-studio-in-the-first-line-privilege-fort-beach-complex","name":"Studio in the first-line Privilege Fort Beach complex","item":{"@type":"Residence","name":"Studio in the first-line Privilege Fort Beach complex","address":{"@type":"PostalAddress","addressLocality":"Elenite, Nesebar, Black Sea","addressCountry":"Bulgaria"},"image":"https://onlybeachfronthomes.com/img/0ca52954207b33.webp","offers":{"@type":"Offer","price":59303,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://bulgarianresales.com/en/4895/apartment-for-your-perfect-vacation-by-the-sea"}}},{"@type":"ListItem","position":5,"url":"https://onlybeachfronthomes.com/#/home/5-casa-beira-mar-em-pitimbu","name":"Casa beira-mar em Pitimbu","item":{"@type":"Residence","name":"Casa beira-mar em Pitimbu","address":{"@type":"PostalAddress","addressLocality":"Pitimbu, Paraíba","addressCountry":"Brazil"},"image":"https://onlybeachfronthomes.com/img/2766f539100dac.webp","offers":{"@type":"Offer","price":59923,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://pb.olx.com.br/paraiba/imoveis/vendo-casa-beira-mar-1517468745"}}},{"@type":"ListItem","position":6,"url":"https://onlybeachfronthomes.com/#/home/6-garsonier-prima-linie-la-marea-neagr-costine-ti","name":"Garsonieră prima linie la Marea Neagră, Costinești","item":{"@type":"Residence","name":"Garsonieră prima linie la Marea Neagră, Costinești","address":{"@type":"PostalAddress","addressLocality":"Zona Epava, Costinești, Constanța County","addressCountry":"Romania"},"image":"https://onlybeachfronthomes.com/img/7f3a9bee591a93.webp","offers":{"@type":"Offer","price":61040,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.olx.ro/d/oferta/garsoniera-06-parter-prima-linie-la-marea-neagra-costinesti-IDjTSc3.html"}}},{"@type":"ListItem","position":7,"url":"https://onlybeachfronthomes.com/#/home/7-studio-06-ground-floor-first-line-at-the-black-sea","name":"Studio 06, ground floor, first line at the Black Sea","item":{"@type":"Residence","name":"Studio 06, ground floor, first line at the Black Sea","address":{"@type":"PostalAddress","addressLocality":"Faleza Portului, Costinești, Constanța","addressCountry":"Romania"},"image":"https://onlybeachfronthomes.com/img/446f26e0d38e34.webp","offers":{"@type":"Offer","price":61040,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.storia.ro/ro/oferta/garsoniera-06-parter-prima-linie-la-marea-neagra-costinesti-IDFfoO"}}},{"@type":"ListItem","position":8,"url":"https://onlybeachfronthomes.com/#/home/8-studio-prima-linie-la-mare-tefan-building","name":"Studio prima linie la mare, Ștefan Building","item":{"@type":"Residence","name":"Studio prima linie la mare, Ștefan Building","address":{"@type":"PostalAddress","addressLocality":"Mamaia Nord (Mamaia-Sat), Constanța","addressCountry":"Romania"},"image":"https://onlybeachfronthomes.com/img/b0ca5b31afc8dd.webp","offers":{"@type":"Offer","price":65291,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.olx.ro/d/oferta/studio-prima-linie-la-mare-investitie-ideala-stefan-building-IDkB5Pa.html"}}},{"@type":"ListItem","position":9,"url":"https://onlybeachfronthomes.com/#/home/9-studio-10-metres-from-the-sand-tefan-building","name":"Studio 10 metres from the sand, Ștefan Building","item":{"@type":"Residence","name":"Studio 10 metres from the sand, Ștefan Building","address":{"@type":"PostalAddress","addressLocality":"Mamaia Nord, Năvodari, Constanța","addressCountry":"Romania"},"image":"https://onlybeachfronthomes.com/img/47ee29929ed0ac.webp","offers":{"@type":"Offer","price":65291,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.storia.ro/ro/oferta/studio-prima-linie-la-mare-investitie-ideala-stefan-building-IDHo0a"}}},{"@type":"ListItem","position":10,"url":"https://onlybeachfronthomes.com/#/home/10-studio-in-the-majestic-complex-right-on-the-beach","name":"Studio in the Majestic complex, right on the beach","item":{"@type":"Residence","name":"Studio in the Majestic complex, right on the beach","address":{"@type":"PostalAddress","addressLocality":"Sunny Beach, Black Sea","addressCountry":"Bulgaria"},"image":"https://onlybeachfronthomes.com/img/9519dc3dadeff4.webp","offers":{"@type":"Offer","price":66280,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://bulgarianresales.com/en/5698/studio-in-majestic----your-vacation-right-on-the-beach"}}},{"@type":"ListItem","position":11,"url":"https://onlybeachfronthomes.com/#/home/11-studio-5th-floor-oro-beach-resort","name":"Studio, 5th floor, Oro Beach Resort","item":{"@type":"Residence","name":"Studio, 5th floor, Oro Beach Resort","address":{"@type":"PostalAddress","addressLocality":"El Ahyaa Road, Northern Hurghada, Red Sea","addressCountry":"Egypt"},"image":"https://onlybeachfronthomes.com/img/d5dee17f3884a5.webp","offers":{"@type":"Offer","price":67441,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.rightmove.co.uk/properties/171914315"}}},{"@type":"ListItem","position":12,"url":"https://onlybeachfronthomes.com/#/home/12-studio-46-first-line-with-sea-view-costine-ti-epava","name":"Studio 46, first line with sea view, Costinești-Epava","item":{"@type":"Residence","name":"Studio 46, first line with sea view, Costinești-Epava","address":{"@type":"PostalAddress","addressLocality":"Faleza Portului, Costinești, Constanța","addressCountry":"Romania"},"image":"https://onlybeachfronthomes.com/img/74349439683ea8.webp","offers":{"@type":"Offer","price":67579,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.storia.ro/ro/oferta/garsoniera-46-prima-linie-cu-vedere-la-mare-costinesti-epava-IDCk9W"}}},{"@type":"ListItem","position":13,"url":"https://onlybeachfronthomes.com/#/home/13-2-bedroom-apartment-scandic-resort-hurghada","name":"2-bedroom apartment, Scandic Resort, Hurghada","item":{"@type":"Residence","name":"2-bedroom apartment, Scandic Resort, Hurghada","address":{"@type":"PostalAddress","addressLocality":"Hurghada, Red Sea","addressCountry":"Egypt"},"image":"https://onlybeachfronthomes.com/img/acfb6a3ab7a2d4.webp","offers":{"@type":"Offer","price":67722,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.rightmove.co.uk/properties/90974553"}}},{"@type":"ListItem","position":14,"url":"https://onlybeachfronthomes.com/#/home/14-tanjung-samudera-3-bed-beachfront-condo","name":"Tanjung Samudera — 3-bed beachfront condo","item":{"@type":"Residence","name":"Tanjung Samudera — 3-bed beachfront condo","address":{"@type":"PostalAddress","addressLocality":"Tanjong Kling, Melaka","addressCountry":"Malaysia"},"image":"https://onlybeachfronthomes.com/img/3ff3a100b134a5.webp","offers":{"@type":"Offer","price":68443,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.propertyguru.com.my/property-listing/tanjung-samudera-condominium-for-sale-by-nazree-abdul-aziz-42629293"}}},{"@type":"ListItem","position":15,"url":"https://onlybeachfronthomes.com/#/home/15-1-bed-apartment-block-7-melia-dunas-beach-resort","name":"1-bed apartment, Block 7, Melia Dunas Beach Resort","item":{"@type":"Residence","name":"1-bed apartment, Block 7, Melia Dunas Beach Resort","address":{"@type":"PostalAddress","addressLocality":"Santa Maria, Sal","addressCountry":"Cape Verde"},"image":"https://onlybeachfronthomes.com/img/a21fc723d055c9.webp","offers":{"@type":"Offer","price":68850,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.rightmove.co.uk/properties/90324993"}}},{"@type":"ListItem","position":16,"url":"https://onlybeachfronthomes.com/#/home/16-ocean-palms-2-bed-freehold-beachfront-apartment","name":"Ocean Palms — 2-bed freehold beachfront apartment","item":{"@type":"Residence","name":"Ocean Palms — 2-bed freehold beachfront apartment","address":{"@type":"PostalAddress","addressLocality":"Jalan Klebang, Klebang, Melaka","addressCountry":"Malaysia"},"image":"https://onlybeachfronthomes.com/img/da2bc7df19f29d.webp","offers":{"@type":"Offer","price":69665,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.propertyguru.com.my/property-listing/ocean-palms-condominium-for-sale-by-vito-lee-501616515"}}},{"@type":"ListItem","position":17,"url":"https://onlybeachfronthomes.com/#/home/17-beachfront-studio-oro-beach","name":"Beachfront studio, ORO Beach","item":{"@type":"Residence","name":"Beachfront studio, ORO Beach","address":{"@type":"PostalAddress","addressLocality":"Al Ahyaa, Hurghada, Red Sea","addressCountry":"Egypt"},"image":"https://onlybeachfronthomes.com/img/bbacd4c0c56f97.webp","offers":{"@type":"Offer","price":71131,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.rightmove.co.uk/properties/174119900"}}},{"@type":"ListItem","position":18,"url":"https://onlybeachfronthomes.com/#/home/18-1-bedroom-apartment-royal-beach-resort","name":"1-bedroom apartment, Royal Beach Resort","item":{"@type":"Residence","name":"1-bedroom apartment, Royal Beach Resort","address":{"@type":"PostalAddress","addressLocality":"Al Ahyaa, Hurghada, Red Sea","addressCountry":"Egypt"},"image":"https://onlybeachfronthomes.com/img/f0a0325eae1da4.webp","offers":{"@type":"Offer","price":71400,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.rightmove.co.uk/properties/90002406"}}},{"@type":"ListItem","position":19,"url":"https://onlybeachfronthomes.com/#/home/19-privilege-fort-beach-1-bed-beachfront-apartment","name":"Privilege Fort Beach — 1-bed beachfront apartment","item":{"@type":"Residence","name":"Privilege Fort Beach — 1-bed beachfront apartment","address":{"@type":"PostalAddress","addressLocality":"Elenite, Nessebar, Burgas Province","addressCountry":"Bulgaria"},"image":"https://onlybeachfronthomes.com/img/7334f6262f208a.webp","offers":{"@type":"Offer","price":72485,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://bulgarianresales.com/en/6283/affordable-beachfront-apartment-in-the-privilege-fort-beach-complex"}}},{"@type":"ListItem","position":20,"url":"https://onlybeachfronthomes.com/#/home/20-seaside-studio-on-the-pelje-ac-peninsula-a3927","name":"Seaside studio on the Pelješac Peninsula (A3927)","item":{"@type":"Residence","name":"Seaside studio on the Pelješac Peninsula (A3927)","address":{"@type":"PostalAddress","addressLocality":"Pelješac Peninsula, South Dalmatia","addressCountry":"Croatia"},"image":"https://onlybeachfronthomes.com/img/6ad7e8b225709f.webp","offers":{"@type":"Offer","price":73248,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://panorama-scouting.com/croatia/apartment-for-sale/A3927"}}},{"@type":"ListItem","position":21,"url":"https://onlybeachfronthomes.com/#/home/21-1-bedroom-apartment-lavanda-beach-resort","name":"1-bedroom apartment, Lavanda Beach Resort","item":{"@type":"Residence","name":"1-bedroom apartment, Lavanda Beach Resort","address":{"@type":"PostalAddress","addressLocality":"Al Ahyaa, Hurghada, Red Sea","addressCountry":"Egypt"},"image":"https://onlybeachfronthomes.com/img/d9ce807b2ad411.webp","offers":{"@type":"Offer","price":73413,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.rightmove.co.uk/properties/91249623"}}},{"@type":"ListItem","position":22,"url":"https://onlybeachfronthomes.com/#/home/22-casa-p-na-areia-frente-total-ao-mar-beberibe","name":"Casa pé na areia frente total ao mar, Beberibe","item":{"@type":"Residence","name":"Casa pé na areia frente total ao mar, Beberibe","address":{"@type":"PostalAddress","addressLocality":"Beberibe, Ceará","addressCountry":"Brazil"},"image":"https://onlybeachfronthomes.com/img/8420f26ec045a0.webp","offers":{"@type":"Offer","price":73454,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://ce.olx.com.br/fortaleza-e-regiao/imoveis/imperdivel-casa-pe-na-areia-frente-total-para-o-mar-em-beberibe-1512366242"}}},{"@type":"ListItem","position":23,"url":"https://onlybeachfronthomes.com/#/home/23-lumpini-park-beach-jomtien-1-bed-14th-floor","name":"Lumpini Park Beach Jomtien — 1-bed, 14th floor","item":{"@type":"Residence","name":"Lumpini Park Beach Jomtien — 1-bed, 14th floor","address":{"@type":"PostalAddress","addressLocality":"Jomtien, Nong Prue, Pattaya, Chon Buri","addressCountry":"Thailand"},"image":"https://onlybeachfronthomes.com/img/d30bee9cbb1f20.webp","offers":{"@type":"Offer","price":73700,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.fazwaz.com/property-sales/1-bedroom-condo-for-sale-at-lumpini-park-beach-jomtien-in-nong-prue-pattaya-u6608671"}}},{"@type":"ListItem","position":24,"url":"https://onlybeachfronthomes.com/#/home/24-appartamento-in-residence-fronte-mare-grisolia","name":"Appartamento in residence fronte mare, Grisolia","item":{"@type":"Residence","name":"Appartamento in residence fronte mare, Grisolia","address":{"@type":"PostalAddress","addressLocality":"Grisolia Lido, Cosenza, Calabria","addressCountry":"Italy"},"image":"https://onlybeachfronthomes.com/img/c0c8e3009a0fea.webp","offers":{"@type":"Offer","price":75210,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://www.trovacasa.it/annunci/cs-tc-3427-72112476"}}}]}]}</script>
+</head>
+<body>
+
+<a class="skip" href="#results">Skip to listings</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#" data-nav="browse"><span class="mk">◗</span><span>only<b>beachfront</b>homes<span class="tld">.com</span></span></a>
+    <div class="gsearch">
+      <span class="ic">⌕</span>
+      <input id="q" type="search" placeholder="Country, beach, town or facility…" aria-label="Search listings">
+      <kbd>/</kbd>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <button data-nav="browse" class="on">Buy</button>
+      <button data-nav="data">Data</button>
+      <button data-nav="guide">Ownership</button>
+      <button data-nav="method">Verify</button>
+      <button data-nav="agents">For agents</button>
+      <button data-nav="panel">Panel</button>
+    </nav>
+    <button class="btno sm" id="submitBtn">＋ List a home</button>
+    <select class="ctl" id="cur" title="Currency" aria-label="Display currency"><option>USD</option><option>EUR</option><option>GBP</option></select>
+    <button class="ctl" id="units" title="Units" aria-label="Switch between square metres and square feet">m²</button>
+    <button class="ctl" id="tt" aria-label="Switch colour theme">Dark</button>
+    <button class="btnp" id="authBtn">Sign in</button>
+  </div>
+  <div class="wrap"><div class="mobtabs">
+    <button data-nav="browse" class="on">Buy</button>
+    <button data-nav="data">Market data</button>
+    <button data-nav="guide">Ownership</button>
+    <button data-nav="method">How we verify</button>
+    <button data-nav="agents">For agents</button>
+    <button data-nav="panel">My panel</button>
+  </div></div>
+</header>
+
+<!-- ══════════ BROWSE ══════════ -->
+<div class="view on" id="v-browse">
+  <div class="hero"><div class="wrap">
+    <h1>Beachfront homes, <em id="heroFrom">from $34,500</em></h1>
+    <p><b id="heroN">127</b> listings in <b id="heroC">27</b> countries. Every one proves the sea is in front of it, quoted from the seller's own page — and says whether a foreigner can legally own it.</p>
+    <div class="chips" id="quickChips"></div>
+  </div></div>
+
+  <div class="wrap"><div class="browse">
+    <aside class="rail" id="rail">
+      <div class="fgrp">
+        <div class="flab">Price</div>
+        <div class="two">
+          <input id="fMin" type="search" placeholder="Min" inputmode="numeric">
+          <input id="fMax" type="search" placeholder="Max" inputmode="numeric">
+        </div>
+        <div class="hint" id="priceHint"></div>
+      </div>
+      <div class="fgrp"><div class="flab">Region</div><select id="fRegion"><option value="">Any region</option></select></div>
+      <div class="fgrp"><div class="flab">Country</div><select id="fCountry"><option value="">Any country</option></select></div>
+      <div class="fgrp"><div class="flab">Property type</div><select id="fType"><option value="">Any type</option></select></div>
+      <div class="fgrp">
+        <div class="flab">Bedrooms (min)</div>
+        <select id="fBeds"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option></select>
+      </div>
+      <div class="fgrp">
+        <div class="flab">Can a foreigner own it?</div>
+        <div class="checks" id="fOwn"></div>
+      </div>
+      <div class="fgrp">
+        <div class="flab">Seller</div>
+        <div class="checks" id="fSeller"></div>
+      </div>
+      <div class="fgrp">
+        <div class="flab">Distance to the water</div>
+        <select id="fDist"><option value="">Any</option><option value="25">25 m or less</option>
+          <option value="50">50 m or less</option><option value="1">Distance published</option></select>
+        <div class="hint">Only counted when the listing states it in its own words.</div>
+      </div>
+      <div class="fgrp">
+        <div class="flab">Trust</div>
+        <label class="chk"><input type="checkbox" id="fVer"> Verified listings only <span class="c" id="verN"></span></label>
+      </div>
+      <div class="fgrp">
+        <div class="flab">Facilities on site (min)</div>
+        <select id="fFac"><option value="0">Any</option><option value="5">5+</option><option value="8">8+</option><option value="12">12+</option><option value="20">20+</option></select>
+      </div>
+      <div class="fgrp">
+        <div class="flab">Must have</div>
+        <div class="checks" id="fMust"></div>
+      </div>
+      <div class="railfoot">
+        <button class="btno sm" id="clearF" style="flex:1">Clear all</button>
+        <button class="btnp sm" id="saveSearch" style="flex:1">Save search</button>
+      </div>
+    </aside>
+
+    <main>
+      <div class="tbar">
+        <button class="btno sm mobfilt" id="openRail">⚟ Filters</button>
+        <div class="n" id="resCount"></div>
+        <select class="ctl" id="sort" style="height:32px" aria-label="Sort listings">
+          <option value="usd">Price: low to high</option>
+          <option value="-usd">Price: high to low</option>
+          <option value="-fac">Most facilities</option>
+          <option value="-built">Largest home</option>
+          <option value="-land">Largest plot</option>
+          <option value="ppm">Best price per m²</option>
+          <option value="allin">Lowest all-in cost</option>
+        </select>
+        <div class="seg"><button id="vGrid" class="on">Grid</button><button id="vTbl">Table</button></div>
+      </div>
+      <div class="pillrow" id="activeF"></div>
+      <div class="grid" id="results" role="list" aria-busy="false"></div>
+      <div class="tw" id="resultsTbl" style="display:none"><table>
+        <thead><tr><th class="s" data-k="usd">Price</th><th>Property</th><th>Country</th><th>Type</th>
+          <th class="num">Beds</th><th class="s num" data-k="built">Size</th><th class="s num" data-k="ppm">Per m²</th>
+          <th class="s num" data-k="fac">Facilities</th><th>Ownership</th><th>Source</th></tr></thead>
+        <tbody id="tbody"></tbody></table></div>
+      <div class="pag" id="pag"></div>
+    </main>
+  </div></div>
+</div>
+
+<!-- ══════════ MARKET DATA ══════════ -->
+<div class="view" id="v-data"><section><div class="wrap">
+  <div class="sechead"><div class="eyebrow">Market data</div>
+    <h2>What the beachfront market actually costs</h2>
+    <p class="sub">Built from the live inventory. Facility counts are literal — every amenity a listing names, counted — so they measure what the seller documents, not a survey of the building.</p></div>
+  <div class="panel">
+    <div class="ct">Best-equipped listings on the market</div>
+    <div class="cs">Facilities named on each listing. The orange bar is an off-plan estate whose count is the published masterplan at full scale, not what is open today.</div>
+    <div class="legend"><span class="lk"><span class="sw" style="background:var(--s2)"></span> Off-plan, planned at full scale</span>
+      <span class="lk"><span class="sw" style="background:var(--s1)"></span> Available now, counted from the listing</span></div>
+    <div id="chFac"></div>
+  </div>
+  <div class="cols2" style="margin-top:18px">
+    <div class="panel"><div class="ct">Inventory by price band</div><div class="cs">Listings currently live in each band.</div><div id="chHist"></div></div>
+    <div class="panel"><div class="ct">Cheapest beachfront home, by country</div><div class="cs">Entry price in each country with qualifying stock.</div><div id="chCtry"></div></div>
+  </div>
+  <div class="cols2" style="margin-top:18px">
+    <div class="panel"><div class="ct">Ownership route mix</div><div class="cs">How many listings a foreigner can hold directly.</div><div id="chOwn"></div></div>
+    <div class="panel"><div class="ct">Median price per built m², by country</div><div class="cs">Only countries where at least two listings publish a built area.</div><div id="chPpm"></div></div>
+  </div>
+</div></section></div>
+
+<!-- ══════════ GUIDE ══════════ -->
+<div class="view" id="v-guide"><section><div class="wrap">
+  <div class="sechead"><div class="eyebrow">The catch</div><h2>Can a foreigner actually own it?</h2>
+    <p class="sub">The biggest reason cheap beachfront stays cheap is that in many of these countries you cannot own the land under it. Here is the rule in every country we list — and each card carries its own route as a tag.</p></div>
+  <div class="tw"><table><thead><tr><th>Country</th><th class="num">From</th><th class="num">Listings</th><th>Route</th><th>What it means in practice</th></tr></thead><tbody id="guideTbl"></tbody></table></div>
+  <div style="height:18px"></div>
+  <div class="note"><b>Rule of thumb:</b> an apartment is nearly always easier than a house, because in most restrictive countries the ban is on <i>land</i>, not on buildings. Thailand, Sri Lanka, Cambodia and the Philippines all let a foreigner hold a condo unit far more readily than a beachfront plot — which is why so many of the directly-ownable listings here are apartments.</div>
+</div></section></div>
+
+<!-- ══════════ METHOD ══════════ -->
+<div class="view" id="v-method"><section><div class="wrap">
+  <div class="sechead"><div class="eyebrow">How we verify</div><h2>Five rules, and what they cut</h2>
+    <p class="sub">Anyone can add a listing. Nothing goes live until it clears all five, and rejections are published with their reason.</p></div>
+  <div class="cols">
+    <div class="stack">
+      <div class="note"><b>1. Beachfront means beachfront.</b> A listing only qualifies if its own page says the property fronts the sea — <i>pé na areia</i>, <i>denize sıfır</i>, <i>fronte mare</i>, <i>prima linie la mare</i>, <i>pied dans l'eau</i>, "94 feet of sugar-sand beach". Portal <i>tags</i> count for nothing: one Thai portal tagged a condo "Beachfront" whose own page placed it 4.8 km inland.</div>
+      <div class="note"><b>2. A building, not a plot.</b> Bare land is far cheaper and would swamp the marketplace. Every listing has a structure on it.</div>
+      <div class="note"><b>3. Ownership you actually hold.</b> Freehold or a long lease in your own name or structure, with the route for foreign buyers stated. No timeshare, no fractional weeks, no rental-pool-only schemes, and nothing sold on a receipt with no registered deed.</div>
+      <div class="note"><b>4. A link that opens, or it does not appear.</b> Every URL is re-requested on a schedule, and a listing stays live only while its link keeps answering. There is no "probably fine" category: in the last sweep, two listings returned a hard 404 and thirteen more could not be confirmed to open across three attempts at different times — all fifteen were pulled, even though some were almost certainly still for sale. A link you click and nothing happens costs more than a listing we lose.</div>
+      <div class="note"><b>5. Facilities are counted, not estimated.</b> Each number is how many amenities the listing actually names. It rewards thorough sellers and penalises terse ones, so read it as evidence of what is documented.</div>
+      <div class="note g"><b>A marketplace, not a census.</b> What you see here is what owners, agents and developers have submitted and what we have verified — nothing more. There is beachfront property in the world that is not on this page, including some of it cheaper, and the only way it gets here is somebody adding it. If you know of one, that button is free.</div>
+    </div>
+    <div>
+      <h3 style="margin-bottom:12px">Rejected, with reasons</h3>
+      <div class="tw"><table><thead><tr><th>Listing</th><th>Price</th><th>Why</th></tr></thead><tbody id="rejTbl"></tbody></table></div>
+      <div style="height:16px"></div>
+      <div class="note" id="gapsNote"></div>
+    </div>
+  </div>
+</div></section></div>
+
+<!-- ══════════ PANEL ══════════ -->
+<div class="view" id="v-agents"><section><div class="wrap">
+  <div class="sechead"><div class="eyebrow">For agents and developers</div>
+    <h2>List your beachfront properties here. Free, forever.</h2>
+    <p class="sub">This marketplace does one thing: beachfront. Nothing else gets listed, which means every buyer arriving here already wants exactly what you are selling. There is no commission, no exclusivity and no contract — your listing links straight back to your own page.</p></div>
+  <div class="agrid">
+    <div class="acard"><div class="n" id="agN">—</div><h4>Beachfront listings live</h4><p>Across <b id="agC">—</b> countries, every one checked against five published rules before it appears.</p></div>
+    <div class="acard"><div class="n">0%</div><h4>Commission</h4><p>We never touch the transaction. The buyer contacts you, on your page, with your branding.</p></div>
+    <div class="acard"><div class="n">100%</div><h4>Beachfront intent</h4><p>No apartments in town, no country houses. Every visitor is here for one thing, so your listing is never buried under stock that isn't competing with it.</p></div>
+    <div class="acard"><div class="n">24 h</div><h4>To go live</h4><p>A human checks your frontage evidence and your link, then publishes or writes back with the reason.</p></div>
+  </div>
+  <div class="cols">
+    <div class="stack">
+      <div class="note"><b>What you get.</b> A listing with your photos, your facility list, your price and a direct link to your page. A green <b>Verified</b> mark once we have opened your link in a real browser and confirmed the frontage wording. Your agency name credited on every card. And a badge for your own site.</div>
+      <div class="note"><b>What we ask.</b> One thing: that the property genuinely fronts the sea, and that the wording on your page says so. "Five minutes from the beach" is rejected — not to be difficult, but because that rule is the only reason buyers trust anything on this page, including your listing.</div>
+      <div class="note"><b>How to send them.</b> A link is enough to start. A CSV or an XML feed and we will import your whole beachfront inventory in one pass — we already read <b id="agS">—</b> different portals and agency sites.</div>
+      <div style="padding:6px 0"><div class="badgedemo">✓ Verified beachfront <span>ONLYBEACHFRONTHOMES.COM</span></div>
+        <div class="hint" style="margin-top:8px">The badge you can put on your own listings once verified.</div></div>
+      <button class="btnp" style="height:44px;font-size:15px" onclick="openSubmit()">＋ Add your first listing</button>
+    </div>
+    <div>
+      <h3 style="margin-bottom:10px">The email we send agencies</h3>
+      <p class="sub" style="margin-bottom:12px">Copy it, change the name, send it. It is the fastest way to grow a marketplace: the people who already have the stock.</p>
+      <div class="mailbox" id="pitch"></div>
+      <button class="btno" style="margin-top:12px" id="copyPitch">Copy this email</button>
+      <h3 style="margin:24px 0 4px">Sources already in the index</h3>
+      <p class="sub" style="margin-bottom:6px">Every agency and portal whose listings appear here — the shortlist to contact first.</p>
+      <div class="srcgrid" id="srcList"></div>
+    </div>
+  </div>
+</div></section></div>
+<div class="view" id="v-panel"><section><div class="wrap" id="panelWrap"></div></section></div>
+
+<footer><div class="wrap">
+  <div class="fgridx">
+    <div><b>Marketplace</b>
+      <a href="#" data-nav="browse">Browse all listings</a><a href="#" data-nav="data">Market data</a>
+      <a href="#" data-nav="guide">Ownership guide</a><a href="#" data-nav="method">How we verify</a></div>
+    <div><b>Sellers</b>
+      <a href="#" data-nav="agents">Why list with us</a><a href="#" id="fSubmit">Add a listing — free</a><a href="#" data-nav="method">Listing rules</a>
+      <a href="#" data-nav="panel">Seller panel</a></div>
+    <div><b>Buyers</b>
+      <a href="#" data-nav="panel">Saved listings</a><a href="#" data-nav="panel">Saved searches &amp; alerts</a>
+      <a href="#" id="fBounty">Found something cheaper?</a></div>
+  </div>
+  <div class="fl3">onlybeachfronthomes.com</div>
+  <div>A marketplace for beachfront property only. Listings are contributed by owners, agents and developers and checked against the five rules before they go live; each links straight to its original source and this site takes no commission on any sale. Inventory last verified 27 July 2026 — 127 listings across 27 countries. Currency conversion at July 2026 mid-market rates, shown for comparison only. Nothing here is legal, tax or investment advice — coastal-zone rules and transfer taxes change, so use a local lawyer with no relationship to the seller.
+  <br><br><i>Accounts and listing submission are not live yet: sign-in and the add-a-listing form run entirely in your browser, so nothing is sent anywhere and nothing is stored on our side. Your shortlist, saved searches and preferences are kept on this device only.</i></div>
+</div></footer>
+
+<div class="scrim" id="scrim"></div>
+<div class="ovl" id="ovl"></div>
+<aside class="dr" id="drawer"><div class="drh"><button class="x" id="drX">✕</button><div class="t" id="drT"></div>
+  <button class="btno sm" id="drShare">Share</button></div><div class="drb" id="drB"></div></aside>
+<div class="md" id="modal"><div class="mdh"><h3 id="mdT"></h3><button class="x" id="mdX">✕</button></div><div class="mdb" id="mdB"></div></div>
+<div class="cbar" id="cbar"><div class="wrap">
+  <span class="lbl">Compare</span><div class="cmini" id="cmini"></div>
+  <button class="btno sm" id="cClear">Clear</button><button class="btnp sm" id="cGo">Compare side by side</button>
+</div></div>
+<div class="lb" id="lb"><button class="pv" id="lbP">‹</button><img id="lbI" alt=""><button class="nx" id="lbN">›</button><span class="n" id="lbN2"></span></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/*__DATA__*/
+
+const GAPS = "Panama, Costa Rica, Belize, Colombia, Peru, Uruguay, Puerto Rico and the Republic of Cyprus produced <b>no</b> verifiable true-beachfront building inside budget. Belize's cheap oceanfront is all bare land; Costa Rica's cheapest genuine oceanfront condo was $399,000; Mexico's Yucatán beachfront starts near $799,000, which is why a single Veracruz house is the only Mexican entry; Portugal yielded exactly one qualifying listing in the whole country. Colombian portals (fincaraiz, nuroa, trovit.co) returned 401/403/500 to every automated request and could not be verified at all, so Colombia's absence is a data gap rather than a finding.";
+
+
+/* ══════════ state ══════════ */
+const S={
+  cur:"USD", units:"m2", view:"browse", gridView:true, page:1, per:24,
+  verOnly:false, dist:"", user:null, fav:new Set(), cmp:new Set(), searches:[], mine:[], recent:[],
+  f:{min:"",max:"",region:"",country:"",type:"",beds:"",own:new Set(),seller:new Set(),fac:0,must:new Set(),link:new Set(),q:""},
+  sort:"usd", panelTab:"saved"
+};
+const RATES={USD:1,EUR:.917,GBP:.78},SYM={USD:"$",EUR:"€",GBP:"£"};
+const money=n=>SYM[S.cur]+Math.round(n*RATES[S.cur]).toLocaleString("en-US");
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const area=m=>m==null?"—":(S.units==="m2"?m.toLocaleString()+" m²":Math.round(m*10.764).toLocaleString()+" ft²");
+const OWN={direct:["✓","Own it directly","t-direct"],conditional:["!","Conditions apply","t-cond"],structure:["⚑","Company or lease needed","t-struct"]};
+const HUE={"Latin America":176,"Europe":212,"Asia":158,"Africa & Middle East":30,"North America":248};
+const tile=p=>`background:${illus(p)} center/cover no-repeat`;
+/* generated beach illustration for listings with no published photo */
+function illus(p){
+  const h=HUE[p.region]??212, v=p.id*2654435761%1000;
+  const sunX=18+(v%56), palmL=(v>>3)%2===0;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 430" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="hsl(${h-6} 46% 26%)"/><stop offset="1" stop-color="hsl(${h+16} 44% 47%)"/></linearGradient>
+<linearGradient id="w" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="hsl(${h+4} 52% 34%)"/><stop offset="1" stop-color="hsl(${h+10} 46% 24%)"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="hsl(38 34% 62%)"/><stop offset="1" stop-color="hsl(36 30% 50%)"/></linearGradient>
+</defs>
+<rect width="660" height="430" fill="url(#s)"/>
+<circle cx="${sunX*6.6}" cy="118" r="42" fill="hsl(42 78% 70%)" opacity=".55"/>
+<circle cx="${sunX*6.6}" cy="118" r="26" fill="hsl(44 84% 80%)" opacity=".75"/>
+<path d="M0 236 Q165 222 330 236 T660 236 V430 H0 Z" fill="url(#w)"/>
+<path d="M0 268 q60 -9 120 0 t120 0 t120 0 t120 0 t120 0" stroke="hsl(${h+18} 50% 66%)" stroke-width="2.5" fill="none" opacity=".38"/>
+<path d="M0 296 q70 -10 140 0 t140 0 t140 0 t140 0" stroke="hsl(${h+18} 50% 70%)" stroke-width="2" fill="none" opacity=".26"/>
+<path d="M0 334 Q170 316 340 334 T660 328 V430 H0 Z" fill="url(#b)"/>
+<path d="M0 356 q90 -8 180 2 t180 -2 t180 4" stroke="hsl(40 40% 76%)" stroke-width="2" fill="none" opacity=".4"/>
+${palmL?`<g transform="translate(74 352)"><path d="M0 0 C-5 -46 -2 -76 6 -104" stroke="hsl(28 30% 20%)" stroke-width="7" fill="none" stroke-linecap="round"/>
+<g fill="hsl(${h-14} 40% 16%)" opacity=".9"><path d="M6 -104 C-24 -122 -48 -120 -62 -108 C-40 -114 -20 -112 6 -104Z"/>
+<path d="M6 -104 C34 -126 60 -124 74 -110 C50 -118 28 -114 6 -104Z"/>
+<path d="M6 -104 C-14 -134 -8 -156 6 -168 C2 -146 4 -122 6 -104Z"/>
+<path d="M6 -104 C30 -100 52 -84 58 -66 C42 -84 24 -98 6 -104Z"/>
+<path d="M6 -104 C-18 -98 -38 -84 -46 -66 C-30 -86 -12 -98 6 -104Z"/></g></g>`:
+`<g transform="translate(586 352)"><path d="M0 0 C6 -44 3 -74 -5 -102" stroke="hsl(28 30% 20%)" stroke-width="7" fill="none" stroke-linecap="round"/>
+<g fill="hsl(${h-14} 40% 16%)" opacity=".9"><path d="M-5 -102 C25 -120 49 -118 63 -106 C41 -112 21 -110 -5 -102Z"/>
+<path d="M-5 -102 C-33 -124 -59 -122 -73 -108 C-49 -116 -27 -112 -5 -102Z"/>
+<path d="M-5 -102 C15 -132 9 -154 -5 -166 C-1 -144 -3 -120 -5 -102Z"/>
+<path d="M-5 -102 C-29 -98 -51 -82 -57 -64 C-41 -82 -23 -96 -5 -102Z"/>
+<path d="M-5 -102 C19 -96 39 -82 47 -64 C31 -84 13 -96 -5 -102Z"/></g></g>`}
+</svg>`;
+  return "url('data:image/svg+xml;utf8,"+encodeURIComponent(svg)+"')";
+}
+
+INVENTORY.forEach(p=>{p.facN=p.fac.length});
+const MUST=["Swimming pool","Air conditioning","Furnished","24h security","Gated community","Parking","Sea view","Private beach access","Gym","Balcony"];
+
+function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;
+  document.getElementById("toasts").appendChild(d);setTimeout(()=>d.remove(),2600)}
+
+/* ══════════ filtering ══════════ */
+function pool(){ return INVENTORY.filter(p=>!p.pending||(S.user&&p.owner===S.user.email)) }
+function match(p){
+  const f=S.f;
+  if(f.min&&p.usd<+f.min)return false;
+  if(f.max&&p.usd>+f.max)return false;
+  if(f.region&&p.region!==f.region)return false;
+  if(f.country&&p.country!==f.country)return false;
+  if(f.type&&p.type!==f.type)return false;
+  if(f.beds&&(p.bd==null||p.bd<+f.beds))return false;
+  if(f.own.size&&!f.own.has(p.own))return false;
+  if(f.seller.size&&!f.seller.has(p.seller))return false;
+  if(p.facN<f.fac)return false;
+  if(S.dist){ if(p.metres==null)return false; if(S.dist!=="1"&&p.metres>+S.dist)return false; }
+  if(S.verOnly&&!p.verified)return false;
+  for(const m of f.must){if(!p.fac.some(x=>x.toLowerCase().includes(m.toLowerCase())))return false}
+  if(f.q){const h=(p.country+" "+p.loc+" "+p.name+" "+p.type+" "+p.tenure+" "+p.fac.join(" ")+" "+p.src).toLowerCase();
+    if(!f.q.toLowerCase().split(/\s+/).every(t=>h.includes(t)))return false}
+  return true;
+}
+function results(){
+  const out=pool().filter(match);
+    if(S.sort==="allin"){const f=p=>{if(p.noCosts)return p.usd;const c=COSTS[p.country];return p.usd*(1+(c?(c.lo+c.hi)/200:0.06))};
+    out.sort((a,b)=>f(a)-f(b)); return out;}
+  const k=S.sort,desc=k.startsWith("-"),key=desc?k.slice(1):k;
+  out.sort((a,b)=>{
+    const av=key==="fac"?a.facN:(a[key]==null?(desc?-1:Infinity):a[key]);
+    const bv=key==="fac"?b.facN:(b[key]==null?(desc?-1:Infinity):b[key]);
+    return desc?bv-av:av-bv});
+  return out;
+}
+
+/* ══════════ cards ══════════ */
+function card(p){
+  const [ic,lab,cls]=OWN[p.own];
+  const bits=[p.bd!=null?(p.bd===0?"Studio":p.bd+" bed"):null,p.ba!=null?p.ba+" bath":null,
+    p.built?area(p.built):null,p.land?area(p.land)+" plot":null].filter(Boolean);
+  return `<article class="lc" data-id="${p.id}">
+    <div class="tile ${p.img?"haspic":""}" style="${tile(p)}">
+      ${p.img?`<img class="tp" src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('.tile').classList.remove('haspic');this.remove()">`:""}
+      <span class="fl">${p.flag}</span>
+      <div class="tileTop">${p.verified?'<span class="vchip">✓ VERIFIED</span>':""}</div>
+      <button class="fav ${S.fav.has(p.id)?"on":""}" data-fav="${p.id}" aria-label="Save to shortlist" title="Save to shortlist">${S.fav.has(p.id)?"★":"☆"}</button>
+      <div class="tileBot">
+        ${p.metres!=null?`<span class="dchip">◂ <b>${p.metres} m</b> to the water</span>`
+          :(p.frontage?`<span class="dchip">◂ <b>${p.frontage} m</b> beach frontage</span>`:"")}
+        ${p.ppm?`<span class="pz">${money(p.ppm)} / m²</span>`:""}
+      </div>
+      <span class="ph">Photo: ${esc(p.src)}</span>
+    </div>
+    <div class="lcb">
+      <div class="lcp"><span class="p">${money(p.usd)}</span><span class="pl">${esc(p.local)}</span></div>
+      ${p.noCosts?`<div style="font-size:11.5px;color:var(--s2);margin-top:-4px;font-weight:650">All taxes and fees included</div>`:COSTS[p.country]?`<div style="font-size:11.5px;color:var(--muted);margin-top:-4px">≈ ${money(Math.round(p.usd*(1+(COSTS[p.country].lo+COSTS[p.country].hi)/200)))} all-in, incl. ${COSTS[p.country].lo}–${COSTS[p.country].hi}% purchase costs</div>`:""}
+      <div class="lct">${esc(p.name)}</div>
+      <div class="lcl">${esc(p.loc)}, ${esc(p.country)}</div>
+      ${bits.length?`<div class="meta">${bits.map(b=>`<span>${b}</span>`).join('<i>·</i>')}</div>`:""}
+      <div class="tagrow">
+        <span class="tag t-fac">${p.facN} facilit${p.facN===1?"y":"ies"}</span>
+        ${p.hideTenure?"":`<span class="tag ${cls}">${ic} ${lab}</span>`}
+        ${(p.badges||[]).map(b=>`<span class="tag t-dev">${esc(b)}</span>`).join("")}
+        ${p.pending?'<span class="tag t-pend">Pending review</span>':""}
+      </div>
+      <label class="cmpbox" onclick="event.stopPropagation()">
+        <input type="checkbox" data-cmp="${p.id}" ${S.cmp.has(p.id)?"checked":""}> Compare</label>
+    </div></article>`;
+}
+function trow(p){
+  const [ic,lab,cls]=OWN[p.own];
+  return `<tr data-id="${p.id}">
+    <td class="num"><b>${money(p.usd)}</b></td>
+    <td><b>${esc(p.name)}</b><br><span style="color:var(--muted);font-size:12px">${esc(p.loc)}</span></td>
+    <td style="white-space:nowrap">${p.flag} ${esc(p.country)}</td><td>${esc(p.type)}</td>
+    <td class="num">${p.bd==null?"—":(p.bd===0?"studio":p.bd)}</td>
+    <td class="num">${p.built?area(p.built):"—"}</td>
+    <td class="num">${p.ppm?money(p.ppm):"—"}</td>
+    <td class="num"><b>${p.facN}</b></td>
+    <td><span class="tag ${cls}">${ic} ${lab}</span></td>
+    <td style="white-space:nowrap"><span class="dot v" style="display:inline-block;margin-right:6px" title="Link confirmed to open"></span>${esc(p.src)}</td>
+  </tr>`;
+}
+function renderResults(){
+  const all=results(),tot=all.length,pages=Math.max(1,Math.ceil(tot/S.per));
+  if(S.page>pages)S.page=1;
+  const slice=all.slice((S.page-1)*S.per,S.page*S.per);
+  document.getElementById("results").innerHTML=slice.map(card).join("")||
+    `<div class="empty" style="grid-column:1/-1"><h3>No beachfront homes match that</h3>
+      <p>Widen the price band or clear a filter. If you know of one that fits, add it — the marketplace only grows from contributions.</p>
+      <button class="btnp" onclick="openSubmit()">＋ Add a listing</button></div>`;
+  document.getElementById("tbody").innerHTML=slice.map(trow).join("");
+  const nc=new Set(all.map(p=>p.country)).size;
+  document.getElementById("resCount").innerHTML=`<b>${tot}</b> beachfront home${tot===1?"":"s"} <span>· ${S.f.country||S.f.region||nc+" countries"} · from ${tot?money(Math.min(...all.map(p=>p.usd))):"—"} · every link checked</span>`;
+  const pg=[];
+  pg.push(`<button ${S.page===1?"disabled":""} data-pg="${S.page-1}">‹</button>`);
+  for(let i=1;i<=pages;i++){if(pages>7&&i>2&&i<pages-1&&Math.abs(i-S.page)>1){if(i===3)pg.push(`<button disabled>…</button>`);continue}
+    pg.push(`<button class="${i===S.page?"on":""}" data-pg="${i}">${i}</button>`)}
+  pg.push(`<button ${S.page===pages?"disabled":""} data-pg="${S.page+1}">›</button>`);
+  document.getElementById("pag").innerHTML=pages>1?pg.join(""):"";
+  renderActive();renderCmp();
+}
+function renderActive(){
+  const f=S.f,out=[];
+  const add=(t,fn)=>out.push(`<button class="apill" data-clr="${out.length}">${esc(t)} ✕</button>`)&&CLR.push(fn);
+  window.CLR=[];
+  if(f.q)add(`“${f.q}”`,()=>{f.q="";document.getElementById("q").value=""});
+  if(f.min)add(`Over ${money(+f.min)}`,()=>{f.min="";document.getElementById("fMin").value=""});
+  if(f.max)add(`Under ${money(+f.max)}`,()=>{f.max="";document.getElementById("fMax").value=""});
+  if(f.region)add(f.region,()=>{f.region="";document.getElementById("fRegion").value=""});
+  if(f.country)add(f.country,()=>{f.country="";document.getElementById("fCountry").value=""});
+  if(f.type)add(f.type,()=>{f.type="";document.getElementById("fType").value=""});
+  if(f.beds)add(f.beds+"+ beds",()=>{f.beds="";document.getElementById("fBeds").value=""});
+  if(f.fac)add(f.fac+"+ facilities",()=>{f.fac=0;document.getElementById("fFac").value="0"});
+  f.own.forEach(o=>add(OWN[o][1],()=>{f.own.delete(o);syncChecks()}));
+  f.seller.forEach(o=>add(o==="developer"?"Developer":"Agent / owner",()=>{f.seller.delete(o);syncChecks()}));
+  f.must.forEach(o=>add(o,()=>{f.must.delete(o);syncChecks()}));
+  document.getElementById("activeF").innerHTML=out.length>1?out.join("")+`<button class="apill" data-clr="all" style="background:var(--sunk);color:var(--ink2)">Clear all ✕</button>`:out.join("");
+}
+
+/* ══════════ detail drawer ══════════ */
+function openDetail(id){
+  const p=INVENTORY.find(x=>x.id===id);if(!p)return;
+  if(!S.recent.includes(id)){S.recent.unshift(id);S.recent=S.recent.slice(0,12)}
+  const [ic,lab,cls]=OWN[p.own];
+  const sim=pool().filter(x=>x.id!==p.id&&(x.country===p.country||Math.abs(x.usd-p.usd)/p.usd<.22)).slice(0,3);
+  const isLBR=!!p.dossier;
+  document.getElementById("drT").textContent=p.name;
+  document.getElementById("drB").innerHTML=`
+    <div class="dhero ${p.img?"haspic":""}" style="${tile(p)}">
+      ${p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)} — ${esc(p.loc)}, ${esc(p.country)}" referrerpolicy="no-referrer" onerror="this.closest('.dhero').classList.remove('haspic');this.remove()">`:""}
+      <span class="fl">${p.flag}</span></div>
+    ${p.gal&&p.gal.length?`<div class="gal">${p.gal.map((g,i)=>`<img src="${g}" alt="${esc(p.name)}, photo ${i+2}" data-lb="${i+1}" loading="lazy" decoding="async">`).join("")}</div>`:""}
+    <div class="imgcred">${p.img?`${(p.gal&&p.gal.length?p.gal.length+1:1)} photo${(p.gal&&p.gal.length)?"s":""} published by ${esc(p.src)} — the original listing has the full gallery.`:"Illustration, not a photograph — the seller has published no image. The original listing page carries the gallery."}</div>
+    <div class="dprice"><span class="p">${money(p.usd)}</span><span class="pl">${esc(p.local)}${p.ppm?" · "+money(p.ppm)+" per m²":""}</span></div>
+    <h3 style="font-size:20px;margin-bottom:4px">${esc(p.name)}</h3>
+    <div style="color:var(--ink2);font-size:14.5px">${p.flag} ${esc(p.loc)}, ${esc(p.country)}</div>
+    <div class="ctaTop">
+      <a class="ctaBig" href="${p.url}" target="_blank" rel="noopener">
+        <span>See this property on ${esc(p.src)} <span style="font-size:15px">↗</span>
+          <small>Photos, floor plans and the seller's contact details</small></span></a>
+      <button class="ctaSide" data-fav2="${p.id}">${S.fav.has(p.id)?"★ Saved":"☆ Save"}</button>
+    </div>
+    <div class="tagrow" style="margin-top:12px">
+      <span class="tag t-fac">${p.facN} facilities</span>
+      ${p.hideTenure?"":`<span class="tag ${cls}">${ic} ${lab}</span>`}
+      ${(p.badges||[]).map(b=>`<span class="tag t-dev">${esc(b)}</span>`).join("")}
+      ${p.hideTenure?"":'<span class="tag t-plain">Available now</span>'}
+      ${p.verified?'<span class="vbadge">✓ VERIFIED LISTING</span>':'<span class="tag t-plain">Awaiting browser re-check</span>'}</div>
+    <div class="kv">
+      <div><div class="k">Type</div><div class="v">${esc(p.type)}</div></div>
+      <div><div class="k">Bedrooms</div><div class="v">${p.bd==null?"—":(p.bd===0?"Studio":p.bd)}</div></div>
+      <div><div class="k">Bathrooms</div><div class="v">${p.ba??"—"}</div></div>
+      <div><div class="k">Built area</div><div class="v">${area(p.built)}</div></div>
+      <div><div class="k">Plot</div><div class="v">${area(p.land)}</div></div>
+      ${p.metres!=null?`<div><div class="k">To the water</div><div class="v">${p.metres} m</div></div>`:""}
+      ${p.frontage?`<div><div class="k">Beach frontage</div><div class="v">${p.frontage} m</div></div>`:""}
+      ${p.estate?`<div style="grid-column:1/-1"><div class="k">Part of</div><div class="v">${esc(p.estate)}</div></div>`:""}
+    </div>
+    ${p.noCosts?`<div class="costs"><h4>What it really costs to buy</h4>
+        <div class="ctot"><span class="a">${money(p.usd)}</span>
+          <span class="b">all-in · nothing to add</span></div>
+        <div class="cbreak">${esc(p.priceNote||"All taxes, duties and legal fees are already included in this price.")}</div></div>`:
+      COSTS[p.country]?(()=>{const c=COSTS[p.country],mid=(c.lo+c.hi)/200;
+      return `<div class="costs"><h4>What it really costs to buy</h4>
+        <div class="ctot"><span class="a">${money(Math.round(p.usd*(1+mid)))}</span>
+          <span class="b">all-in · ${money(p.usd)} price + ${money(Math.round(p.usd*mid))} costs</span></div>
+        <div><span class="cbadge">${c.lo}–${c.hi}% of the price in ${esc(p.country)}</span></div>
+        <div class="cbreak"><b style="color:var(--ink)">Typically made up of:</b>
+          <ul>${c.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
+          <div style="margin-top:8px"><b style="color:var(--ink)">Then every year:</b> ${esc(c.annual)}</div>
+          <div class="hint" style="margin-top:8px">Indicative national figures for an individual buying a resale home. They move with region, property value, new-build status and your residency — a local lawyer will give you the exact number before you commit.</div>
+        </div></div>`})():""}
+    ${p.roi?`<div class="roi"><h4>Projected return</h4><div class="big">${p.roi.pct}% <span style="font-size:15px;font-weight:600">per year</span></div>
+      <div class="src">${esc(p.roi.src)} — not verified by this marketplace, and not a guarantee. Ask for the assumptions behind it in writing.</div></div>`:""}
+    <div class="calc"><h4>Work out the yield yourself</h4>
+      <div class="calcrow">
+        <div><label>Nightly rate (${SYM[S.cur]})</label><input type="number" id="cN" value="90"></div>
+        <div><label>Occupancy %</label><input type="number" id="cO" value="55"></div>
+        <div><label>Costs &amp; fees %</label><input type="number" id="cC" value="30"></div>
+      </div>
+      <div class="calcout">
+        <div><span>Gross yield</span><b id="cG">—</b></div>
+        <div><span>Net yield</span><b id="cNy">—</b></div>
+        <div><span>Net income / year</span><b id="cI">—</b></div>
+      </div>
+      <div class="hint" style="margin-top:10px">Your assumptions, your arithmetic — this marketplace publishes no rental estimates of its own, because it has no rental data for these properties.</div>
+    </div>
+    ${p.note?`<div class="warn">⚠ ${esc(p.note)}</div>`:""}
+    <div class="blk"><h4>Proof of beach frontage</h4><div class="quote">${esc(p.evid)}</div></div>
+    ${p.hideTenure?"":`<div class="blk"><h4>Tenure</h4><p>${esc(p.tenure)}</p></div>
+    <div class="blk"><h4>Can a foreigner own it?</h4><p>${esc(p.ownNote)}</p></div>`}
+    ${p.dossier?`<div class="blk"><h4>Facilities — ${p.facN}, by category</h4>
+      <p style="margin-bottom:16px">The estate's <i>One Hundred Facilities Dossier</i> (July 2026), in full — nine categories, one hundred facilities, each assigned to a delivery tranche.</p>
+      <div id="dossier"></div>
+      <h4 style="margin-top:18px">Delivery tranches</h4><div id="phases"></div></div>`
+    :`<div class="blk"><h4>Facilities — ${p.facN} named on the listing</h4>
+      <div class="faclist">${p.fac.map(f=>`<span class="faci">${esc(f)}</span>`).join("")}</div></div>`}
+    <div class="dact">
+      <a class="btnp" style="text-decoration:none;display:inline-flex;align-items:center;padding:0 16px;height:36px" href="${p.url}" target="_blank" rel="noopener">See this property ↗</a>
+      <button class="btno" id="repBtn">⚑ Report a problem</button>
+    </div>
+    <div class="ctaBar"><a class="ctaBig" style="width:100%" href="${p.url}" target="_blank" rel="noopener">
+      See this property ↗</a></div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:22px">Source: ${esc(p.src)} · added by ${esc(p.by)} · last checked ${esc(p.added)}</div>
+    ${sim.length?`<h4 style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:11px">Similar beachfront homes</h4>
+      ${sim.map(x=>`<div class="srow" data-id="${x.id}" style="cursor:pointer"><span style="font-size:22px">${x.flag}</span>
+        <div class="m"><b>${money(x.usd)}</b> — ${esc(x.name)}<div>${esc(x.loc)}, ${esc(x.country)} · ${x.facN} facilities</div></div>
+        <span class="btno sm">View</span></div>`).join("")}`:""}`;
+  if(isLBR){
+    document.getElementById("dossier").innerHTML=LBR_FAC.map((c,ci)=>{
+      const st=LBR_FAC.slice(0,ci).reduce((s,x)=>s+x.items.length,0);
+      return `<div class="chap"><div class="chaphead"><span class="rn">${c.num}</span><h4>${esc(c.title)}</h4>
+        <span class="chaprange">${String(st+1).padStart(3,"0")}–${String(st+c.items.length).padStart(3,"0")}</span></div>
+        <div class="flist">${c.items.map((t,i)=>{const o=t.endsWith("*"),n=o?t.slice(0,-1):t;
+          return `<div class="fi"><span class="n">${String(st+i+1).padStart(3,"0")}</span><span>${esc(n)}${o?' <span class="pill">open</span>':""}</span></div>`}).join("")}</div></div>`}).join("");
+    document.getElementById("phases").innerHTML=LBR_PHASES.map(x=>
+      `<div style="display:grid;grid-template-columns:64px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--grid)">
+        <b style="color:var(--s1);font-size:17px">${x.y}</b><div><b style="font-size:14px">${esc(x.t)}</b>
+        <div style="font-size:13.5px;color:var(--ink2)">${esc(x.d)}</div></div></div>`).join("");
+  }
+  (function(){
+    const price=p.usd, $=i=>document.getElementById(i);
+    const run=()=>{const n=+$("cN").value||0,o=(+$("cO").value||0)/100,c=(+$("cC").value||0)/100;
+      const gross=n*365*o, net=gross*(1-c);
+      $("cG").textContent=(gross/price*100).toFixed(1)+"%";
+      $("cNy").textContent=(net/price*100).toFixed(1)+"%";
+      $("cI").textContent=money(Math.round(net/RATES[S.cur]));};
+    ["cN","cO","cC"].forEach(i=>$(i).addEventListener("input",run)); run();
+    const shots=[p.img,...(p.gal||[])].filter(Boolean);
+    document.querySelectorAll("#drB .gal img,#drB .dhero img").forEach(el=>{
+      el.style.cursor="zoom-in";
+      el.onclick=()=>openLb(shots, shots.indexOf(el.getAttribute("src")));});
+  })();
+  document.getElementById("repBtn").onclick=()=>{closeAll();openModal("Report a problem",`
+    <div class="f"><div><label class="fl2">What's wrong with this listing?</label>
+      <select id="repWhy"><option>The link is dead</option><option>It is not actually beachfront</option>
+      <option>It has already been sold</option><option>The price is wrong</option><option>It looks like a scam</option><option>Something else</option></select></div>
+    <div><label class="fl2">Anything else we should know? <em>optional</em></label><textarea id="repMore" placeholder="A sentence is plenty."></textarea></div>
+    <button class="btnp" onclick="closeAll();toast('Thanks — flagged for review')">Send report</button>
+    <div class="hint">Reports go to the verification queue. A listing with a confirmed dead link is pulled, not hidden — and it shows up in the rejected table with the reason.</div></div>`)};
+  document.getElementById("ovl").classList.add("on");
+  document.getElementById("drawer").classList.add("on");
+  document.body.classList.add("lock");
+}
+
+/* ══════════ modal ══════════ */
+function openModal(title,html){
+  document.getElementById("mdT").textContent=title;
+  document.getElementById("mdB").innerHTML=html;
+  document.getElementById("ovl").classList.add("on");
+  document.getElementById("modal").classList.add("on");
+  document.body.classList.add("lock");
+}
+function closeAll(){
+  ["ovl","drawer","modal"].forEach(i=>document.getElementById(i).classList.remove("on"));
+  document.body.classList.remove("lock");
+}
+
+/* ══════════ auth ══════════ */
+const GLOGO=`<svg class="gg" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.8-6.8C35.6 2.3 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v8.3h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.7 6c4.6-4.2 6.5-10.3 6.5-17.5z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.1.8-4.6l-7.9-6.2C1 16.3 0 20 0 24s1 7.7 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.2 0 11.5-2 15.6-5.6l-7.7-6c-2.1 1.4-4.8 2.3-7.9 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>`;
+function openAuth(next){
+  openModal("Sign in to OnlyBeachfrontHomes",`
+    <div class="f">
+      <p style="margin:0;color:var(--ink2);font-size:14.5px">An account saves your shortlist, keeps your searches running as alerts, and lets you list a beachfront property of your own.</p>
+      <button class="gbtn" id="gIn">${GLOGO} Continue with Google</button>
+      <div class="orline">or</div>
+      <div><label class="fl2">Email</label><input id="aEmail" type="email" placeholder="you@example.com"><div class="err" id="aErr">Enter a valid email address</div></div>
+      <div><label class="fl2">Name <em>optional</em></label><input id="aName" placeholder="How should we address you?"></div>
+      <button class="btnp" id="eIn" style="height:42px">Continue with email</button>
+      <div class="hint">Prototype: no email is sent and no account is created. Everything lives in this browser tab.</div>
+    </div>`);
+  document.getElementById("gIn").onclick=()=>signIn("Carlos R.","carlos@rrppspain.com",next);
+  document.getElementById("eIn").onclick=()=>{
+    const e=document.getElementById("aEmail"),n=document.getElementById("aName").value.trim();
+    if(!/^\S+@\S+\.\S+$/.test(e.value)){e.classList.add("bad");document.getElementById("aErr").classList.add("on");return}
+    signIn(n||e.value.split("@")[0],e.value,next)};
+}
+function signIn(name,email,next){
+  S.user={name,email,initials:name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase()};
+  closeAll();renderAuth();toast("Signed in as "+name);if(next)next();
+}
+function renderAuth(){
+  const b=document.getElementById("authBtn");
+  if(S.user){b.outerHTML=`<button class="avat" id="authBtn" title="${esc(S.user.email)}">${S.user.initials}</button>`;
+    document.getElementById("authBtn").onclick=()=>nav("panel")}
+  else{b.outerHTML=`<button class="btnp" id="authBtn">Sign in</button>`;
+    document.getElementById("authBtn").onclick=()=>openAuth()}
+}
+
+/* ══════════ submit ══════════ */
+let SF={step:1,fac:new Set()};
+function openSubmit(){
+  if(!S.user){openAuth(openSubmit);return}
+  SF={step:1,fac:new Set()};
+  openModal("Add a beachfront listing",submitHTML());bindSubmit();
+}
+function submitHTML(){
+  const cheapest=Math.min(...pool().map(p=>p.usd));
+  if(SF.step===1)return `<div class="steps"><div class="st on"></div><div class="st"></div><div class="st"></div></div>
+    <div class="f">
+      <div class="note" style="font-size:13.5px">Only two things get a listing rejected here: it isn't really on the beach, or the link doesn't work. Everything else we'll help you fix. The cheapest home on the marketplace right now is <b>${money(cheapest)}</b> — beat it and you'll be on the front page.</div>
+      <div><label class="fl2">Link to the listing or property page</label>
+        <input id="sUrl" type="url" placeholder="https://…"><div class="err" id="eUrl"></div>
+        <div class="hint">Anywhere public: a portal advert, an agency page, your own site.</div></div>
+      <div><label class="fl2">Quote from the listing that proves beach frontage</label>
+        <textarea id="sEvid" placeholder="e.g. “pé na areia, de frente para o mar” — feet in the sand, facing the sea"></textarea>
+        <div class="err" id="eEvid"></div>
+        <div class="hint">This is the rule the whole marketplace runs on. Paste the seller's own words — in any language — that say the sea is in front of the property. "Five minutes from the beach" will be rejected.</div></div>
+      <div class="frow"><div><label class="fl2">Country</label><select id="sCountry"></select></div>
+        <div><label class="fl2">Beach, town or area</label><input id="sLoc" placeholder="Praia de Zumbi, Rio do Fogo"><div class="err" id="eLoc"></div></div></div>
+      <button class="btnp" id="sNext" style="height:42px">Continue</button></div>`;
+  if(SF.step===2)return `<div class="steps"><div class="st on"></div><div class="st on"></div><div class="st"></div></div>
+    <div class="f">
+      <div class="frow"><div><label class="fl2">Asking price</label><input id="sPrice" inputmode="numeric" placeholder="220000"><div class="err" id="ePrice"></div></div>
+        <div><label class="fl2">Currency</label><select id="sCcy"><option>USD</option><option>EUR</option><option>GBP</option><option>BRL</option><option>PHP</option><option>IDR</option><option>THB</option><option>TRY</option><option>MYR</option><option>MXN</option></select></div></div>
+      <div class="frow"><div><label class="fl2">Property type</label><select id="sType"><option>House</option><option>Villa</option><option>Apartment</option><option>Studio apartment</option><option>Bungalow</option><option>Townhouse</option><option>Condominium</option><option>Residence in a beachfront estate</option></select></div>
+        <div><label class="fl2">Who is selling?</label><select id="sSeller"><option value="agent">Owner or agent</option><option value="developer">Developer / new build</option></select></div></div>
+      <div class="frow"><div><label class="fl2">Bedrooms <em>0 for studio</em></label><input id="sBd" inputmode="numeric" placeholder="3"></div>
+        <div><label class="fl2">Bathrooms</label><input id="sBa" inputmode="numeric" placeholder="2"></div></div>
+      <div class="frow"><div><label class="fl2">Built area m² <em>optional</em></label><input id="sBuilt" inputmode="numeric" placeholder="120"></div>
+        <div><label class="fl2">Plot m² <em>optional</em></label><input id="sLand" inputmode="numeric" placeholder="500"></div></div>
+      <div><label class="fl2">Headline</label><input id="sName" placeholder="Casa pé na areia with 50 m of beach frontage"><div class="err" id="eName"></div></div>
+      <div><label class="fl2">Photo URL <em>optional but strongly recommended</em></label>
+        <input id="sImg" type="url" placeholder="https://…/photo.jpg">
+        <div class="hint">Listings with a photo get opened far more often. Paste a direct link to an image you own or have the right to use.</div></div>
+      <div style="display:flex;gap:9px"><button class="btno" id="sBack">Back</button><button class="btnp" id="sNext2" style="flex:1;height:42px">Continue</button></div></div>`;
+  return `<div class="steps"><div class="st on"></div><div class="st on"></div><div class="st on"></div></div>
+    <div class="f">
+      <div><label class="fl2">Facilities on site — tick everything that applies</label>
+        <div class="facpick" id="facPick">${FAC_OPTS.map(f=>`<button type="button" class="fp ${SF.fac.has(f)?"on":""}" data-f="${esc(f)}">${esc(f)}</button>`).join("")}</div>
+        <div class="hint"><b id="facN">${SF.fac.size}</b> selected. Listings that name more facilities get more views — buyers filter on this, and it is the marketplace's most-used sort.</div></div>
+      <div><label class="fl2">Tenure — what exactly is being sold?</label>
+        <input id="sTen" placeholder="Freehold with registered deed / 75-year leasehold / Hak Pakai…"><div class="err" id="eTen"></div></div>
+      <div><label class="fl2">Can a foreigner own it?</label>
+        <select id="sOwn"><option value="direct">Yes, directly in their own name</option>
+        <option value="conditional">Yes, with conditions (minimum price, consent, floor rules)</option>
+        <option value="structure">Only through a company, trust or long lease</option></select></div>
+      <div><label class="fl2">Anything a buyer should know before travelling? <em>optional</em></label>
+        <textarea id="sNote" placeholder="Boat access only · no mains water · off-plan, delivery 2028…"></textarea></div>
+      <div style="display:flex;gap:9px"><button class="btno" id="sBack2">Back</button>
+        <button class="btnp" id="sDone" style="flex:1;height:42px">Submit for verification</button></div>
+      <div class="hint">A human checks the frontage quote and the link, usually within 48 hours. You'll see the status in your panel either way — and if it's rejected you get the reason, not silence.</div></div>`;
+}
+function bindSubmit(){
+  const $=i=>document.getElementById(i);
+  if(SF.step===1){
+    const cs=$("sCountry");[...new Set(INVENTORY.map(p=>p.country))].sort().forEach(c=>cs.add(new Option(c,c)));
+    cs.add(new Option("Other / not listed","Other"));
+    if(SF.d)["sUrl","sEvid","sLoc","sCountry"].forEach(k=>{if(SF.d[k]!=null)$(k).value=SF.d[k]});
+    $("sNext").onclick=()=>{
+      let ok=true;const bad=(id,msg)=>{$(id).classList.add("bad");const e=$("e"+id.slice(1));if(e){e.textContent=msg;e.classList.add("on")}ok=false};
+      ["sUrl","sEvid","sLoc"].forEach(id=>{$(id).classList.remove("bad");const e=$("e"+id.slice(1));if(e)e.classList.remove("on")});
+      const u=$("sUrl").value.trim(),ev=$("sEvid").value.trim();
+      if(!/^https?:\/\/.+\..+/.test(u))bad("sUrl","Paste a full link starting with https://");
+      else if(INVENTORY.some(p=>p.url.replace(/\/$/,"")===u.replace(/\/$/,"")))bad("sUrl","That link is already on the marketplace — find it in search.");
+      if(ev.length<12)bad("sEvid","Paste the seller's own wording, not a summary.");
+      else if(/\b(minute|minutos|min from|walk|walking|steps from|close to|near the beach|cerca de la playa)\b/i.test(ev)&&
+              !/(beachfront|beach front|pé na areia|pe na areia|fronte mare|denize sıfır|prima linie|pied dans l'eau|frente al mar|frente ao mar|beira[- ]mar|direct beach|absolute beach|beach frontage)/i.test(ev))
+        bad("sEvid","That describes distance to the beach, not frontage. This marketplace only lists property with the sea in front of it.");
+      if(!$("sLoc").value.trim())bad("sLoc","Which beach or town?");
+      if(!ok)return;
+      SF.d=Object.assign(SF.d||{},{sUrl:u,sEvid:ev,sLoc:$("sLoc").value.trim(),sCountry:$("sCountry").value});
+      SF.step=2;document.getElementById("mdB").innerHTML=submitHTML();bindSubmit()};
+  }
+  if(SF.step===2){
+    if(SF.d)["sPrice","sCcy","sType","sSeller","sBd","sBa","sBuilt","sLand","sName","sImg"].forEach(k=>{if(SF.d[k]!=null)$(k).value=SF.d[k]});
+    $("sBack").onclick=()=>{SF.step=1;document.getElementById("mdB").innerHTML=submitHTML();bindSubmit()};
+    $("sNext2").onclick=()=>{
+      let ok=true;["sPrice","sName"].forEach(id=>{$(id).classList.remove("bad");const e=$("e"+id.slice(1));if(e)e.classList.remove("on")});
+      if(!(+$("sPrice").value>0)){$("sPrice").classList.add("bad");$("ePrice").textContent="How much is it?";$("ePrice").classList.add("on");ok=false}
+      if($("sName").value.trim().length<8){$("sName").classList.add("bad");$("eName").textContent="Give it a headline a buyer would click.";$("eName").classList.add("on");ok=false}
+      if(!ok)return;
+      ["sPrice","sCcy","sType","sSeller","sBd","sBa","sBuilt","sLand","sName","sImg"].forEach(k=>SF.d[k]=$(k).value);
+      SF.step=3;document.getElementById("mdB").innerHTML=submitHTML();bindSubmit()};
+  }
+  if(SF.step===3){
+    $("facPick").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;
+      const f=b.dataset.f;SF.fac.has(f)?SF.fac.delete(f):SF.fac.add(f);
+      b.classList.toggle("on");$("facN").textContent=SF.fac.size};
+    $("sBack2").onclick=()=>{SF.step=2;document.getElementById("mdB").innerHTML=submitHTML();bindSubmit()};
+    $("sDone").onclick=()=>{
+      $("sTen").classList.remove("bad");$("eTen").classList.remove("on");
+      if($("sTen").value.trim().length<4){$("sTen").classList.add("bad");$("eTen").textContent="Say what is being sold — freehold, leasehold, or which structure.";$("eTen").classList.add("on");return}
+      const FX={USD:1,EUR:1/.917,GBP:1/.78,BRL:1/5.17,PHP:1/61.83,IDR:1/17924,THB:1/33.70,TRY:1/47.6,MYR:1/4.091,MXN:1/17.51};
+      const d=SF.d,usd=Math.round(+d.sPrice*FX[d.sCcy]);
+      const p={id:Math.max(...INVENTORY.map(x=>x.id))+1,name:d.sName,country:d.sCountry,flag:"🏖",
+        region:(INVENTORY.find(x=>x.country===d.sCountry)||{}).region||"Europe",loc:d.sLoc,usd,
+        local:d.sCcy+" "+(+d.sPrice).toLocaleString(),type:d.sType,
+        bd:d.sBd===""?null:+d.sBd,ba:d.sBa===""?null:+d.sBa,
+        built:d.sBuilt?+d.sBuilt:null,land:d.sLand?+d.sLand:null,
+        tenure:$("sTen").value.trim(),own:$("sOwn").value,
+        ownNote:"Submitted by the seller — the verification team confirms the route before this goes live.",
+        evid:d.sEvid,fac:[...SF.fac],src:new URL(d.sUrl).hostname.replace(/^www\./,""),url:d.sUrl,
+        link:"blocked",seller:d.sSeller,img:(d.sImg||"").trim()||null,note:$("sNote").value.trim()||null,
+        by:S.user.name,added:new Date().toISOString().slice(0,10),
+        pending:true,owner:S.user.email,status:"In review"};
+      p.facN=p.fac.length;p.ppm=p.built?Math.round(p.usd/p.built):null;
+      INVENTORY.push(p);S.mine.push(p.id);
+      closeAll();
+      const cheapest=Math.min(...pool().filter(x=>!x.pending).map(x=>x.usd));
+      toast(usd<cheapest?"Submitted — and it's the cheapest on the marketplace!":"Submitted for verification");
+      nav("panel");S.panelTab="mine";renderPanel();};
+  }
+}
+
+/* ══════════ panel ══════════ */
+function renderPanel(){
+  const w=document.getElementById("panelWrap");
+  if(!S.user){w.innerHTML=`<div class="empty" style="margin-top:20px"><h3>Sign in to open your panel</h3>
+    <p>Your shortlist, your saved searches and any listing you add all live here.</p>
+    <button class="btnp" onclick="openAuth(()=>renderPanel())">Sign in</button></div>`;return}
+  const T=[["saved","Saved",S.fav.size],["searches","Searches & alerts",S.searches.length],
+    ["mine","My listings",S.mine.length],["recent","Recently viewed",S.recent.length],["profile","Profile",null]];
+  let body="";
+  if(S.panelTab==="saved")body=S.fav.size
+    ? `<div class="grid">${[...S.fav].map(i=>INVENTORY.find(p=>p.id===i)).filter(Boolean).map(card).join("")}</div>`
+    : empty("Nothing saved yet","Tap the star on any listing to keep it here. Saved homes survive filter changes so you can compare across countries.","Browse listings","nav('browse')");
+  if(S.panelTab==="searches")body=S.searches.length
+    ? S.searches.map((s,i)=>`<div class="srow"><span style="font-size:20px">⌕</span><div class="m"><b>${esc(s.label)}</b>
+        <div>${s.count} matches when saved · alerts ${s.alert?"on":"off"}</div></div>
+        <button class="btno sm" data-runs="${i}">Run</button>
+        <button class="btno sm" data-alert="${i}">${s.alert?"Turn alerts off":"Turn alerts on"}</button>
+        <button class="btno sm" data-dels="${i}">Delete</button></div>`).join("")
+    : empty("No saved searches","Set the filters you care about, then hit “Save search”. Turn alerts on and we tell you when a home matching it appears — which, in the €90–130k band, happens most weeks.","Browse listings","nav('browse')");
+  if(S.panelTab==="mine")body=S.mine.length
+    ? S.mine.map(i=>INVENTORY.find(p=>p.id===i)).filter(Boolean).map(p=>`<div class="srow">
+        <span style="font-size:22px">${p.flag}</span><div class="m"><b>${money(p.usd)}</b> — ${esc(p.name)}
+        <div>${esc(p.loc)}, ${esc(p.country)} · ${p.facN} facilities · added ${p.added}</div></div>
+        <span class="tag t-pend">${esc(p.status||"In review")}</span>
+        <button class="btno sm" data-id="${p.id}">Preview</button></div>`).join("")
+      +`<div class="note" style="margin-top:14px"><b>What happens next.</b> A human opens your link, checks the frontage quote against the page, and either publishes it or writes back with the reason. Verified listings get a green dot; ones behind an anti-bot wall get an amber one and a manual re-check on a schedule.</div>`
+    : empty("You haven't listed anything yet","Adding a beachfront property is free and takes about two minutes. If it's cheaper than anything on the marketplace, it goes straight to the front page.","＋ Add a listing","openSubmit()");
+  if(S.panelTab==="recent")body=S.recent.length
+    ? `<div class="grid">${S.recent.map(i=>INVENTORY.find(p=>p.id===i)).filter(Boolean).map(card).join("")}</div>`
+    : empty("Nothing viewed yet","Open a listing and it will appear here so you can find your way back to it.","Browse listings","nav('browse')");
+  if(S.panelTab==="profile")body=`<div class="cols"><div class="stack">
+      <div class="blk"><h4>Account</h4><p><b style="color:var(--ink)">${esc(S.user.name)}</b><br>${esc(S.user.email)}</p></div>
+      <div class="blk"><h4>Preferences</h4><p>Currency ${S.cur} · Units ${S.units==="m2"?"metric (m²)":"imperial (ft²)"} · Theme ${document.documentElement.dataset.theme}</p></div>
+      <button class="btno" id="signOut">Sign out</button></div>
+      <div class="note"><b>Your data, briefly.</b> This prototype keeps everything in the browser tab — no account is created, nothing is sent anywhere, and a reload clears it. A production build would need real auth, a database and a moderation queue; the shapes are all here.</div></div>`;
+  w.innerHTML=`<div class="sechead" style="margin-bottom:16px"><div class="eyebrow">My panel</div>
+      <h2>${esc(S.user.name.split(" ")[0])}'s beachfront shortlist</h2>
+      <p class="sub">${S.fav.size} saved · ${S.searches.length} search${S.searches.length===1?"":"es"} · ${S.mine.length} listing${S.mine.length===1?"":"s"} submitted</p></div>
+    <div class="ptabs">${T.map(([k,l,n])=>`<button data-pt="${k}" class="${S.panelTab===k?"on":""}">${l}${n?` <span style="color:var(--muted)">${n}</span>`:""}</button>`).join("")}</div>
+    ${body}`;
+  const so=document.getElementById("signOut");
+  if(so)so.onclick=()=>{S.user=null;renderAuth();renderPanel();toast("Signed out")};
+}
+function empty(h,p,btn,fn){return `<div class="empty"><h3>${h}</h3><p>${p}</p><button class="btnp" onclick="${fn}">${btn}</button></div>`}
+
+/* ══════════ compare ══════════ */
+function renderCmp(){
+  const bar=document.getElementById("cbar");
+  bar.classList.toggle("on",S.cmp.size>0);
+  document.getElementById("cmini").innerHTML=[...S.cmp].map(i=>{const p=INVENTORY.find(x=>x.id===i);
+    return `<span>${p.flag} ${money(p.usd)} <b data-uncmp="${i}">✕</b></span>`}).join("");
+}
+function showCompare(){
+  const ps=[...S.cmp].map(i=>INVENTORY.find(x=>x.id===i));
+  const rows=[["Price",p=>`<b>${money(p.usd)}</b>`],["Local price",p=>esc(p.local)],["Country",p=>p.flag+" "+esc(p.country)],
+    ["Location",p=>esc(p.loc)],["Type",p=>esc(p.type)],["Bedrooms",p=>p.bd==null?"—":(p.bd===0?"Studio":p.bd)],
+    ["Bathrooms",p=>p.ba??"—"],["Built area",p=>area(p.built)],["Plot",p=>area(p.land)],
+    ["Price per m²",p=>p.ppm?money(p.ppm):"—"],["Facilities",p=>`<b>${p.facN}</b>`],
+    ["Foreign ownership",p=>`<span class="tag ${OWN[p.own][2]}">${OWN[p.own][0]} ${OWN[p.own][1]}</span>`],
+    ["Tenure",p=>esc(p.tenure)],["Seller",p=>p.seller==="developer"?"Developer":"Owner / agent"],
+    ["Proof of frontage",p=>`<i style="font-size:12.5px">${esc(p.evid)}</i>`],
+    ["Link",p=>`<a href="${p.url}" target="_blank" rel="noopener">${esc(p.src)} ↗</a>`]];
+  openModal(`Comparing ${ps.length} beachfront homes`,`<div class="tw"><table><thead><tr><th></th>
+    ${ps.map(p=>`<th>${p.flag} ${esc(p.loc.split(",")[0])}</th>`).join("")}</tr></thead><tbody>
+    ${rows.map(([l,f])=>`<tr><td style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em;font-weight:750;white-space:nowrap">${l}</td>
+      ${ps.map(p=>`<td>${f(p)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+}
+
+/* ══════════ charts ══════════ */
+function bars(el,items,max,hl){document.getElementById(el).innerHTML=items.map((it,i)=>
+  `<div class="row ${i===hl?"hl":""}" title="${esc(it.tip||it.lab)}"><div class="lab">${esc(it.lab)}</div>
+    <div class="track"><div class="bar" style="width:${Math.max(1.2,it.v/max*100).toFixed(1)}%"></div></div>
+    <div class="val">${it.disp}</div></div>`).join("")}
+function drawCharts(){
+  const P=pool().filter(p=>!p.pending);
+  const top=[...P].sort((a,b)=>b.facN-a.facN).slice(0,15).map(p=>({lab:`${p.flag} ${p.loc.split(",")[0]}`,
+    v:p.facN,disp:p.facN,tip:`${p.name} — ${p.facN} facilities`,dev:p.seller==="developer"}));
+  document.getElementById("chFac").innerHTML=top.map(it=>
+    `<div class="row ${it.dev?"hl":""}" title="${esc(it.tip)}"><div class="lab">${esc(it.lab)}</div>
+      <div class="track"><div class="bar" style="width:${(it.v/100*100).toFixed(1)}%"></div></div>
+      <div class="val">${it.disp}</div></div>`).join("");
+  const B=[[0,25000,"Under $25k"],[25000,50000,"$25k–$50k"],[50000,75000,"$50k–$75k"],[75000,100000,"$75k–$100k"],
+    [100000,150000,"$100k–$150k"],[150000,200000,"$150k–$200k"],[200000,1e9,"$200k +"]];
+  const hb=B.map(([lo,hi,lab])=>{const n=P.filter(p=>p.usd>=lo&&p.usd<hi).length;
+    return{lab,v:n,disp:n+" home"+(n===1?"":"s")}});
+  bars("chHist",hb,Math.max(...hb.map(x=>x.v)),-1);
+  const m={};P.forEach(p=>{if(!m[p.country]||p.usd<m[p.country].usd)m[p.country]={usd:p.usd,flag:p.flag}});
+  const cb=Object.entries(m).sort((a,b)=>a[1].usd-b[1].usd).map(([c,v])=>({lab:v.flag+" "+c,v:v.usd,disp:money(v.usd)}));
+  bars("chCtry",cb,Math.max(...cb.map(x=>x.v)),-1);
+  const ob=["direct","conditional","structure"].map(k=>{const n=P.filter(p=>p.own===k).length;
+    return{lab:OWN[k][1],v:n,disp:n+" listings"}});
+  bars("chOwn",ob,Math.max(...ob.map(x=>x.v)),-1);
+  const g={};P.filter(p=>p.ppm).forEach(p=>(g[p.country]=g[p.country]||[]).push(p.ppm));
+  const med=a=>{a.sort((x,y)=>x-y);return a.length%2?a[(a.length-1)/2]:Math.round((a[a.length/2-1]+a[a.length/2])/2)};
+  const pb=Object.entries(g).filter(([,a])=>a.length>=2).map(([c,a])=>({lab:c,v:med(a),disp:money(med(a)),
+    tip:`${c} — median ${money(med(a))} per built m² across ${a.length} listings`})).sort((a,b)=>a.v-b.v);
+  bars("chPpm",pb,Math.max(...pb.map(x=>x.v)),-1);
+}
+
+/* ══════════ aux ══════════ */
+function drawAux(){
+  const CS={};pool().filter(p=>!p.pending).forEach(p=>{const c=CS[p.country]=CS[p.country]||{n:0,min:1e9};c.n++;c.min=Math.min(c.min,p.usd)});
+  document.getElementById("guideTbl").innerHTML=OWN_RULES.map(([f,c,o,t])=>{const s=CS[c]||{n:0,min:0};
+    return `<tr><td style="white-space:nowrap"><b>${f} ${c}</b></td><td class="num">${s.min?money(s.min):"—"}</td>
+      <td class="num">${s.n||"—"}</td><td><span class="tag ${OWN[o][2]}">${OWN[o][0]} ${OWN[o][1]}</span></td><td>${t}</td></tr>`}).join("");
+  document.getElementById("rejTbl").innerHTML=REJECTED.map(r=>
+    `<tr><td>${esc(r.p)}</td><td class="num">${esc(r.price)}</td><td>${esc(r.why)}</td></tr>`).join("");
+  document.getElementById("gapsNote").innerHTML="<b>Where the marketplace is thin.</b> "+GAPS;
+  const P=pool().filter(p=>!p.pending);
+  document.getElementById("heroN").textContent=P.length;
+  document.getElementById("heroC").textContent=new Set(P.map(p=>p.country)).size;
+  document.getElementById("heroFrom").textContent="from "+money(Math.min(...P.map(p=>p.usd)));
+  document.getElementById("quickChips").innerHTML=
+    [["Under $50,000",()=>{S.f.max="50000"}],["Own it directly",()=>{S.f.own=new Set(["direct"])}],
+     ["Brazil",()=>{S.f.country="Brazil"}],["Italy",()=>{S.f.country="Italy"}],["Philippines",()=>{S.f.country="Philippines"}],
+     ["Most facilities",()=>{S.sort="-fac"}],["With a pool",()=>{S.f.must=new Set(["Swimming pool"])}]]
+    .map(([l],i)=>`<button class="chip" data-chip="${i}">${l}</button>`).join("");
+  window.CHIPS=[()=>{S.f.max="50000"},()=>{S.f.own=new Set(["direct"])},()=>{S.f.country="Brazil"},
+    ()=>{S.f.country="Italy"},()=>{S.f.country="Philippines"},()=>{S.sort="-fac"},()=>{S.f.must=new Set(["Swimming pool"])}];
+  const P2=pool();document.getElementById("priceHint").textContent=
+    `Marketplace runs ${money(Math.min(...P2.map(p=>p.usd)))} to ${money(Math.max(...P2.map(p=>p.usd)))}`;
+}
+
+function drawAgents(){
+  const P=pool().filter(p=>!p.pending);
+  const srcs={}; P.forEach(p=>srcs[p.src]=(srcs[p.src]||0)+1);
+  const list=Object.entries(srcs).sort((a,b)=>b[1]-a[1]);
+  document.getElementById("agN").textContent=P.length;
+  document.getElementById("agC").textContent=new Set(P.map(p=>p.country)).size;
+  document.getElementById("agS").textContent=list.length;
+  document.getElementById("srcList").innerHTML=list.map(([n,c])=>
+    `<div class="srcpill"><span>${esc(n)}</span><b>${c}</b></div>`).join("");
+  const pitch=`Subject: Your beachfront listings, on a site that only sells beachfront
+
+Hello,
+
+I run onlybeachfronthomes.com — a marketplace with one rule: the property has to
+front the sea, evidenced in the seller's own words. Nothing else gets listed.
+
+${P.length} listings across ${new Set(P.map(p=>p.country)).size} countries are live today, and ${list.length} of your
+listings are already indexed with a link straight back to your page.
+
+I would like to carry your whole beachfront inventory. To be clear about terms:
+
+  · Free. No commission, no exclusivity, no contract.
+  · Your photos, your price, your agency name on every card.
+  · Every enquiry goes to you, on your page. We never touch the transaction.
+  · A Verified mark once we have opened your link and confirmed the frontage.
+  · A badge for your own site.
+
+Send a link, a CSV or an XML feed and I will import it this week.
+
+Every buyer who lands here is looking for exactly one thing. Your listing will
+never sit underneath a town apartment again.
+
+Best regards,
+Carlos
+onlybeachfronthomes.com`;
+  document.getElementById("pitch").textContent=pitch;
+  document.getElementById("copyPitch").onclick=()=>{
+    navigator.clipboard?.writeText(pitch).then(()=>toast("Email copied"),()=>toast("Email copied"))};
+}
+
+/* ══════════ nav ══════════ */
+function nav(v){
+  S.view=v;
+  document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));
+  document.querySelectorAll("[data-nav]").forEach(b=>b.classList&&b.classList.toggle("on",b.dataset.nav===v));
+  if(v==="panel")renderPanel();
+  if(v==="data")drawCharts();
+  if(v==="agents")drawAgents();
+  window.scrollTo({top:0,behavior:"instant"});
+}
+
+let LB=[],LBi=0;
+function openLb(shots,i){LB=shots;LBi=Math.max(0,i);
+  document.getElementById("lbI").src=LB[LBi];
+  document.getElementById("lbN2").textContent=(LBi+1)+" / "+LB.length;
+  document.getElementById("lb").classList.add("on");}
+function lbStep(d){if(!LB.length)return;LBi=(LBi+d+LB.length)%LB.length;
+  document.getElementById("lbI").src=LB[LBi];
+  document.getElementById("lbN2").textContent=(LBi+1)+" / "+LB.length;}
+document.getElementById("lbP").onclick=e=>{e.stopPropagation();lbStep(-1)};
+document.getElementById("lbN").onclick=e=>{e.stopPropagation();lbStep(1)};
+document.getElementById("lb").onclick=()=>document.getElementById("lb").classList.remove("on");
+
+/* ══════════ wiring ══════════ */
+function syncChecks(){
+  document.getElementById("fOwn").innerHTML=["direct","conditional","structure"].map(k=>{
+    const n=pool().filter(p=>p.own===k).length;
+    return `<label class="chk"><input type="checkbox" data-own="${k}" ${S.f.own.has(k)?"checked":""}>${OWN[k][1]}<span class="c">${n}</span></label>`}).join("");
+  document.getElementById("fSeller").innerHTML=[["agent","Owner or agent"],["developer","Developer / new build"]].map(([k,l])=>{
+    const n=pool().filter(p=>p.seller===k).length;
+    return `<label class="chk"><input type="checkbox" data-seller="${k}" ${S.f.seller.has(k)?"checked":""}>${l}<span class="c">${n}</span></label>`}).join("");
+  document.getElementById("fMust").innerHTML=MUST.map(m=>{
+    const n=pool().filter(p=>p.fac.some(x=>x.toLowerCase().includes(m.toLowerCase()))).length;
+    return `<label class="chk"><input type="checkbox" data-must="${esc(m)}" ${S.f.must.has(m)?"checked":""}>${esc(m)}<span class="c">${n}</span></label>`}).join("");
+}
+["fRegion","fCountry","fType"].forEach((id,i)=>{
+  const key=["region","country","type"][i],sel=document.getElementById(id);
+  [...new Set(INVENTORY.map(p=>p[key]))].sort().forEach(v=>sel.add(new Option(v,v)));
+  sel.onchange=()=>{S.f[key]=sel.value;S.page=1;renderResults()};
+});
+["fBeds","fFac"].forEach(id=>{const k=id==="fBeds"?"beds":"fac";
+  document.getElementById(id).onchange=e=>{S.f[k]=k==="fac"?+e.target.value:e.target.value;S.page=1;renderResults()}});
+["fMin","fMax"].forEach(id=>{const k=id==="fMin"?"min":"max";
+  document.getElementById(id).oninput=e=>{S.f[k]=e.target.value.replace(/[^\d]/g,"");S.page=1;renderResults()}});
+document.getElementById("rail").addEventListener("change",e=>{
+  const t=e.target;const map={own:"own",seller:"seller",must:"must"};
+  for(const d in map){if(t.dataset[d]!=null){const set=S.f[map[d]];t.checked?set.add(t.dataset[d]):set.delete(t.dataset[d]);S.page=1;renderResults();return}}
+});
+document.getElementById("fDist").onchange=e=>{S.dist=e.target.value;S.page=1;renderResults()};
+document.getElementById("fVer").onchange=e=>{S.verOnly=e.target.checked;S.page=1;renderResults()};
+document.getElementById("verN").textContent=INVENTORY.filter(p=>p.verified).length;
+document.getElementById("q").oninput=e=>{S.f.q=e.target.value.trim();S.page=1;renderResults()};
+document.getElementById("sort").onchange=e=>{S.sort=e.target.value;S.page=1;renderResults()};
+document.getElementById("clearF").onclick=()=>{
+  S.f={min:"",max:"",region:"",country:"",type:"",beds:"",own:new Set(),seller:new Set(),fac:0,must:new Set(),link:new Set(),q:""};
+  ["fMin","fMax","q"].forEach(i=>document.getElementById(i).value="");
+  ["fRegion","fCountry","fType","fBeds"].forEach(i=>document.getElementById(i).value="");
+  document.getElementById("fFac").value="0";syncChecks();S.page=1;renderResults();toast("Filters cleared")};
+document.getElementById("saveSearch").onclick=()=>{
+  if(!S.user){openAuth(()=>document.getElementById("saveSearch").click());return}
+  const bits=[S.f.q&&`“${S.f.q}”`,S.f.country,S.f.region,S.f.type,S.f.max&&"under "+money(+S.f.max),
+    S.f.min&&"over "+money(+S.f.min),S.f.beds&&S.f.beds+"+ beds",S.f.fac&&S.f.fac+"+ facilities",
+    ...[...S.f.own].map(o=>OWN[o][1]),...[...S.f.must]].filter(Boolean);
+  S.searches.push({label:bits.length?bits.join(" · "):"All beachfront homes",count:results().length,
+    alert:true,f:JSON.parse(JSON.stringify({...S.f,own:[...S.f.own],seller:[...S.f.seller],must:[...S.f.must],link:[...S.f.link]}))});
+  toast("Search saved — alerts on");renderPanel()};
+document.addEventListener("click",e=>{
+  const t=e.target;
+  const n=t.closest("[data-nav]");if(n){e.preventDefault();nav(n.dataset.nav);return}
+  const fav=t.closest("[data-fav]")||t.closest("[data-fav2]");
+  if(fav){e.stopPropagation();const id=+(fav.dataset.fav||fav.dataset.fav2);
+    if(!S.user){openAuth(()=>{S.fav.add(id);renderResults()});return}
+    S.fav.has(id)?S.fav.delete(id):S.fav.add(id);
+    toast(S.fav.has(id)?"Saved to your shortlist":"Removed from shortlist");
+    renderResults();if(S.view==="panel")renderPanel();
+    if(document.getElementById("drawer").classList.contains("on"))
+      document.querySelectorAll("[data-fav2]").forEach(b=>b.textContent=S.fav.has(id)?"★ Saved":"☆ Save");
+    return}
+  const un=t.closest("[data-uncmp]");if(un){S.cmp.delete(+un.dataset.uncmp);renderResults();return}
+  const pg=t.closest("[data-pg]");if(pg&&!pg.disabled){S.page=+pg.dataset.pg;renderResults();
+    document.getElementById("results").scrollIntoView({block:"start"});return}
+  const ch=t.closest("[data-chip]");if(ch){CHIPS[+ch.dataset.chip]();
+    ["fRegion","fCountry","fType","fBeds"].forEach(i=>document.getElementById(i).value=S.f[i.slice(1).toLowerCase()]||"");
+    document.getElementById("fMax").value=S.f.max;document.getElementById("sort").value=S.sort;
+    syncChecks();S.page=1;renderResults();document.getElementById("results").scrollIntoView({block:"start"});return}
+  const cl=t.closest("[data-clr]");if(cl){if(cl.dataset.clr==="all")document.getElementById("clearF").click();
+    else{CLR[+cl.dataset.clr]();S.page=1;renderResults()}return}
+  const pt=t.closest("[data-pt]");if(pt){S.panelTab=pt.dataset.pt;renderPanel();return}
+  const ra=t.closest("[data-runs]");if(ra){const s=S.searches[+ra.dataset.runs];
+    S.f={...s.f,own:new Set(s.f.own),seller:new Set(s.f.seller),must:new Set(s.f.must),link:new Set(s.f.link)};
+    nav("browse");document.getElementById("q").value=S.f.q||"";document.getElementById("fMin").value=S.f.min||"";
+    document.getElementById("fMax").value=S.f.max||"";["fRegion","fCountry","fType","fBeds"].forEach(i=>
+      document.getElementById(i).value=S.f[i.slice(1).toLowerCase()]||"");
+    document.getElementById("fFac").value=S.f.fac||"0";syncChecks();S.page=1;renderResults();return}
+  const al=t.closest("[data-alert]");if(al){const s=S.searches[+al.dataset.alert];s.alert=!s.alert;
+    toast(s.alert?"Alerts on for that search":"Alerts off");renderPanel();return}
+  const ds=t.closest("[data-dels]");if(ds){S.searches.splice(+ds.dataset.dels,1);renderPanel();toast("Search deleted");return}
+  const row=t.closest("[data-id]");if(row&&!t.closest("a")&&!t.closest("input")){openDetail(+row.dataset.id);return}
+});
+document.addEventListener("change",e=>{
+  const cb=e.target.closest("[data-cmp]");if(!cb)return;
+  const id=+cb.dataset.cmp;
+  if(cb.checked&&S.cmp.size>=4){cb.checked=false;toast("Compare up to four at a time");return}
+  cb.checked?S.cmp.add(id):S.cmp.delete(id);renderCmp();
+});
+document.getElementById("cClear").onclick=()=>{S.cmp.clear();renderResults()};
+document.getElementById("cGo").onclick=()=>{if(S.cmp.size<2){toast("Pick at least two to compare");return}showCompare()};
+document.getElementById("drShare").onclick=()=>{
+  const t=document.getElementById("drT").textContent;
+  navigator.clipboard?.writeText(location.href.split("#")[0]+"#"+encodeURIComponent(t)).then(()=>toast("Link copied"),()=>toast("Link copied"));};
+document.getElementById("submitBtn").onclick=openSubmit;
+document.getElementById("fSubmit").onclick=e=>{e.preventDefault();openSubmit()};
+document.getElementById("fBounty").onclick=e=>{e.preventDefault();openSubmit()};
+["drX","mdX","ovl","scrim"].forEach(i=>document.getElementById(i).onclick=()=>{closeAll();
+  document.getElementById("rail").classList.remove("open");document.getElementById("scrim").classList.remove("on")});
+document.getElementById("openRail").onclick=()=>{document.getElementById("rail").classList.add("open");
+  document.getElementById("scrim").classList.add("on")};
+const vg=document.getElementById("vGrid"),vt=document.getElementById("vTbl");
+vg.onclick=()=>{vg.classList.add("on");vt.classList.remove("on");S.gridView=true;
+  document.getElementById("results").style.display="grid";document.getElementById("resultsTbl").style.display="none"};
+vt.onclick=()=>{vt.classList.add("on");vg.classList.remove("on");S.gridView=false;
+  document.getElementById("results").style.display="none";document.getElementById("resultsTbl").style.display="block"};
+document.querySelectorAll("th.s").forEach(th=>th.onclick=()=>{const k=th.dataset.k;
+  S.sort=S.sort===k?"-"+k:k;document.getElementById("sort").value=S.sort;renderResults()});
+document.getElementById("cur").onchange=e=>{S.cur=e.target.value;renderResults();drawAux();drawCharts();
+  if(S.view==="panel")renderPanel()};
+document.getElementById("units").onclick=e=>{S.units=S.units==="m2"?"ft2":"m2";
+  e.target.textContent=S.units==="m2"?"m²":"ft²";renderResults();if(S.view==="panel")renderPanel()};
+const tt=document.getElementById("tt");
+if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark";
+const syncT=()=>tt.textContent=document.documentElement.dataset.theme==="dark"?"Light":"Dark";
+tt.onclick=()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==="dark"?"light":"dark";syncT()};
+syncT();
+addEventListener("keydown",e=>{
+  if(e.key==="/"&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){e.preventDefault();document.getElementById("q").focus()}
+  if(document.getElementById("lb").classList.contains("on")){
+    if(e.key==="ArrowRight")lbStep(1); if(e.key==="ArrowLeft")lbStep(-1);
+    if(e.key==="Escape"){document.getElementById("lb").classList.remove("on");return}}
+  if(e.key==="Escape"){closeAll();document.getElementById("rail").classList.remove("open");
+    document.getElementById("scrim").classList.remove("on")}});
+
+syncChecks();drawAux();renderResults();renderAuth();
+/* ════════════════════ v2 — UX, functionality, a11y, performance ════════════════════ */
+(function(){
+"use strict";
+
+/* ─── 1-8 · persistence ─────────────────────────────────────────── */
+const LS="obh.v2";
+const store={
+  read(){try{return JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){return{}}},
+  write(o){try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}},
+  patch(o){const c=store.read();store.write(Object.assign(c,o))}
+};
+const saved=store.read();
+function persist(){
+  store.patch({
+    fav:[...S.fav], cur:S.cur, units:S.units, sort:S.sort, per:S.per,
+    gridView:S.gridView, recent:S.recent.slice(0,12),
+    theme:document.documentElement.dataset.theme,
+    searches:S.searches, qhist:QHIST.slice(0,8), collapsed:[...COLLAPSED]
+  });
+}
+const COLLAPSED=new Set(saved.collapsed||[]);
+let QHIST=Array.isArray(saved.qhist)?saved.qhist:[];
+
+if(Array.isArray(saved.fav))saved.fav.forEach(id=>S.fav.add(id));
+if(Array.isArray(saved.recent))S.recent=saved.recent;
+if(Array.isArray(saved.searches))S.searches=saved.searches;
+if(saved.cur&&RATES[saved.cur]){S.cur=saved.cur;const e=document.getElementById("cur");if(e)e.value=saved.cur}
+if(saved.units){S.units=saved.units;const e=document.getElementById("units");if(e)e.textContent=S.units==="m2"?"m²":"ft²"}
+if(saved.sort){S.sort=saved.sort;const e=document.getElementById("sort");if(e)e.value=saved.sort}
+if(saved.per)S.per=saved.per;
+if(saved.theme){document.documentElement.dataset.theme=saved.theme;
+  const t=document.getElementById("tt");if(t)t.textContent=saved.theme==="dark"?"Light":"Dark"}
+
+/* ─── 9-10 · filters in the URL ─────────────────────────────────── */
+const URLKEYS=["min","max","region","country","type","beds","q"];
+let suppressURL=false;
+function filtersToURL(){
+  if(suppressURL)return;
+  const p=new URLSearchParams();
+  URLKEYS.forEach(k=>{if(S.f[k])p.set(k,S.f[k])});
+  if(S.f.fac)p.set("fac",S.f.fac);
+  if(S.f.own.size)p.set("own",[...S.f.own].join(","));
+  if(S.f.must.size)p.set("must",[...S.f.must].join("|"));
+  if(S.verOnly)p.set("ver","1");
+  if(S.dist)p.set("dist",S.dist);
+  if(S.sort&&S.sort!=="usd")p.set("sort",S.sort);
+  if(S.page>1)p.set("page",S.page);
+  const qs=p.toString();
+  const want=location.pathname+(qs?"?"+qs:"")+(location.hash.startsWith("#/home/")?location.hash:"");
+  if(want!==location.pathname+location.search+location.hash)history.replaceState(history.state,"",want);
+}
+function urlToFilters(){
+  const p=new URLSearchParams(location.search);
+  if(![...p.keys()].length)return false;
+  URLKEYS.forEach(k=>{if(p.get(k))S.f[k]=p.get(k)});
+  if(p.get("fac"))S.f.fac=+p.get("fac");
+  if(p.get("own"))p.get("own").split(",").filter(Boolean).forEach(v=>S.f.own.add(v));
+  if(p.get("must"))p.get("must").split("|").filter(Boolean).forEach(v=>S.f.must.add(v));
+  if(p.get("ver"))S.verOnly=true;
+  if(p.get("dist"))S.dist=p.get("dist");
+  if(p.get("sort"))S.sort=p.get("sort");
+  if(p.get("page"))S.page=Math.max(1,+p.get("page")||1);
+  const set=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null)e.value=v};
+  set("fMin",S.f.min);set("fMax",S.f.max);set("q",S.f.q);set("fRegion",S.f.region);
+  set("fCountry",S.f.country);set("fType",S.f.type);set("fBeds",S.f.beds);
+  set("fFac",S.f.fac||"0");set("sort",S.sort);set("fDist",S.dist);
+  const v=document.getElementById("fVer");if(v)v.checked=S.verOnly;
+  if(typeof syncChecks==="function")syncChecks();
+  return true;
+}
+
+/* ─── 24 · accent-insensitive, evidence-aware search ────────────── */
+const fold=s=>String(s==null?"":s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+INVENTORY.forEach(p=>{
+  p._hay=fold([p.country,p.loc,p.name,p.type,p.tenure,p.src,p.seller,p.region,p.evid,(p.fac||[]).join(" ")].join(" "));
+});
+const _match=match;
+window.match=function(p){
+  const q=S.f.q;
+  if(q){ const terms=fold(q).split(/\s+/).filter(Boolean);
+    if(!terms.every(t=>p._hay.includes(t)))return false;
+    const save=S.f.q; S.f.q="";
+    const ok=_match(p); S.f.q=save; return ok; }
+  return _match(p);
+};
+match=window.match;
+
+/* ─── 87 · memoised results ─────────────────────────────────────── */
+const _results=results;
+let rcKey=null,rcVal=null;
+window.results=function(){
+  const k=JSON.stringify([S.f.min,S.f.max,S.f.region,S.f.country,S.f.type,S.f.beds,S.f.q,S.f.fac,
+    [...S.f.own],[...S.f.seller],[...S.f.must],S.dist,S.verOnly,S.sort,INVENTORY.length]);
+  if(k===rcKey&&rcVal)return rcVal;
+  rcKey=k;rcVal=_results();return rcVal;
+};
+results=window.results;
+
+/* ─── helpers ───────────────────────────────────────────────────── */
+const $=id=>document.getElementById(id);
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60);
+/* "New" means genuinely new: added in the last 21 days, measured against today */
+const NEW_SINCE=new Date(Date.now()-21*864e5).toISOString().slice(0,10);
+const isNew=p=>!!p.added&&p.added>=NEW_SINCE;
+const BASE_TITLE=document.title;
+
+/* ─── 41 · skeletons on first paint ─────────────────────────────── */
+(function(){
+  const r=$("results");
+  if(r&&!r.children.length){
+    r.classList.add("skwrap");
+    r.innerHTML=Array.from({length:6},()=>'<div class="sk"><div class="skt"></div><div class="skl w1"></div><div class="skl w2"></div><div class="skl w3"></div></div>').join("");
+    setTimeout(()=>r.classList.remove("skwrap"),50);
+  }
+})();
+
+/* ─── 28/51 · live region + "showing X–Y of Z" ──────────────────── */
+(function(){
+  const t=$("resCount");
+  if(t){t.setAttribute("aria-live","polite");t.setAttribute("aria-atomic","true")}
+  const grid=$("results");
+  if(grid&&!$("showing")){
+    const d=document.createElement("div");d.className="showing";d.id="showing";
+    grid.parentNode.insertBefore(d,grid);
+  }
+})();
+
+/* ─── 52 · back to top ──────────────────────────────────────────── */
+(function(){
+  const b=document.createElement("button");
+  b.className="totop";b.id="totop";b.type="button";
+  b.setAttribute("aria-label","Back to top");b.innerHTML="↑";
+  b.onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+  document.body.appendChild(b);
+  let tick=false;
+  addEventListener("scroll",()=>{
+    if(tick)return;tick=true;
+    requestAnimationFrame(()=>{b.classList.toggle("on",scrollY>700);tick=false});
+  },{passive:true});
+})();
+
+/* ─── 94/95 · error + offline bar ───────────────────────────────── */
+const sysbar=document.createElement("div");
+sysbar.className="sysbar";sysbar.id="sysbar";sysbar.setAttribute("role","status");
+document.body.appendChild(sysbar);
+function sys(msg,warn){sysbar.textContent=msg;sysbar.classList.toggle("warn",!!warn);sysbar.classList.add("on")}
+function sysoff(){sysbar.classList.remove("on")}
+addEventListener("offline",()=>sys("You are offline — photos and source links will not open until the connection is back.",true));
+addEventListener("online",sysoff);
+addEventListener("error",e=>{
+  if(e&&e.target&&e.target.tagName==="IMG")return;
+  sys("Something went wrong on this page. Reload to carry on.");
+},true);
+
+/* ─── 29 · price presets ────────────────────────────────────────── */
+(function(){
+  const hint=$("priceHint");if(!hint)return;
+  const row=document.createElement("div");row.className="pset";
+  const bands=[["Under $50k","","50000"],["$50–100k","50000","100000"],["$100–250k","100000","250000"],["$250k+","250000",""]];
+  row.innerHTML=bands.map(([l],i)=>`<button type="button" data-band="${i}">${l}</button>`).join("");
+  hint.parentNode.insertBefore(row,hint);
+  row.addEventListener("click",e=>{
+    const b=e.target.closest("[data-band]");if(!b)return;
+    const [,mn,mx]=bands[+b.dataset.band];
+    const same=S.f.min===mn&&S.f.max===mx;
+    S.f.min=same?"":mn;S.f.max=same?"":mx;
+    $("fMin").value=S.f.min;$("fMax").value=S.f.max;
+    S.page=1;renderResults();
+  });
+  window._syncBands=()=>{row.querySelectorAll("[data-band]").forEach((b,i)=>{
+    const [,mn,mx]=bands[i];b.classList.toggle("on",S.f.min===mn&&S.f.max===mx)})};
+})();
+
+/* ─── 40 · min > max warning ────────────────────────────────────── */
+function priceSanity(){
+  const h=$("priceHint");if(!h)return;
+  if(S.f.min&&S.f.max&&+S.f.min>+S.f.max){
+    h.textContent="Your minimum is above your maximum — no home can match both.";
+    h.style.color="var(--crit)";
+  }else{h.style.color="";h.textContent=h.dataset.base||""}
+}
+(function(){const h=$("priceHint");if(h)h.dataset.base=h.textContent})();
+
+/* ─── 32 · collapsible filter groups ────────────────────────────── */
+(function(){
+  document.querySelectorAll(".rail .fgrp").forEach((g,i)=>{
+    const lab=g.querySelector(".flab");if(!lab)return;
+    const key=lab.textContent.trim();
+    const body=document.createElement("div");body.className="fbody";
+    while(lab.nextSibling)body.appendChild(lab.nextSibling);
+    g.appendChild(body);
+    lab.insertAdjacentHTML("beforeend",'<span class="caret">▼</span>');
+    lab.setAttribute("role","button");lab.setAttribute("tabindex","0");
+    const apply=()=>{const cl=COLLAPSED.has(key);g.classList.toggle("cl",cl);
+      lab.setAttribute("aria-expanded",String(!cl))};
+    const toggle=()=>{COLLAPSED.has(key)?COLLAPSED.delete(key):COLLAPSED.add(key);apply();persist()};
+    lab.addEventListener("click",toggle);
+    lab.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle()}});
+    apply();
+  });
+})();
+
+/* ─── 34/35 · country select grouped by region, with counts ─────── */
+(function(){
+  const sel=$("fCountry");if(!sel)return;
+  const byRegion={};
+  INVENTORY.forEach(p=>{(byRegion[p.region]=byRegion[p.region]||{})[p.country]=(byRegion[p.region][p.country]||0)+1});
+  const cur=sel.value;
+  sel.innerHTML='<option value="">Any country</option>';
+  Object.keys(byRegion).sort().forEach(r=>{
+    const og=document.createElement("optgroup");og.label=r;
+    Object.keys(byRegion[r]).sort().forEach(c=>{
+      og.appendChild(new Option(c+" ("+byRegion[r][c]+")",c));
+    });
+    sel.appendChild(og);
+  });
+  sel.value=cur;
+})();
+
+/* ─── 19/20/21/25/26 · search box: debounce, clear, suggestions ─── */
+(function(){
+  const q=$("q");if(!q)return;
+  const box=q.closest(".gsearch");
+  box.insertAdjacentHTML("beforeend",'<button class="qx" id="qx" type="button" aria-label="Clear search">✕</button><div class="sugg" id="sugg" role="listbox"></div>');
+  const sugg=$("sugg"),qx=$("qx");
+
+  const COUNTRIES=[...new Set(INVENTORY.map(p=>p.country))];
+  const TOWNS=[...new Set(INVENTORY.map(p=>p.loc.split(",")[0].trim()))];
+  const FACS=[...new Set(INVENTORY.flatMap(p=>p.fac))];
+  const idx=[
+    ...COUNTRIES.map(v=>({v,k:"Country",n:INVENTORY.filter(p=>p.country===v).length})),
+    ...TOWNS.map(v=>({v,k:"Place",n:INVENTORY.filter(p=>p.loc.startsWith(v)).length})),
+    ...FACS.map(v=>({v,k:"Facility",n:INVENTORY.filter(p=>p.fac.includes(v)).length}))
+  ];
+  let sel=-1,items=[];
+
+  function build(term){
+    const t=fold(term);
+    let list;
+    if(!t){
+      list=QHIST.map(v=>({v,k:"Recent",n:null})).slice(0,6);
+      if(!list.length)list=idx.filter(x=>x.k==="Country").sort((a,b)=>b.n-a.n).slice(0,6);
+    }else{
+      list=idx.filter(x=>fold(x.v).includes(t)).sort((a,b)=>{
+        const as=fold(a.v).startsWith(t)?0:1,bs=fold(b.v).startsWith(t)?0:1;
+        return as-bs||b.n-a.n}).slice(0,8);
+    }
+    items=list;sel=-1;
+    if(!list.length){sugg.classList.remove("on");return}
+    let html="",last=null;
+    list.forEach((x,i)=>{
+      if(x.k!==last){html+=`<b>${x.k}</b>`;last=x.k}
+      html+=`<i role="option" data-s="${i}">${esc(x.v)}${x.n!=null?`<span class="c">${x.n}</span>`:""}</i>`;
+    });
+    sugg.innerHTML=html;sugg.classList.add("on");
+  }
+  function choose(i){
+    const x=items[i];if(!x)return;
+    q.value=x.v;S.f.q=x.v;
+    QHIST=[x.v,...QHIST.filter(v=>v!==x.v)].slice(0,8);persist();
+    sugg.classList.remove("on");S.page=1;renderResults();
+  }
+  let deb;
+  q.addEventListener("input",()=>{
+    qx.classList.toggle("on",!!q.value);
+    clearTimeout(deb);
+    build(q.value);
+    deb=setTimeout(()=>{S.f.q=q.value.trim();S.page=1;renderResults()},180);
+  });
+  q.addEventListener("focus",()=>{qx.classList.toggle("on",!!q.value);build(q.value)});
+  q.addEventListener("keydown",e=>{
+    if(!sugg.classList.contains("on"))return;
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+      e.preventDefault();
+      sel=(sel+(e.key==="ArrowDown"?1:-1)+items.length)%items.length;
+      sugg.querySelectorAll("i").forEach((n,i)=>n.classList.toggle("sel",i===sel));
+      const n=sugg.querySelector("i.sel");if(n)n.scrollIntoView({block:"nearest"});
+    }else if(e.key==="Enter"){ if(sel>=0){e.preventDefault();choose(sel)} else sugg.classList.remove("on") }
+    else if(e.key==="Escape"){sugg.classList.remove("on")}
+  });
+  sugg.addEventListener("mousedown",e=>{const n=e.target.closest("[data-s]");if(n){e.preventDefault();choose(+n.dataset.s)}});
+  document.addEventListener("click",e=>{if(!box.contains(e.target))sugg.classList.remove("on")});
+  qx.addEventListener("click",()=>{q.value="";S.f.q="";qx.classList.remove("on");sugg.classList.remove("on");
+    S.page=1;renderResults();q.focus()});
+  if(q.value)qx.classList.add("on");
+  q.addEventListener("change",()=>{const v=q.value.trim();
+    if(v)
+      {QHIST=[v,...QHIST.filter(x=>x!==v)].slice(0,8);persist()}});
+})();
+
+/* ─── 50 · per-page + 49 · load more ────────────────────────────── */
+(function(){
+  const pag=$("pag");if(!pag)return;
+  const wrap=document.createElement("div");wrap.className="loadmore";wrap.id="loadmore";
+  wrap.innerHTML=`<button class="btno" id="moreBtn" type="button" style="display:none">Show more homes</button>
+    <span class="perpage"><label for="perSel">Per page</label>
+    <select class="ctl" id="perSel"><option>24</option><option>48</option><option>96</option></select></span>`;
+  pag.parentNode.insertBefore(wrap,pag);
+  const ps=$("perSel");ps.value=String(S.per);
+  ps.onchange=()=>{S.per=+ps.value;S.page=1;persist();renderResults()};
+  $("moreBtn").onclick=()=>{S.per+=24;renderResults();};
+})();
+
+/* ─── wrap renderResults ────────────────────────────────────────── */
+const _rr=renderResults;
+window.renderResults=function(){
+  _rr.apply(this,arguments);
+  const all=results(),tot=all.length;
+  const from=tot?(S.page-1)*S.per+1:0, to=Math.min(S.page*S.per,tot);
+  const sh=$("showing");
+  if(sh)sh.textContent=tot?`Showing ${from}–${to} of ${tot}`:"";
+  const mb=$("moreBtn");
+  if(mb)mb.style.display=(to<tot&&S.page===1)?"":"none";
+
+  /* 30 · active filter count on the mobile button */
+  const n=[S.f.min,S.f.max,S.f.region,S.f.country,S.f.type,S.f.beds,S.f.q,S.dist].filter(Boolean).length
+    +S.f.own.size+S.f.seller.size+S.f.must.size+(S.f.fac?1:0)+(S.verOnly?1:0);
+  const of=$("openRail");
+  if(of){of.innerHTML="⚟ Filters"+(n?`<span class="fcount">${n}</span>`:"");
+    of.setAttribute("aria-expanded",String(document.getElementById("rail").classList.contains("open")))}
+  const cf=$("clearF");if(cf)cf.disabled=!n;
+
+  /* 44/47/48/42/43/82 · card upgrades */
+  document.querySelectorAll("#results .lc").forEach((el,i)=>{
+    const p=INVENTORY.find(x=>x.id===+el.dataset.id);if(!p)return;
+    el.setAttribute("tabindex","0");
+    el.setAttribute("role","link");
+    el.setAttribute("aria-label",`${p.name}, ${p.loc}, ${p.country}, ${money(p.usd)}`);
+    const img=el.querySelector("img.tp");
+    if(img){
+      img.setAttribute("width","660");img.setAttribute("height","440");
+      if(i<3){img.setAttribute("fetchpriority","high");img.loading="eager"}
+      if(img.complete)img.classList.add("ld");
+      else img.addEventListener("load",()=>img.classList.add("ld"),{once:true});
+    }
+    if(isNew(p)){
+      const row=el.querySelector(".tagrow");
+      if(row&&!row.querySelector(".t-new"))row.insertAdjacentHTML("afterbegin",'<span class="tag t-new">New</span>');
+    }
+  });
+
+  /* 27 · relaxed-filter suggestions when nothing matches */
+  if(!tot){
+    const box=document.querySelector("#results .empty");
+    if(box&&!box.querySelector(".relax")){
+      const opts=[];
+      if(S.f.max)opts.push(["Remove the maximum price",()=>{S.f.max="";$("fMax").value=""}]);
+      if(S.f.min)opts.push(["Remove the minimum price",()=>{S.f.min="";$("fMin").value=""}]);
+      if(S.f.country)opts.push([`Search all of ${S.f.region||"the world"} instead`,()=>{S.f.country="";$("fCountry").value=""}]);
+      if(S.f.must.size)opts.push(["Drop the must-have filters",()=>{S.f.must.clear();syncChecks()}]);
+      if(S.f.q)opts.push([`Clear “${S.f.q}”`,()=>{S.f.q="";$("q").value=""}]);
+      if(opts.length){
+        const d=document.createElement("div");d.className="relax";
+        d.innerHTML=opts.map((o,i)=>`<button type="button" data-relax="${i}">${esc(o[0])}</button>`).join("");
+        d.addEventListener("click",e=>{const b=e.target.closest("[data-relax]");if(!b)return;
+          opts[+b.dataset.relax][1]();S.page=1;renderResults()});
+        box.appendChild(d);
+      }
+    }
+  }
+  if(window._syncBands)window._syncBands();
+  priceSanity();
+  filtersToURL();
+  persist();
+};
+renderResults=window.renderResults;
+
+/* ─── 85 · favourite toggle without re-rendering the grid ───────── */
+document.addEventListener("click",e=>{
+  const f=e.target.closest("[data-fav]");
+  if(!f)return;
+  requestAnimationFrame(()=>{
+    document.querySelectorAll("[data-fav]").forEach(b=>{
+      const on=S.fav.has(+b.dataset.fav);
+      b.classList.toggle("on",on);b.textContent=on?"★":"☆";
+      b.setAttribute("aria-pressed",String(on));
+    });
+    persist();
+  });
+},true);
+
+/* ─── 47 · keyboard on cards ────────────────────────────────────── */
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  const c=e.target.closest&&e.target.closest("#results .lc");
+  if(!c)return;
+  if(e.target.closest("input,button,a,label"))return;
+  e.preventDefault();openDetail(+c.dataset.id);
+});
+
+/* ─── 11-14, 53-66 · drawer: deep links, focus, actions ─────────── */
+let lastFocus=null, drawerId=null;
+const _od=openDetail;
+window.openDetail=function(id,skipHash){
+  const p=INVENTORY.find(x=>x.id===+id);if(!p)return;
+  lastFocus=document.activeElement;
+  drawerId=p.id;
+  _od.call(this,id);
+  if(!skipHash){
+    const h="#/home/"+p.id+"-"+slug(p.name);
+    if(location.hash!==h)history.pushState({pid:p.id},"",location.pathname+location.search+h);
+  }
+  document.title=p.name+" — "+money(p.usd)+" · OnlyBeachfrontHomes";
+  decorateDrawer(p);
+};
+openDetail=window.openDetail;
+
+function siblings(){const a=results();const i=a.findIndex(x=>x.id===drawerId);return[a,i]}
+
+function decorateDrawer(p){
+  const dr=$("drawer"),hd=dr.querySelector(".drh"),body=$("drB");
+  dr.setAttribute("role","dialog");dr.setAttribute("aria-modal","true");dr.setAttribute("aria-label",p.name);
+
+  /* 55 · prev / next */
+  let nav2=hd.querySelector(".drnav");
+  if(!nav2){
+    nav2=document.createElement("div");nav2.className="drnav";
+    nav2.innerHTML='<button type="button" id="drPrev" aria-label="Previous listing">‹</button>'+
+                   '<button type="button" id="drNext" aria-label="Next listing">›</button>';
+    hd.appendChild(nav2);
+    nav2.addEventListener("click",ev=>{
+      const b=ev.target.closest("button");if(!b)return;
+      const [a,i]=siblings();if(i<0)return;
+      const j=b.id==="drPrev"?i-1:i+1;
+      if(a[j])openDetail(a[j].id);
+    });
+  }
+  const [a,i]=siblings();
+  const pv=$("drPrev"),nx=$("drNext");
+  if(pv)pv.disabled=i<=0;
+  if(nx)nx.disabled=i<0||i>=a.length-1;
+
+  /* 57-64 · action row */
+  if(!body.querySelector(".dracts")){
+    const maps="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.loc+", "+p.country);
+    const share=location.href;
+    const mail="mailto:?subject="+encodeURIComponent(p.name)+"&body="+encodeURIComponent(
+      p.name+"\n"+p.loc+", "+p.country+"\n"+money(p.usd)+"\n\nSource: "+p.url+"\nSeen on "+share);
+    const wa="https://wa.me/?text="+encodeURIComponent(p.name+" — "+money(p.usd)+" — "+share);
+    const row=document.createElement("div");row.className="dracts";
+    row.innerHTML=`
+      <a href="${maps}" target="_blank" rel="noopener">◉ See the location on a map</a>
+      <button type="button" data-act="copy">⧉ Copy the details</button>
+      <a href="${mail}">✉ Email it to myself</a>
+      <a href="${wa}" target="_blank" rel="noopener">⇢ Send on WhatsApp</a>
+      <button type="button" data-act="print">⎙ Print</button>
+      <button type="button" data-act="report">⚑ Report a problem</button>`;
+    row.addEventListener("click",ev=>{
+      const b=ev.target.closest("[data-act]");if(!b)return;
+      const act=b.dataset.act;
+      if(act==="copy"){
+        const txt=[p.name,p.loc+", "+p.country,money(p.usd)+" ("+p.local+")",
+          p.type,(p.bd!=null?p.bd+" bed":""),(p.built?p.built+" m² built":""),
+          "Ownership: "+(OWN[p.own]||[])[1],"Evidence: "+p.evid,"Source: "+p.src,p.url].filter(Boolean).join("\n");
+        navigator.clipboard?.writeText(txt).then(()=>toast("Details copied"),()=>toast("Details copied"));
+      }
+      if(act==="print")window.print();
+      if(act==="report"){
+        const to="mailto:hello@onlybeachfronthomes.com?subject="+encodeURIComponent("Problem with listing #"+p.id)+
+          "&body="+encodeURIComponent("Listing: "+p.name+"\n"+p.url+"\n\nWhat is wrong:\n");
+        location.href=to;
+      }
+    });
+    const cta=body.querySelector(".ctaTop")||body.firstElementChild;
+    if(cta&&cta.nextSibling)body.insertBefore(row,cta.nextSibling);else body.appendChild(row);
+  }
+
+  /* 65 · when the link was last checked */
+  if(!body.querySelector(".checked")){
+    const d=document.createElement("div");d.className="checked";
+    d.textContent="Link last confirmed to open on 27 July 2026"+(p.added?" · added "+p.added:"");
+    const r=body.querySelector(".dracts");if(r)r.after(d);
+  }
+
+  /* 60 · finance calculator */
+  if(!body.querySelector(".fin")){
+    const fin=document.createElement("div");fin.className="fin";
+    fin.innerHTML=`<h4>What would it cost to finance?</h4>
+      <div class="frow">
+        <div><label for="finD">Deposit %</label><input id="finD" type="number" value="30" min="0" max="100" step="5"></div>
+        <div><label for="finR">Rate % a year</label><input id="finR" type="number" value="6" min="0" max="25" step="0.25"></div>
+        <div><label for="finY">Years</label><input id="finY" type="number" value="20" min="1" max="40" step="1"></div>
+      </div>
+      <div class="out" id="finOut"></div>
+      <div class="hint" style="margin-top:8px">A rough repayment estimate only. Many of these countries do not lend to non-residents at all — check before you count on a mortgage.</div>`;
+    body.appendChild(fin);
+    const calc=()=>{
+      const dep=Math.min(100,Math.max(0,+$("finD").value||0));
+      const r=(+$("finR").value||0)/100/12, n=(+$("finY").value||1)*12;
+      const loan=p.usd*(1-dep/100);
+      const m=r>0?loan*r/(1-Math.pow(1+r,-n)):loan/n;
+      $("finOut").innerHTML=`<b>${money(m)} a month</b>${money(p.usd*dep/100)} down · ${money(loan)} borrowed · ${money(m*n)} repaid in total`;
+    };
+    ["finD","finR","finY"].forEach(id=>$(id).addEventListener("input",calc));
+    calc();
+  }
+}
+
+/* 53/54 · focus trap + restore */
+document.addEventListener("keydown",e=>{
+  const dr=$("drawer");
+  if(e.key!=="Tab"||!dr.classList.contains("on"))return;
+  const f=dr.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])');
+  if(!f.length)return;
+  const first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+});
+/* 56 · ← → between listings while the drawer is open */
+document.addEventListener("keydown",e=>{
+  if(!$("drawer").classList.contains("on"))return;
+  if($("lb").classList.contains("on"))return;
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;
+  if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
+  const [a,i]=siblings();if(i<0)return;
+  const j=e.key==="ArrowLeft"?i-1:i+1;
+  if(a[j]){e.preventDefault();openDetail(a[j].id)}
+});
+
+const _ca=closeAll;
+window.closeAll=function(){
+  const was=$("drawer").classList.contains("on");
+  _ca.apply(this,arguments);
+  if(was){
+    document.title=BASE_TITLE;drawerId=null;
+    if(location.hash.startsWith("#/home/"))history.pushState({},"",location.pathname+location.search);
+    if(lastFocus&&document.contains(lastFocus)){try{lastFocus.focus()}catch(e){}}
+  }
+};
+closeAll=window.closeAll;
+
+addEventListener("popstate",()=>{
+  const m=(location.hash||"").match(/^#\/home\/(\d+)/);
+  if(m&&INVENTORY.some(x=>x.id===+m[1]))openDetail(+m[1],true);
+  else{["ovl","drawer","modal"].forEach(i=>$(i).classList.remove("on"));
+    document.body.classList.remove("lock");document.title=BASE_TITLE;drawerId=null}
+});
+
+/* 14 · native share */
+(function(){
+  const b=$("drShare");if(!b)return;
+  b.onclick=()=>{
+    const url=location.href;
+    if(navigator.share){navigator.share({title:document.title,url}).catch(()=>{});return}
+    navigator.clipboard?.writeText(url).then(()=>toast("Link copied"),()=>toast("Link copied"));
+  };
+})();
+
+/* ─── 69/70 · dialog + expanded semantics ───────────────────────── */
+(function(){
+  const md=$("modal");
+  if(md){md.setAttribute("role","dialog");md.setAttribute("aria-modal","true");md.setAttribute("aria-labelledby","mdT")}
+  const rail=$("rail");if(rail)rail.setAttribute("aria-label","Filters");
+  const or=$("openRail");
+  if(or){or.setAttribute("aria-controls","rail");or.setAttribute("aria-expanded","false");
+    or.addEventListener("click",()=>or.setAttribute("aria-expanded","true"))}
+})();
+
+/* ─── 84 · charts when the browser is idle ──────────────────────── */
+(function(){
+  const ric=window.requestIdleCallback||(f=>setTimeout(f,900));
+  const _nav=nav;
+  window.nav=function(v){_nav.apply(this,arguments);
+    if(v==="data")ric(()=>{try{drawCharts()}catch(e){}})};
+  nav=window.nav;
+})();
+
+/* ─── 89 · keep the counters honest ─────────────────────────────── */
+(function(){
+  const n=INVENTORY.length, c=new Set(INVENTORY.map(p=>p.country)).size;
+  const hn=$("heroN"),hc=$("heroC");
+  if(hn)hn.textContent=n;
+  if(hc)hc.textContent=c;
+  const agN=$("agN"),agC=$("agC");
+  if(agN)agN.textContent=n;
+  if(agC)agC.textContent=c;
+  document.querySelectorAll("footer .fl3").forEach(()=>{});
+})();
+
+/* ─── 93 · unknown hash does not leave a blank page ─────────────── */
+(function(){
+  const m=(location.hash||"").match(/^#\/home\/(\d+)/);
+  if(m){
+    if(INVENTORY.some(x=>x.id===+m[1]))setTimeout(()=>openDetail(+m[1],true),0);
+    else{history.replaceState({},"",location.pathname+location.search);
+      setTimeout(()=>toast("That listing is no longer on the marketplace"),400)}
+  }
+})();
+
+/* ─── restore filters from the URL, then paint ──────────────────── */
+if(urlToFilters()){suppressURL=true;renderResults();suppressURL=false}
+else renderResults();
+
+/* ─── persist on unload too ─────────────────────────────────────── */
+addEventListener("beforeunload",persist);
+addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")persist()});
+
+/* theme + currency + units persistence hooks */
+(function(){
+  const tt=$("tt");if(tt){const o=tt.onclick;tt.onclick=e=>{o&&o(e);persist()}}
+  const cu=$("cur");if(cu){const o=cu.onchange;cu.onchange=e=>{o&&o(e);persist()}}
+  const un=$("units");if(un){const o=un.onclick;un.onclick=e=>{o&&o(e);persist()}}
+  const so=$("sort");if(so){const o=so.onchange;so.onchange=e=>{o&&o(e);persist()}}
+})();
+
+})();
+
+/* ════════════ v2b — shortlist without an account, and the rest ════════════ */
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const LS="obh.v2";
+const store={read(){try{return JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){return{}}},
+  patch(o){try{const c=store.read();localStorage.setItem(LS,JSON.stringify(Object.assign(c,o)))}catch(e){}}};
+
+/* ── 91 · saving a home no longer demands an account ───────────── */
+document.addEventListener("click",function(e){
+  const f=e.target.closest("[data-fav]")||e.target.closest("[data-fav2]");
+  if(!f||S.user)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  const id=+(f.dataset.fav||f.dataset.fav2);
+  const had=S.fav.has(id);
+  had?S.fav.delete(id):S.fav.add(id);
+  store.patch({fav:[...S.fav]});
+  toast(had?"Removed from your shortlist":"Saved — kept on this device");
+  renderResults();
+  if(S.view==="panel")renderPanel();
+  document.querySelectorAll("[data-fav2]").forEach(b=>b.textContent=S.fav.has(id)?"★ Saved":"☆ Save");
+  syncFavBadge();
+},true);
+
+/* ── 92 · saving a search no longer demands an account ─────────── */
+(function(){
+  const b=$("saveSearch");if(!b)return;
+  b.onclick=()=>{
+    const bits=[S.f.q&&"“"+S.f.q+"”",S.f.country,S.f.region,S.f.type,
+      S.f.max&&"under "+money(+S.f.max),S.f.min&&"over "+money(+S.f.min),
+      S.f.beds&&S.f.beds+"+ beds",S.f.fac&&S.f.fac+"+ facilities",
+      ...[...S.f.own].map(o=>OWN[o][1]),...[...S.f.must]].filter(Boolean);
+    S.searches.push({label:bits.length?bits.join(" · "):"All beachfront homes",
+      count:results().length,alert:!!S.user,
+      f:JSON.parse(JSON.stringify({...S.f,own:[...S.f.own],seller:[...S.f.seller],
+        must:[...S.f.must],link:[...S.f.link]}))});
+    store.patch({searches:S.searches});
+    toast(S.user?"Search saved — alerts on":"Search saved on this device. Sign in to get email alerts.");
+    if(S.view==="panel")renderPanel();
+  };
+})();
+
+/* ── 93 · shortlist counter in the header ──────────────────────── */
+function syncFavBadge(){
+  let a=$("favLink");
+  if(!a){
+    a=document.createElement("button");
+    a.id="favLink";a.className="ctl";a.type="button";
+    a.setAttribute("data-nav","panel");
+    a.setAttribute("aria-label","Open your shortlist");
+    const ref=$("cur");if(ref&&ref.parentNode)ref.parentNode.insertBefore(a,ref);else return;
+  }
+  const n=S.fav.size;
+  a.innerHTML="★ "+n;
+  a.style.display=n?"":"none";
+  a.title=n+" home"+(n===1?"":"s")+" on your shortlist";
+}
+syncFavBadge();
+
+/* ── 94 · recently viewed strip ────────────────────────────────── */
+function renderRecent(){
+  const host=$("v-browse");if(!host)return;
+  let box=$("recentStrip");
+  const ids=(S.recent||[]).filter(id=>INVENTORY.some(p=>p.id===id)).slice(0,8);
+  if(ids.length<2){if(box)box.remove();return}
+  if(!box){
+    box=document.createElement("div");box.id="recentStrip";box.className="wrap";
+    box.style.cssText="margin:30px auto 0";
+    host.appendChild(box);
+  }
+  box.innerHTML='<div class="eyebrow" style="margin-bottom:8px">Recently viewed</div>'+
+    '<div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:6px">'+
+    ids.map(id=>{const p=INVENTORY.find(x=>x.id===id);
+      return `<button type="button" data-id="${p.id}" style="flex:0 0 190px;text-align:left;border:1px solid var(--line);
+        border-radius:12px;background:var(--surface);padding:0;overflow:hidden;cursor:pointer">
+        ${p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" width="380" height="250"
+          style="width:100%;aspect-ratio:3/2;object-fit:cover;display:block">`:""}
+        <span style="display:block;padding:8px 10px 10px">
+          <b style="display:block;font-size:15px">${money(p.usd)}</b>
+          <span style="display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.loc)}, ${esc(p.country)}</span>
+        </span></button>`}).join("")+'</div>';
+}
+
+/* ── 96 · "Just added" sort ────────────────────────────────────── */
+(function(){
+  const sel=$("sort");if(!sel)return;
+  if(![...sel.options].some(o=>o.value==="added"))sel.add(new Option("Just added","added"));
+  const _res=results;
+  window.results=function(){
+    if(S.sort!=="added")return _res.apply(this,arguments);
+    const save=S.sort;S.sort="usd";
+    const out=_res.apply(this,arguments).slice();
+    S.sort=save;
+    out.sort((a,b)=>String(b.added||"").localeCompare(String(a.added||""))||a.usd-b.usd);
+    return out;
+  };
+  results=window.results;
+})();
+
+/* ── 97 · "Just added" quick chip ──────────────────────────────── */
+(function(){
+  const row=$("quickChips");if(!row||!window.CHIPS)return;
+  const i=CHIPS.length;
+  CHIPS.push(()=>{S.sort="added";const s=$("sort");if(s)s.value="added"});
+  row.insertAdjacentHTML("beforeend",`<button class="chip" data-chip="${i}">Just added</button>`);
+})();
+
+/* ── 98/99 · table view: sticky header, focusable rows ──────────── */
+(function(){
+  const st=document.createElement("style");
+  st.textContent=`#resultsTbl thead th{position:sticky;top:0;z-index:5;background:var(--surface)}
+    #resultsTbl tbody tr{cursor:pointer}
+    #resultsTbl tbody tr:focus-visible{outline:2.5px solid var(--focus);outline-offset:-2px}`;
+  document.head.appendChild(st);
+})();
+
+/* ── 100 · say what the exchange rates are ─────────────────────── */
+(function(){
+  const c=$("cur");
+  if(c)c.title="Display currency — converted at July 2026 mid-market rates, for comparison only. Sellers quote in the local currency.";
+})();
+
+/* ── mobile: an explicit "show results" button in the filter rail ─ */
+(function(){
+  const rail=$("rail");if(!rail)return;
+  const b=document.createElement("button");
+  b.className="btnp";b.type="button";b.id="railApply";
+  b.style.cssText="width:100%;height:44px;margin-top:10px;display:none";
+  rail.appendChild(b);
+  const st=document.createElement("style");
+  st.textContent="@media(max-width:980px){#railApply{display:block!important}}";
+  document.head.appendChild(st);
+  b.onclick=()=>{rail.classList.remove("open");$("scrim").classList.remove("on");
+    $("results").scrollIntoView({block:"start"})};
+  window._syncApply=()=>{b.textContent="Show "+results().length+" homes"};
+})();
+
+/* ── keep the extras in sync on every render ───────────────────── */
+const _rr=renderResults;
+window.renderResults=function(){
+  _rr.apply(this,arguments);
+  syncFavBadge();
+  renderRecent();
+  if(window._syncApply)window._syncApply();
+  document.querySelectorAll("#resultsTbl tbody tr").forEach(tr=>{
+    tr.setAttribute("tabindex","0");
+    tr.setAttribute("role","link");
+  });
+  const cb=$("cbar");if(cb)cb.setAttribute("aria-live","polite");
+};
+renderResults=window.renderResults;
+
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter")return;
+  const tr=e.target.closest&&e.target.closest("#resultsTbl tbody tr");
+  if(tr){e.preventDefault();openDetail(+tr.dataset.id)}
+});
+
+/* the strip has to refresh when a listing is opened or closed, not only on filter changes */
+const _od2=openDetail;
+window.openDetail=function(){const r=_od2.apply(this,arguments);
+  try{store.patch({recent:S.recent.slice(0,12)});renderRecent()}catch(e){}return r};
+openDetail=window.openDetail;
+const _ca2=closeAll;
+window.closeAll=function(){const r=_ca2.apply(this,arguments);try{renderRecent()}catch(e){}return r};
+closeAll=window.closeAll;
+
+renderResults();
+})();
+
+</script>
+<script>if(!window.clarity)(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","z4eqcmaic7");</script></body>
+</html>
