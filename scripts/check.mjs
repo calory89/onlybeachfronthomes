@@ -49,6 +49,17 @@ else {
   console.log(`inventory: ${inv.length} listings · ${new Set(inv.map(p => p.country)).size} countries · from $${cheapest.toLocaleString("en-US")}`);
 }
 
+/* 4b — anything paid for has to say so. If a listing is marked featured and
+      carries no disclosure, the build stops: an unlabelled paid placement is
+      the one thing that would make the rest of this index worthless. */
+if (invMatch) {
+  const inv0 = JSON.parse(invMatch[1]);
+  const paid = inv0.filter(p => p.featured);
+  const undisclosed = paid.filter(p => !p.paid_disclosure);
+  if (undisclosed.length) fail.push(`${undisclosed.length} featured listing(s) carry no paid_disclosure: ${undisclosed.slice(0, 3).map(p => p.name).join(", ")}`);
+  if (paid.length) console.log(`featured: ${paid.length} paid placement(s), all disclosed`);
+}
+
 /* 5 — Cloudflare Pages refuses any single file over 25 MiB */
 for (const f of fs.readdirSync(path.join(root, "public"), { recursive: true })) {
   const p = path.join(root, "public", f);
@@ -80,10 +91,10 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
   }
 }
 
-/* ─────────────────────────────────────────────────────────────────────
+/* ────────────────────────────────────────────────────────────
    7 to 12 — the static pages. From 22 November 2026 the site is not one
    page any more: there is a page per listing, country, region, price band
-   and type. These refusals are what keep 275 pages honest. */
+   and type. These refusals are what keep several hundred pages honest. */
 {
   const pub = path.join(root, "public");
   const fail2 = [];
@@ -133,6 +144,30 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
     console.log(`images: ${want.size} referenced across the pages, ${variants.length} of them small variants`);
   }
 
+  /* 8c — hreflang has to be true in both directions. A page that claims a
+      Spanish twin which does not exist, or whose twin does not point back,
+      is worse than no hreflang at all. */
+  {
+    const alts = new Map();
+    for (const f of pages) {
+      const h = fs.readFileSync(f, "utf8");
+      const self = (h.match(/<link rel="canonical" href="https:\/\/onlybeachfronthomes\.com([^"]*)"/) || [])[1];
+      const found = [...h.matchAll(/<link rel="alternate" hreflang="([a-z-]+)" href="https:\/\/onlybeachfronthomes\.com([^"]*)"/g)]
+        .filter(m => m[1] !== "x-default").map(m => m[2]);
+      if (self && found.length) alts.set(self, found);
+    }
+    const sins = [];
+    for (const [self, twins] of alts) {
+      for (const t of twins) {
+        const file = t.endsWith("/") ? path.join(pub, t, "index.html") : path.join(pub, t);
+        if (!fs.existsSync(file)) { sins.push(`${self} claims ${t}, which does not exist`); continue }
+        if (t !== self && !(alts.get(t) || []).includes(self)) sins.push(`${t} does not point back at ${self}`);
+      }
+    }
+    if (sins.length) fail2.push(`hreflang is not reciprocal: ${sins.slice(0, 4).join("; ")}${sins.length > 4 ? ` and ${sins.length - 4} more` : ""}`);
+    console.log(`hreflang: ${alts.size} pages declare a twin, all reciprocal`);
+  }
+
   /* 9 — every listing must have its own page, or it is invisible to search */
   const invM2 = fs.readFileSync(path.join(pub, "index.html"), "utf8").match(/const INVENTORY = (\[[\s\S]*?\]);\n/);
   if (invM2) {
@@ -141,6 +176,29 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
     const noPage = inv2.filter(p => !fs.existsSync(path.join(pub, "home", sl(p.country), `${sl(p.name)}-${p.id}`, "index.html")));
     if (noPage.length) fail2.push(`${noPage.length} listing(s) have no page of their own: ${noPage.slice(0, 3).map(p => p.name).join(", ")}`);
     if (pages.length < inv2.length) fail2.push(`only ${pages.length} pages for ${inv2.length} listings`);
+  }
+
+  /* 9b — two listings at the same coordinates with the same price are very
+      probably the same property on two portals. A warning, not a refusal:
+      genuine neighbours in one small development do happen. */
+  {
+    const cf = path.join(root, "src/coords.json");
+    if (fs.existsSync(cf) && invM2) {
+      const byId = (JSON.parse(fs.readFileSync(cf, "utf8")).byId) || {};
+      const inv3 = JSON.parse(invM2[1]);
+      const seen = new Map();
+      const sus = [];
+      for (const p of inv3) {
+        const c = byId[p.id]; if (!c) continue;
+        const k = `${c.lat},${c.lon},${p.usd}`;
+        if (seen.has(k)) sus.push(`${seen.get(k)} and ${p.id} share a location and a price`);
+        else seen.set(k, p.id);
+      }
+      if (sus.length) warn.push(`possible duplicates: ${sus.slice(0, 3).join("; ")}`);
+      const noCoords = inv3.filter(p => !byId[p.id]).length;
+      if (noCoords) warn.push(`${noCoords} listing(s) have no coordinates, so they are missing from the map`);
+      console.log(`coordinates: ${inv3.length - noCoords} of ${inv3.length} listings are on the map`);
+    }
   }
 
   /* 10 — the sitemap may not promise a page that does not exist */
@@ -166,6 +224,7 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
   if (!/Sitemap: https:\/\/onlybeachfronthomes\.com\/sitemap\.xml/.test(fs.readFileSync(path.join(pub, "robots.txt"), "utf8")))
     fail2.push("robots.txt does not point at the sitemap");
 
+  warn.filter(w => /possible duplicates|no coordinates/.test(w)).forEach(w => console.log("warning: " + w));
   if (fail2.length) {
     console.error("\nBUILD REFUSED:");
     fail2.forEach(f => console.error("  ✗ " + f));
