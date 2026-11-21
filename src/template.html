@@ -876,7 +876,7 @@ const money=n=>SYM[S.cur]+Math.round(n*RATES[S.cur]).toLocaleString("en-US");
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const area=m=>m==null?"—":(S.units==="m2"?m.toLocaleString()+" m²":Math.round(m*10.764).toLocaleString()+" ft²");
 const OWN={direct:["✓","Own it directly","t-direct"],conditional:["!","Conditions apply","t-cond"],structure:["⚑","Company or lease needed","t-struct"]};
-const HUE={"Latin America":176,"Europe":212,"Asia":158,"Africa & Middle East":30,"North America":248};
+const HUE={"Latin America":176,"Europe":212,"Asia":158,"Africa & Middle East":30,"North America":248,"Oceania":192};
 const tile=p=>`background:${illus(p)} center/cover no-repeat`;
 /* generated beach illustration for listings with no published photo */
 function illus(p){
