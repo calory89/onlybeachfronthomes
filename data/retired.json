@@ -31,5 +31,16 @@
   "reason": "fails the criterion",
   "replacement": null,
   "note": "We should never have published this one. The seller's own text says the studio is “just a few meters from the shore” and the specification table gives the distance to the sea as about 10 m. A stated distance governs over every adjective on a page, which is our own published rule, and we applied it to other people's listings while this one sat in the index. A check added on 22 November 2026 found it."
+ },
+ {
+  "id": 35,
+  "name": "Fully furnished hotel-style apartment, ICON V Thalpe",
+  "country": "Sri Lanka",
+  "loc": "Thalpe, Galle District, Southern Province",
+  "usd": 82014,
+  "retired": "2026-11-22",
+  "reason": "duplicate",
+  "replacement": 34,
+  "note": "Two identical units in the same ICON V Thalpe project, same price and the same seller wording. One listing is enough to show the project; the other unit is linked from it."
  }
 ]

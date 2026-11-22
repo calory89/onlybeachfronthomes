@@ -297,7 +297,7 @@ ${gridEs(list)}`,
 <a class="btn ghost" href="/contact/?ref=${p.id}">Pregúntenos por ella</a></p>
 <div class="sharebar"><button type="button" data-act="save" data-id="${p.id}" aria-pressed="false">☆ Guardar</button><button type="button" data-act="share">Compartir</button><button type="button" data-act="copy">Copiar enlace</button><a href="https://wa.me/?text=${encodeURIComponent((p.name_es || p.name) + " https://onlybeachfronthomes.com" + url)}" rel="nofollow noopener" target="_blank">WhatsApp</a><a href="mailto:?subject=${encodeURIComponent(p.name_es || p.name)}&body=${encodeURIComponent("https://onlybeachfronthomes.com" + url)}">Email</a><button type="button" data-act="print">Imprimir</button></div>
 </div>
-<div><img src="/${p.img}" alt="${esc(p.type)} sobre la playa en ${esc(p.loc)}, ${esc(esCountry(p.country))}" width="760" height="507" fetchpriority="high" decoding="async">
+<div><img class="lphoto" src="/${p.img}" alt="${esc(p.type)} sobre la playa en ${esc(p.loc)}, ${esc(esCountry(p.country))}" width="760" height="507" fetchpriority="high" decoding="async">
 <p class="note" style="margin-top:8px">Foto publicada por ${esc(p.src)}.</p></div>
 </div>
 <nav class="jump" aria-label="En esta página">

@@ -26,6 +26,7 @@ export function generateExtras(ctx) {
       alt: [{ lang: "en", href: "/map/" }, { lang: "es", href: "/es/mapa/" }],
       body: `<h1>Every listing on the map</h1>
 <p class="lead">All ${pins.length} properties, ${countries.length} countries. Switch to satellite and look at the shoreline yourself: whether a road, a seawall or a dune sits between the plot and the water is something you can see from here in ten seconds, and it is the single most useful check you can make before contacting anyone.</p>
+<p id="onlyc" class="note" hidden>Showing only <b></b>. <a href="/map/">Show every country</a></p>
 <p id="inview" class="note" aria-live="polite" style="min-height:1.5em"></p>
 <p class="fbar" style="margin:0 0 10px"><label for="mapmax" class="note">Show</label> <select id="mapmax" style="padding:8px;border:1px solid var(--line2);border-radius:9px;font:inherit;background:var(--surface);color:var(--ink)"><option value="">every price</option><option value="100000">under $100,000</option><option value="250000">under $250,000</option><option value="500000">under $500,000</option><option value="1000000">under $1,000,000</option><option value="-1000000">$1,000,000 and up</option></select> <button type="button" id="mapfs" style="font:inherit;font-size:13px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer">Full screen</button></p>
 <div id="map" role="region" aria-label="Map of every listing; the table below lists what is in view" style="height:min(70vh,640px);border:1px solid var(--line);border-radius:var(--r);background:var(--sunk2)"></div>
@@ -50,9 +51,11 @@ export function generateExtras(ctx) {
   L.control.layers({"Map":street,"Satellite":sat},null,{collapsed:false}).addTo(map);
   map.on("click",function(){map.scrollWheelZoom.enable()});
   fetch("/map.json").then(function(r){return r.json()}).then(function(d){
-    var cluster=L.markerClusterGroup({maxClusterRadius:38}),all=d;
+    var cluster=L.markerClusterGroup({maxClusterRadius:38}),all=d,onlyC=new URLSearchParams(location.search).get("c")||"";
+    if(onlyC&&!all.some(function(p){return p.c===onlyC}))onlyC="";
+    if(onlyC){var oc=document.getElementById("onlyc");oc.hidden=false;oc.querySelector("b").textContent=onlyC;}
     function draw(){cluster.clearLayers();var mx=+document.getElementById("mapmax").value||0;
-    d=all.filter(function(p){return !mx||(mx>0?p.u<mx:p.u>=-mx)});
+    d=all.filter(function(p){return (!onlyC||p.c===onlyC)&&(!mx||(mx>0?p.u<mx:p.u>=-mx))});
     d.forEach(function(p){
       var m=L.marker([p.y,p.x],{title:p.n});
       m.bindPopup('<div style="min-width:190px"><img src="/'+p.g+'" alt="'+p.n.replace(/"/g,"").replace(/</g,"")+'" style="width:100%;border-radius:8px;display:block;margin-bottom:6px" loading="lazy"><strong>'+p.f+" "+p.n.replace(/</g,"")+'</strong><br><span style="color:#777">'+p.l.replace(/</g,"")+'</span><br><strong>$'+p.u.toLocaleString("en-US")+'</strong><br><a href="'+p.h+'">Open the listing</a></div>');
