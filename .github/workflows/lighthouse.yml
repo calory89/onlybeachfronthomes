@@ -30,4 +30,5 @@ jobs:
             https://onlybeachfronthomes.com/es/costes/
           configPath: ./.lighthouserc.json
           uploadArtifacts: true
+          budgetPath: ./.github/lighthouse-budget.json
           temporaryPublicStorage: true

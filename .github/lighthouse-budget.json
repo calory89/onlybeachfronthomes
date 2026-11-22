@@ -1,0 +1,14 @@
+[
+  {
+    "path": "/*",
+    "timings": [
+      { "metric": "largest-contentful-paint", "budget": 3500 },
+      { "metric": "cumulative-layout-shift", "budget": 0.1 },
+      { "metric": "total-blocking-time", "budget": 400 }
+    ],
+    "resourceSizes": [
+      { "resourceType": "document", "budget": 650 },
+      { "resourceType": "total", "budget": 1600 }
+    ]
+  }
+]

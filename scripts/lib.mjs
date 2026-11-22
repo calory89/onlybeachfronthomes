@@ -234,6 +234,8 @@ main p a,main li a,main td a{text-decoration:underline}
 .langsw{flex:0 0 auto;font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 9px;min-height:36px;display:inline-flex;align-items:center}
 .calcrow{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 10px}.calcrow label{font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:4px}.calcrow input{width:110px;padding:9px;border:1px solid var(--line2);border-radius:9px;font:inherit;background:var(--surface);color:var(--ink)}
 .fbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0 0 12px}.fbar button{font:inherit;font-size:13px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}.fbar button[aria-pressed=true]{background:var(--ink);color:var(--page)}.fbar .fcount{font-size:13px;color:var(--muted);margin-left:4px}
+.chero{margin:0 0 14px}.chero img{width:100%;height:clamp(160px,30vw,320px);object-fit:cover;border-radius:var(--r);display:block;background:var(--sunk2)}.chero figcaption{margin-top:6px}
+.printonly{display:none}@media print{.printonly{display:block;font-size:9pt;color:#555}.chero img{height:180px}}
 .pricehead{font-size:22px;margin:0 0 10px}.pricehead .note{font-size:14px}
 .actionbar .ab-price{flex:0 0 auto;align-self:center;font-weight:700;font-size:15px}
 @media(max-width:760px){.actionbar{display:flex}}
@@ -261,4 +263,5 @@ img{max-width:100%;height:auto}
   :root:not([data-theme="light"]) .actionbar{box-shadow:0 -6px 18px rgba(0,0,0,.4)}
 }
 @media print{.actionbar,.sharebar,.toast{display:none!important}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) a.btn:not(.ghost){color:#fff}:root:not([data-theme="light"]) a.btn.ghost{color:var(--ink)}}
 `.trim();

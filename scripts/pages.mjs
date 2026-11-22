@@ -98,6 +98,7 @@ ${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j)}</scri
 <nav class="navlinks" aria-label="Main">${nav.map(([h, t]) => `<a href="${h}"${h === canonical ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>${(() => { const o = alt.find(x => x.lang !== lang && (x.lang === "es" || x.lang === "en")); return o ? `<a class="langsw" href="${esc(o.href)}" hreflang="${o.lang}" lang="${o.lang}">${o.lang === "es" ? "ES" : "EN"}</a>` : ""; })()}
 </div></div></header>
 <main id="main"><div class="wrap">
+<p class="printonly">${esc(SITE + canonical)} · printed from ${BRAND}</p>
 ${crumbs.length ? `<nav class="crumbs" aria-label="Breadcrumb">${crumbs.map((c, i) => i === crumbs.length - 1 ? esc(c[1]) : `<a href="${c[0]}">${esc(c[1])}</a>`).join(" › ")}</nav>` : ""}
 ${body}
 <p class="totop"><a href="#main">Back to the top of this page</a></p>
@@ -360,6 +361,7 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
       p.built ? ["Built", `${p.built} m²`] : null,
       p.land ? ["Plot", `${p.land} m²`] : null,
       p.frontage ? ["Beach frontage", `${p.frontage} m`] : null,
+      p.metres != null ? ["To the water", `${p.metres} m, the seller's figure`] : null,
       p.built ? ["Per m² built", money(Math.round(p.usd / p.built))] : null,
       p.frontage ? ["Per m² of beach front", money(Math.round(p.usd / p.frontage))] : null,
       ["Listed by", p.seller || p.src],
@@ -514,7 +516,9 @@ ${similar.length ? `<h2>Similar</h2>${grid(similar)}` : ""}
       ].filter(Boolean);
       return { qs, ld: { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: qs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) } };
     })();
-    const body = `<h1>Beachfront property for sale in ${esc(c)}</h1>
+    const heroP = list.slice().sort((a, b) => a.usd - b.usd)[0];
+    const body = `<figure class="chero"><img src="/${heroP.img}" alt="${esc(heroP.type + " on the beach at " + heroP.loc + ", " + c)}" width="1080" height="360" fetchpriority="high" decoding="async"><figcaption class="note">${esc(heroP.name)}, the most affordable we list in ${esc(c)}. Photo published by ${esc(heroP.src)}.</figcaption></figure>
+<h1>Beachfront property for sale in ${esc(c)}</h1>
 <p class="lead">${flag} ${list.length} ${list.length === 1 ? "property" : "properties"} on the shore in ${esc(c)}, from ${money(lo)} to ${money(hi)}. Every one of them quotes the seller's own words proving the sea is in front of it, and says what a foreigner can legally hold.</p>
 <p><a class="btn ghost" href="/?country=${encodeURIComponent(c)}">Filter these on the map and search</a></p>
 ${(() => {

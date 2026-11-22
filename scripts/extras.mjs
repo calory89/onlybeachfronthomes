@@ -27,7 +27,7 @@ export function generateExtras(ctx) {
       body: `<h1>Every listing on the map</h1>
 <p class="lead">All ${pins.length} properties, ${countries.length} countries. Switch to satellite and look at the shoreline yourself: whether a road, a seawall or a dune sits between the plot and the water is something you can see from here in ten seconds, and it is the single most useful check you can make before contacting anyone.</p>
 <p id="inview" class="note" aria-live="polite" style="min-height:1.5em"></p>
-<p class="fbar" style="margin:0 0 10px"><label for="mapmax" class="note">Show</label> <select id="mapmax" style="padding:8px;border:1px solid var(--line2);border-radius:9px;font:inherit;background:var(--surface);color:var(--ink)"><option value="">every price</option><option value="100000">under $100,000</option><option value="250000">under $250,000</option><option value="500000">under $500,000</option><option value="1000000">under $1,000,000</option><option value="-1000000">$1,000,000 and up</option></select></p>
+<p class="fbar" style="margin:0 0 10px"><label for="mapmax" class="note">Show</label> <select id="mapmax" style="padding:8px;border:1px solid var(--line2);border-radius:9px;font:inherit;background:var(--surface);color:var(--ink)"><option value="">every price</option><option value="100000">under $100,000</option><option value="250000">under $250,000</option><option value="500000">under $500,000</option><option value="1000000">under $1,000,000</option><option value="-1000000">$1,000,000 and up</option></select> <button type="button" id="mapfs" style="font:inherit;font-size:13px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer">Full screen</button></p>
 <div id="map" role="region" aria-label="Map of every listing; the table below lists what is in view" style="height:min(70vh,640px);border:1px solid var(--line);border-radius:var(--r);background:var(--sunk2)"></div>
 <div id="list" style="margin-top:14px"></div>
 <p class="note" style="margin-top:10px">Pins are placed at the locality the seller names, not at the plot boundary, because almost no seller publishes an exact address. Treat a pin as "this village, on this stretch of coast", and use the satellite layer plus the seller's own photos to place it precisely. Where we know the plot is separated from the water by a road, the listing page says so.</p>
@@ -59,6 +59,9 @@ export function generateExtras(ctx) {
       cluster.addLayer(m);
     });if(window._mapReady)refresh();}
     draw();document.getElementById("mapmax").addEventListener("change",draw);
+    var fsb=document.getElementById("mapfs"),me=document.getElementById("map");
+    if(fsb){if(!me.requestFullscreen&&!me.webkitRequestFullscreen)fsb.hidden=true;fsb.onclick=function(){(me.requestFullscreen||me.webkitRequestFullscreen).call(me);};
+      document.addEventListener("fullscreenchange",function(){setTimeout(function(){map.invalidateSize()},200)});}
     map.addLayer(cluster);
     document.querySelectorAll(".leaflet-control-zoom-in").forEach(function(a){a.setAttribute("aria-label","Zoom in")});
     document.querySelectorAll(".leaflet-control-zoom-out").forEach(function(a){a.setAttribute("aria-label","Zoom out")});
