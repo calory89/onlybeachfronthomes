@@ -15,7 +15,12 @@ const root = path.resolve(import.meta.dirname, "..");
 const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(root, "src/data.js"), "utf8") + ";globalThis.I=INVENTORY;", sandbox);
-const inv = sandbox.I;
+/* Listings that joined through data/additions.json were never checked: the
+   inventory here was only src/data.js. Retired ones are skipped. */
+const readJ = f => { try { return JSON.parse(fs.readFileSync(path.join(root, f), "utf8")) } catch { return null } };
+const retired = new Set((readJ("data/retired.json") || []).map(r => r.id));
+const inv = sandbox.I.concat((readJ("data/additions.json") || []).filter(a => !sandbox.I.some(p => p.id === a.id)))
+  .filter(p => !retired.has(p.id));
 
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const fold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "")
@@ -102,6 +107,23 @@ for (const p of inv) {
 }
 fs.writeFileSync(pf, JSON.stringify(hist, null, 1));
 
+/* Ask the Internet Archive to keep a copy of up to 12 listings a day that it
+   does not have from us yet, so the quote stays checkable after an advert
+   comes down. Recorded in data/archived.json. */
+{
+  const af = path.join(root, "data/archived.json");
+  const done = fs.existsSync(af) ? JSON.parse(fs.readFileSync(af, "utf8")) : {};
+  const todo = inv.filter(p => !done[p.id] && /^https?:/.test(p.url || "")).slice(0, 12);
+  for (const p of todo) {
+    try {
+      const r = await fetch("https://web.archive.org/save/" + p.url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(30000) });
+      if (r.ok || r.status === 302) done[p.id] = today;
+    } catch {}
+    await new Promise(r => setTimeout(r, 4000));
+  }
+  fs.writeFileSync(af, JSON.stringify(done, null, 1));
+  console.log("archivadas hoy:", todo.filter(p => done[p.id] === today).length, "de", todo.length);
+}
 console.log("estado:", JSON.stringify(tally));
 console.log("precios registrados, cambios hoy:", changes);
 if (lostEvidence.length) console.log("la evidencia ya casi no aparece en la pagina del vendedor:", lostEvidence.map(r => `${r.id} (${Math.round((r.evidence_share||0)*100)}%)`).join(", "));
