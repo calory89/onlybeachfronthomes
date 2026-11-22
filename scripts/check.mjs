@@ -49,6 +49,21 @@ else {
   console.log(`inventory: ${inv.length} listings · ${new Set(inv.map(p => p.country)).size} countries · from $${cheapest.toLocaleString("en-US")}`);
 }
 
+/* 4c — the evidence is the product. A listing whose quote does not actually
+      place the property at the water is the one failure this index cannot
+      survive, so the build refuses an empty one and warns on a weak one. */
+if (invMatch) {
+  const inv2 = JSON.parse(invMatch[1]);
+  const BOUNDARY = /(on the (?:beach|sand|shore|water)|beach[ -]?front|ocean[ -]?front|sea[ -]?front|water[ -]?front|direct[a-z,]*\s+(?:and\s+)?(?:exclusive\s+)?(?:private\s+)?access|direct(?:ly)? (?:on|onto)|access to the (?:beach|sea|shore|water)|first (?:line|row)|front ?line|1st line|absolute beach|private beach|own beach|edge of the (?:sea|water)|water'?s edge|beside the (?:sea|mediterranean|ocean)|opens onto the|gate (?:to|onto|leads)|steps (?:lead|descend|down) to the (?:beach|sea)|stretches from .{0,40}to .{0,30}(?:beach|sea|shore)|pie de playa|primera l\u00ednea|p[\u00e9e] na areia|frente total ao mar|fronte mare|sulla spiaggia|prima linie|denize s[\u0131i]f[\u0131i]r|pieds dans l'eau|prvi red|f\u00f8rste r\u00e6kke|forste raekke|direkt am strand|aan het strand)/i;
+  const BETWEEN = /(promenade|boardwalk|coastal path|cycle path|coastal road|main road|railway|seawall|malec\u00f3n|paseo mar\u00edtimo)/i;
+  const thin = inv2.filter(p => (p.evid || "").trim().length < 20);
+  if (thin.length) fail.push(`${thin.length} listing(s) have no usable evidence quote: ${thin.map(p => p.id).join(", ")}`);
+  const noBoundary = inv2.filter(p => !BOUNDARY.test(p.evid || ""));
+  if (noBoundary.length) warn.push(`${noBoundary.length} listing(s) quote no phrase that places the property at the water: ${noBoundary.map(p => p.id).join(", ")}`);
+  const between = inv2.filter(p => BETWEEN.test(p.evid || "") && !BETWEEN.test(p.note || ""));
+  if (between.length) warn.push(`${between.length} listing(s) name a promenade, path or road in the evidence without a caveat explaining which side it is on: ${between.map(p => p.id).join(", ")}`);
+}
+
 /* 4b — anything paid for has to say so. If a listing is marked featured and
       carries no disclosure, the build stops: an unlabelled paid placement is
       the one thing that would make the rest of this index worthless. */

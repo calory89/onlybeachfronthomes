@@ -20,5 +20,16 @@
   "reason": "duplicate",
   "replacement": 8,
   "note": "The same studio was listed on two portals, OLX.ro and Storia.ro, and we had counted it twice. The OLX listing is the one we keep."
+ },
+ {
+  "id": 20,
+  "name": "Seaside studio on the Pelješac Peninsula (A3927)",
+  "country": "Croatia",
+  "loc": "Pelješac Peninsula, South Dalmatia",
+  "usd": 73248,
+  "retired": "2026-11-22",
+  "reason": "fails the criterion",
+  "replacement": null,
+  "note": "We should never have published this one. The seller's own text says the studio is “just a few meters from the shore” and the specification table gives the distance to the sea as about 10 m. A stated distance governs over every adjective on a page, which is our own published rule, and we applied it to other people's listings while this one sat in the index. A check added on 22 November 2026 found it."
  }
 ]
