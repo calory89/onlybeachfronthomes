@@ -45,11 +45,11 @@ export function generateEs(ctx) {
 <img src="/${p.img.replace(/\.webp$/, "@480")}.webp" alt="${esc(p.type)} en la playa de ${esc(p.loc)}" width="380" height="253" loading="lazy" decoding="async">
 </picture></a>
 <div class="tb">
-<h3 class="tn"><a href="${esListingPath(p)}">${esc(p.name)}</a></h3>
+<h3 class="tn"><a href="${esListingPath(p)}">${esc(p.name_es || p.name)}</a></h3>
 <p class="tl">${p.flag} ${esc(p.loc)}</p>
 <p class="tp">${usd(p.usd)}</p>
 </div></article>`;
-  const gridEs = l => `<div class="grid">${l.map(tileEs).join("")}</div>`;
+  const gridEs = l => l.length > 90 ? `<div class="grid">${l.slice().sort((a, b) => a.usd - b.usd).slice(0, 90).map(tileEs).join("")}</div><p class="note">Se muestran las 90 más asequibles de ${l.length}. <a href="/es/">Todas están en el buscador</a>.</p>` : `<div class="grid">${l.map(tileEs).join("")}</div>`;
   const shoreEs = p => {
     const t = `${p.evid || ""} ${p.note || ""} ${p.name || ""}`.toLowerCase();
     if (/cliff|rock shore|rocky shore|on the rocks|\brock\b|\bcove\b|roca|acantilado/.test(t) && !/sand|arena|playa/.test(t)) return "roca";
@@ -247,15 +247,15 @@ ${gridEs(list)}`,
       allIn ? ["Todo incluido, con gastos", `≈ ${usd(allIn)}`] : null,
     ].filter(Boolean);
     page(url, {
-      title: `${p.name}: ${usd(p.usd)} en ${esCountry(p.country)}`,
-      desc: `${p.name}: ${p.type} sobre la playa en ${p.loc}, ${esCountry(p.country)}, ${usd(p.usd)}. Con la frase del vendedor que lo prueba.`,
-      crumbs: [H, [esRegionPath(p.region), esRegion(p.region)], [esCountryPath(p.country), esCountry(p.country)], [url, p.name]],
+      title: `${p.name_es || p.name}: ${usd(p.usd)} en ${esCountry(p.country)}`,
+      desc: `${p.name_es || p.name}: ${p.type} sobre la playa en ${p.loc}, ${esCountry(p.country)}, ${usd(p.usd)}. Con la frase del vendedor que lo prueba.`,
+      crumbs: [H, [esRegionPath(p.region), esRegion(p.region)], [esCountryPath(p.country), esCountry(p.country)], [url, p.name_es || p.name]],
       alt: [{ lang: "en", href: listingPath(p) }, { lang: "es", href: url }],
       image: "/" + p.img,
-      jsonld: [breadcrumbLD([H, [esCountryPath(p.country), esCountry(p.country)], [url, p.name]])],
+      jsonld: [breadcrumbLD([H, [esCountryPath(p.country), esCountry(p.country)], [url, p.name_es || p.name]])],
       body: `<div class="hero">
 <div>
-<h1>${esc(p.name)}</h1>
+<h1>${esc(p.name_es || p.name)}</h1>
 <p class="lead">${p.flag} ${esc(p.loc)}, ${esc(esCountry(p.country))}</p>
 <p class="pricehead"><strong>${usd(p.usd)}</strong>${p.local && !/^USD /.test(p.local) ? ` <span class="note">${esc(p.local)}</span>` : ""}${p.bd ? ` · ${p.bd} dorm.` : ""}${p.built ? ` · ${p.built} m²` : ""}</p>
 <p>${ownChip(p.own)}${p.verified ? '<span class="chip ok">✓ Enlace comprobado</span>' : ""}<span class="chip">${esc(ES.bands[band.slug])}</span></p>
@@ -263,7 +263,7 @@ ${gridEs(list)}`,
 <blockquote class="quote">${esc(p.evid)}<cite>Palabras del propio vendedor, en ${esc(p.src)}, en su idioma original. Citamos, no parafraseamos.</cite></blockquote>
 <p><a class="btn" href="${esc(p.url)}" rel="nofollow noopener" target="_blank">Ver el inmueble en ${esc(p.src)}</a>
 <a class="btn ghost" href="/contact/?ref=${p.id}">Pregúntenos por ella</a></p>
-<div class="sharebar"><button type="button" data-act="share">Compartir</button><button type="button" data-act="copy">Copiar enlace</button><a href="https://wa.me/?text=${encodeURIComponent(p.name + " https://onlybeachfronthomes.com" + url)}" rel="nofollow noopener" target="_blank">WhatsApp</a><a href="mailto:?subject=${encodeURIComponent(p.name)}&body=${encodeURIComponent("https://onlybeachfronthomes.com" + url)}">Email</a><button type="button" data-act="print">Imprimir</button></div>
+<div class="sharebar"><button type="button" data-act="share">Compartir</button><button type="button" data-act="copy">Copiar enlace</button><a href="https://wa.me/?text=${encodeURIComponent((p.name_es || p.name) + " https://onlybeachfronthomes.com" + url)}" rel="nofollow noopener" target="_blank">WhatsApp</a><a href="mailto:?subject=${encodeURIComponent(p.name_es || p.name)}&body=${encodeURIComponent("https://onlybeachfronthomes.com" + url)}">Email</a><button type="button" data-act="print">Imprimir</button></div>
 </div>
 <div><img src="/${p.img}" alt="${esc(p.type)} sobre la playa en ${esc(p.loc)}, ${esc(esCountry(p.country))}" width="760" height="507" fetchpriority="high" decoding="async">
 <p class="note" style="margin-top:8px">Foto publicada por ${esc(p.src)}.</p></div>
@@ -686,7 +686,7 @@ ${gridEs(g.roca.slice(0, 12))}` : ""}
       body: `<h1>Cuánto cuesta un metro de playa</h1>
 <p class="lead">El precio por metro cuadrado construido es la cifra que publican todos los portales. En una parcela de primera línea no significa casi nada: usted no compra el edificio, compra el frente, y el edificio es lo que hay encima. ${wf.length ? `Aquí está la otra cifra, para ${wf.length === 1 ? "la única ficha" : `las ${wf.length} fichas`} de este índice cuyo vendedor declara un frente.` : "Ninguna ficha declara hoy un frente de playa, así que esta página está vacía hasta que alguna lo haga."}</p>
 ${wf.length ? `<div class="tbl"><table class="resp"><thead><tr><th>Inmueble</th><th>Frente</th><th>Precio</th><th>Por metro</th></tr></thead><tbody>
-${wf.map(p => `<tr><td data-l="Inmueble"><a href="${esListingPath(p)}">${esc(p.name)}</a><div class="note">${p.flag} ${esc(p.loc)}</div></td><td data-l="Frente">${p.frontage} m</td><td data-l="Precio">${usd(p.usd)}</td><td data-l="Por metro"><strong>${usd(Math.round(p.usd / p.frontage))}</strong></td></tr>`).join("")}
+${wf.map(p => `<tr><td data-l="Inmueble"><a href="${esListingPath(p)}">${esc(p.name_es || p.name)}</a><div class="note">${p.flag} ${esc(p.loc)}</div></td><td data-l="Frente">${p.frontage} m</td><td data-l="Precio">${usd(p.usd)}</td><td data-l="Por metro"><strong>${usd(Math.round(p.usd / p.frontage))}</strong></td></tr>`).join("")}
 </tbody></table></div>` : ""}
 <h2>Por qué tan pocas</h2>
 <p>Porque casi ningún vendedor lo declara. En todo el índice, ${wf.length} de ${inv.length} fichas dan una cifra de frente, y el resto describen la playa sin medirla. Esa ausencia ya es información: quien ha medido el frente suele tener un plano, y quien no lo ha medido suele tener una vista.</p>

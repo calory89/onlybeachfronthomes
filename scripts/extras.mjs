@@ -27,7 +27,7 @@ export function generateExtras(ctx) {
       body: `<h1>Every listing on the map</h1>
 <p class="lead">All ${pins.length} properties, ${countries.length} countries. Switch to satellite and look at the shoreline yourself: whether a road, a seawall or a dune sits between the plot and the water is something you can see from here in ten seconds, and it is the single most useful check you can make before contacting anyone.</p>
 <p id="inview" class="note" aria-live="polite" style="min-height:1.5em"></p>
-<div id="map" style="height:min(70vh,640px);border:1px solid var(--line);border-radius:var(--r);background:var(--sunk2)"></div>
+<div id="map" role="region" aria-label="Map of every listing; the table below lists what is in view" style="height:min(70vh,640px);border:1px solid var(--line);border-radius:var(--r);background:var(--sunk2)"></div>
 <div id="list" style="margin-top:14px"></div>
 <p class="note" style="margin-top:10px">Pins are placed at the locality the seller names, not at the plot boundary, because almost no seller publishes an exact address. Treat a pin as "this village, on this stretch of coast", and use the satellite layer plus the seller's own photos to place it precisely. Where we know the plot is separated from the water by a road, the listing page says so.</p>
 <p><a class="btn ghost" href="/countries/">Browse by country instead</a> <a class="btn ghost" href="/">Use the filters</a></p>
@@ -52,10 +52,12 @@ export function generateExtras(ctx) {
     var cluster=L.markerClusterGroup({maxClusterRadius:38});
     d.forEach(function(p){
       var m=L.marker([p.y,p.x],{title:p.n});
-      m.bindPopup('<div style="min-width:190px"><img src="/'+p.g+'" alt="" style="width:100%;border-radius:8px;display:block;margin-bottom:6px" loading="lazy"><strong>'+p.f+" "+p.n.replace(/</g,"")+'</strong><br><span style="color:#777">'+p.l.replace(/</g,"")+'</span><br><strong>$'+p.u.toLocaleString("en-US")+'</strong><br><a href="'+p.h+'">Open the listing</a></div>');
+      m.bindPopup('<div style="min-width:190px"><img src="/'+p.g+'" alt="'+p.n.replace(/"/g,"").replace(/</g,"")+'" style="width:100%;border-radius:8px;display:block;margin-bottom:6px" loading="lazy"><strong>'+p.f+" "+p.n.replace(/</g,"")+'</strong><br><span style="color:#777">'+p.l.replace(/</g,"")+'</span><br><strong>$'+p.u.toLocaleString("en-US")+'</strong><br><a href="'+p.h+'">Open the listing</a></div>');
       cluster.addLayer(m);
     });
     map.addLayer(cluster);
+    document.querySelectorAll(".leaflet-control-zoom-in").forEach(function(a){a.setAttribute("aria-label","Zoom in")});
+    document.querySelectorAll(".leaflet-control-zoom-out").forEach(function(a){a.setAttribute("aria-label","Zoom out")});
     try{map.fitBounds(cluster.getBounds().pad(0.1))}catch(e){}
     /* move the map, and the list below it becomes the search result */
     var iv=document.getElementById("inview"),ls=document.getElementById("list");

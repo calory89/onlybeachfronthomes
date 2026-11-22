@@ -63,6 +63,22 @@ else {
   if (dupId.length) fail.push(`duplicate listing ids: ${[...new Set(dupId)].slice(0, 5).join(", ")}`);
   const dash = inv.filter(p => p.id >= 300 && /—/.test(p.name + p.loc + (p.note || "")));
   if (dash.length) fail.push(`${dash.length} new listing(s) with an em dash in the copy: ${dash.slice(0, 3).map(p => p.id).join(", ")}`);
+  /* a pin far from every other pin of its country is usually a portal that
+     put the listing at a province centroid or in the wrong country */
+  try {
+    const C = JSON.parse(fs.readFileSync(path.join(root, "src/coords.json"), "utf8")).byId || {};
+    const byC = {};
+    inv.forEach(p => { const c = C[p.id] || C[String(p.id)]; if (c) (byC[p.country] = byC[p.country] || []).push([p, c]); });
+    const med = a => a.slice().sort((x, y) => x - y)[Math.floor((a.length - 1) / 2)];
+    const far = [];
+    for (const [k, l] of Object.entries(byC)) {
+      if (l.length < 3 || /United States|Australia|Indonesia|Brazil|France|Philippines|Malaysia/.test(k)) continue;
+      const la = med(l.map(x => x[1].lat)), lo = med(l.map(x => x[1].lon));
+      l.forEach(([p, c]) => { const d = Math.hypot((c.lat - la) * 111, (((c.lon - lo + 540) % 360) - 180) * 111 * Math.cos(la * Math.PI / 180)); if (d > 1500) far.push(`${p.id} (${k}, ${Math.round(d)} km)`); });
+      l.forEach(([p, c]) => { if (Math.abs(c.lat) < 0.01 && Math.abs(c.lon) < 0.01) far.push(`${p.id} at 0,0`); });
+    }
+    if (far.length) warn.push(`pins far from the rest of their country: ${far.slice(0, 6).join(", ")}`);
+  } catch (e) { warn.push("coordinate sanity check could not run: " + e.message) }
   const longName = inv.filter(p => p.name.length > 110);
   if (longName.length) warn.push(`${longName.length} listing name(s) longer than 110 characters`);
   console.log(`inventory: ${inv.length} listings · ${new Set(inv.map(p => p.country)).size} countries · from $${cheapest.toLocaleString("en-US")}`);

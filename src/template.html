@@ -636,6 +636,9 @@ html[data-theme="dark"] .t-new{color:#68d268}
 }
 .fav,.cmpbox{min-width:32px;min-height:32px}
 .cmpbox{display:inline-flex;align-items:center;gap:6px;padding:6px 0}
+
+.mobfilt{position:sticky;top:64px;z-index:20}
+@media(max-width:520px){.mobfilt{top:112px}}
 </style>
 <script async defer src="https://www.googletagmanager.com/gtag/js?id=G-FJKJE77K4V"></script><script>window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config','G-FJKJE77K4V');</script><script type="application/ld+json">{"@context":"https://schema.org"}</script>
 </head>
@@ -872,7 +875,7 @@ html[data-theme="dark"] .t-new{color:#68d268}
 
 <div class="scrim" id="scrim"></div>
 <div class="ovl" id="ovl"></div>
-<aside class="dr" id="drawer"><div class="drh"><button class="x" id="drX">✕</button><div class="t" id="drT"></div>
+<aside class="dr" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drT"><div class="drh"><button class="x" id="drX" aria-label="Close">✕</button><div class="t" id="drT"></div>
   <button class="btno sm" id="drShare">Share</button></div><div class="drb" id="drB"></div></aside>
 <div class="md" id="modal" role="dialog" aria-modal="true" aria-labelledby="mdT"><div class="mdh"><h2 id="mdT" class="mdT">Details</h2><button class="x" id="mdX" aria-label="Close">✕</button></div><div class="mdb" id="mdB"></div></div>
 <div class="cbar" id="cbar"><div class="wrap">
@@ -1189,7 +1192,7 @@ function openDetail(id){
     <button class="btnp" onclick="closeAll();toast('Thanks — flagged for review')">Send report</button>
     <div class="hint">Reports go to the verification queue. A listing with a confirmed dead link is pulled, not hidden — and it shows up in the rejected table with the reason.</div></div>`)};
   document.getElementById("ovl").classList.add("on");
-  document.getElementById("drawer").classList.add("on");
+  document.getElementById("drawer").classList.add("on");trapIn(document.getElementById("drawer"));
   document.body.classList.add("lock");
 }
 
@@ -1200,10 +1203,19 @@ function openModal(title,html){
   document.getElementById("ovl").classList.add("on");
   document.getElementById("modal").classList.add("on");
   document.body.classList.add("lock");
+  trapIn(document.getElementById("modal"));
 }
+/* keyboard focus stays inside an open modal or drawer, and goes back to
+   whatever opened it when it closes */
+let _lastFocus=null,_trapEl=null;
+function trapIn(el){_lastFocus=document.activeElement;_trapEl=el;setTimeout(()=>{const f=el.querySelector('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])');if(f)f.focus()},30)}
+document.addEventListener("keydown",e=>{if(e.key!=="Tab"||!_trapEl||!_trapEl.classList.contains("on"))return;
+  const f=[..._trapEl.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null);if(!f.length)return;
+  const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
 function closeAll(){
   ["ovl","drawer","modal"].forEach(i=>document.getElementById(i).classList.remove("on"));
   document.body.classList.remove("lock");
+  if(_trapEl){_trapEl=null;if(_lastFocus&&_lastFocus.focus)try{_lastFocus.focus()}catch(e){}}
 }
 
 /* ══════════ auth ══════════ */

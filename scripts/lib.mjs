@@ -232,6 +232,8 @@ main p a,main li a,main td a{text-decoration:underline}
 .actionbar{position:sticky;bottom:0;z-index:5;display:none;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line2);box-shadow:0 -6px 18px rgba(17,17,16,.08)}
 .actionbar .btn{flex:1;padding:10px 12px;font-size:15px;white-space:nowrap}
 .langsw{flex:0 0 auto;font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 9px;min-height:36px;display:inline-flex;align-items:center}
+.calcrow{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 10px}.calcrow label{font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:4px}.calcrow input{width:110px;padding:9px;border:1px solid var(--line2);border-radius:9px;font:inherit;background:var(--surface);color:var(--ink)}
+.fbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0 0 12px}.fbar button{font:inherit;font-size:13px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}.fbar button[aria-pressed=true]{background:var(--ink);color:var(--page)}.fbar .fcount{font-size:13px;color:var(--muted);margin-left:4px}
 .pricehead{font-size:22px;margin:0 0 10px}.pricehead .note{font-size:14px}
 .actionbar .ab-price{flex:0 0 auto;align-self:center;font-weight:700;font-size:15px}
 @media(max-width:760px){.actionbar{display:flex}}

@@ -41,7 +41,7 @@ export function generateContent(ctx) {
 <li>A listing whose only images are CGI renders, or a photo of the area rather than the property.</li>
 </ul>
 <h2>The road rule cost us a country</h2>
-<p>We researched Japan properly and published nothing. On the accessible Japanese coast, a public coastal road or a seawall runs between private plots and the water almost everywhere. The two strongest candidates we found were advertised as oceanfront and as beachfront, and both disclosed the coastal road in their own text, one of them in the same paragraph. Under this criterion they are rejections, so Japan has no listings here. We would rather cover 45 countries honestly than 46 with an asterisk.</p>
+<p>We researched Japan properly and published nothing. On the accessible Japanese coast, a public coastal road or a seawall runs between private plots and the water almost everywhere. The two strongest candidates we found were advertised as oceanfront and as beachfront, and both disclosed the coastal road in their own text, one of them in the same paragraph. Under this criterion they are rejections, so Japan has no listings here. We would rather cover ${countries.length} countries honestly than ${countries.length + 1} with an asterisk.</p>
 <h2>Everything else we check before a listing goes up</h2>
 <ul class="plain">
 <li>The link answers, and it still shows that listing rather than a search page.</li>
