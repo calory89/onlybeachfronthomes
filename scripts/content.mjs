@@ -192,6 +192,9 @@ ${qa.map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join("")}
        volume ranking produced eleven variations on Bulgaria, which is not
        a comparison anybody was looking for. */
     const WANTED = [
+      ["Barbados", "Antigua and Barbuda"], ["Barbados", "Dominican Republic"], ["Barbados", "Saint Lucia"],
+      ["Grenada", "Saint Lucia"], ["United Arab Emirates", "Cyprus"], ["United Arab Emirates", "Turkey"],
+      ["Spain", "Greece"], ["Cyprus", "Greece"], ["Spain", "Cyprus"], ["Portugal", "Greece"], ["Spain", "Italy"],
       ["Thailand", "Indonesia"], ["Thailand", "Vietnam"], ["Thailand", "Malaysia"],
       ["Indonesia", "Philippines"], ["Sri Lanka", "Thailand"],
       ["Spain", "Portugal"], ["Greece", "Turkey"], ["Italy", "Croatia"],
