@@ -158,7 +158,7 @@ ${recent.map(p => `<item>
 <pubDate>${new Date(p.added + "T09:00:00Z").toUTCString()}</pubDate>
 <description>${esc(`${p.flag} ${p.loc}, ${p.country}. ${money(p.usd)}. ${p.evid.slice(0, 220)}`)}</description>
 <category>${esc(p.country)}</category>
-<enclosure url="${SITE}/${p.img}" type="image/webp" length="0"/>
+<enclosure url="${SITE}/${p.img}" type="image/webp" length="${(() => { try { return fs.statSync(path.join(root, "public", p.img)).size } catch { return 0 } })()}"/>
 </item>`).join("\n")}
 </channel></rss>`;
     fs.writeFileSync(path.join(root, "public/feed.xml"), rss);
