@@ -1432,7 +1432,7 @@ function showCompare(){
     ["Bathrooms",p=>p.ba??"—"],["Built area",p=>area(p.built)],["Plot",p=>area(p.land)],
     ["Price per m²",p=>p.ppm?money(p.ppm):"—"],["Facilities",p=>`<b>${p.facN}</b>`],
     ["Foreign ownership",p=>`<span class="tag ${OWN[p.own][2]}">${OWN[p.own][0]} ${OWN[p.own][1]}</span>`],
-    ["Tenure",p=>esc(p.tenure)],["Seller",p=>p.seller==="developer"?"Developer":"Owner / agent"],
+    ["Tenure",p=>esc(p.tenure)],["Seller",p=>p.seller==="developer"?"Developer":(p.seller&&!/^(agent|owner)$/i.test(p.seller)?esc(p.seller):"Owner / agent")],
     ["Proof of frontage",p=>`<i style="font-size:12.5px">${esc(p.evid)}</i>`],
     ["Link",p=>`<a href="${p.url}" target="_blank" rel="noopener">${esc(p.src)} ↗</a>`]];
   openModal(`Comparing ${ps.length} beachfront homes`,`<div class="tw"><table><thead><tr><th></th>
@@ -1746,6 +1746,7 @@ function urlToFilters(){
   if(p.get("dist"))S.dist=p.get("dist");
   if(p.get("sort"))S.sort=p.get("sort");
   if(p.get("page"))S.page=Math.max(1,+p.get("page")||1);
+  if(p.get("cmp")){p.get("cmp").split(",").map(Number).filter(i=>INVENTORY.some(x=>x.id===i)).slice(0,4).forEach(i=>S.cmp.add(i));if(S.cmp.size>1)setTimeout(()=>{try{renderCmp();showCompare()}catch(e){}},300)}
   const set=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null)e.value=v};
   set("fMin",S.f.min);set("fMax",S.f.max);set("q",S.f.q);set("fRegion",S.f.region);
   set("fCountry",S.f.country);set("fType",S.f.type);set("fBeds",S.f.beds);
