@@ -54,6 +54,50 @@ for (const [id, o] of Object.entries(OVERRIDES)) {
 }
 if (dropped) console.log(`retired: ${dropped} listing(s) withheld by data/retired.json`);
 
+/* data/additions.json is how a listing joins the index now. src/data.js is
+   224 KB and every byte of it has to travel to get edited, so a new country
+   used to mean moving the whole file. An addition is a listing in the same
+   shape, plus a photo_url for scripts/fetchimg.py, and it is held back until
+   its photograph is actually in public/img. That ordering is deliberate: a
+   listing with no photo is not published here, and a build that cannot find
+   one should wait for the next build rather than refuse this one. */
+const ADDITIONS = readJSON("data/additions.json") || [];
+const NEW_REJECTIONS = readJSON("data/rejections.json") || [];
+if (NEW_REJECTIONS.length) {
+  /* The published rejections are the argument for the rest of the index, so
+     research that ends in a no has to be able to reach the site too, not only
+     research that ends in a yes. Same reason additions live in their own file. */
+  for (const r of NEW_REJECTIONS) {
+    for (const k of ["p", "price", "why"]) {
+      if (!r[k]) { console.error(`rejection ${JSON.stringify(r).slice(0, 60)}: ${k} is missing`); process.exit(1) }
+    }
+    REJECTED.push(r);
+  }
+  console.log(`rejections: ${NEW_REJECTIONS.length} added from data/rejections.json`);
+}
+{
+  const have = new Set(INVENTORY.map(p => p.id));
+  const floor = Math.min(...INVENTORY.map(p => p.usd));
+  const held = [];
+  for (const a of ADDITIONS) {
+    const say = `addition ${a.id} (${a.name || "unnamed"})`;
+    if (!a.id || have.has(a.id)) { console.error(`${say}: id is missing or already in the inventory`); process.exit(1) }
+    for (const k of ["name", "country", "region", "loc", "usd", "type", "url", "src", "evid", "img", "own", "added"]) {
+      if (a[k] === undefined || a[k] === "") { console.error(`${say}: ${k} is missing`); process.exit(1) }
+    }
+    if (!/^https?:\/\//.test(a.url)) { console.error(`${say}: url is not a real external link`); process.exit(1) }
+    if (a.usd < floor) { console.error(`${say}: $${a.usd} is below the floor of $${floor}`); process.exit(1) }
+    if (!fs.existsSync(path.join(root, "public", a.img))) { held.push(a.id); continue }
+    const { photo_url, lat, lon, ...listing } = a;
+    if (lat != null && lon != null) COORDS.byId[a.id] = { lat, lon };
+    INVENTORY.push(listing);
+    have.add(a.id);
+  }
+  const live = ADDITIONS.length - held.length;
+  if (live) console.log(`additions: ${live} listing(s) joined from data/additions.json`);
+  if (held.length) console.log(`additions: ${held.length} waiting for a photograph (ids ${held.join(", ")}), run scripts/fetchimg.py`);
+}
+
 /* The same no-em-dash rule, applied to the research fields in src/data.js and
    to the inventory, before the data is serialised into the application, so the
    search and the static pages say the same thing. Done to the loaded data and
