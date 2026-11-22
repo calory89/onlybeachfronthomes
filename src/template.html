@@ -1063,8 +1063,12 @@ function renderActive(){
 }
 
 /* ══════════ detail drawer ══════════ */
+/* the static page for a listing, built exactly like scripts/lib.mjs listingPath */
+function slugP(x){return String(x==null?"":x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,70)}
+function pagePath(p){return "/home/"+slugP(p.country)+"/"+slugP(p.name)+"-"+p.id+"/"}
 function openDetail(id){
   const p=INVENTORY.find(x=>x.id===id);if(!p)return;
+  const staticPath=pagePath(p);
   if(!S.recent.includes(id)){S.recent.unshift(id);S.recent=S.recent.slice(0,12)}
   const [ic,lab,cls]=OWN[p.own];
   const sim=pool().filter(x=>x.id!==p.id&&(x.country===p.country||Math.abs(x.usd-p.usd)/p.usd<.22)).slice(0,3);
@@ -1134,7 +1138,7 @@ function openDetail(id){
     <div class="blk"><h4>Proof of beach frontage</h4><div class="quote">${esc(p.evid)}</div>
       <p style="margin:10px 0 0"><a href="${staticPath}">Open the full page for this property</a> <span style="color:var(--muted)">: costs, ownership, the shoreline check and what we could not confirm</span></p></div>
     ${p.hideTenure?"":`<div class="blk"><h4>Tenure</h4><p>${esc(p.tenure)}</p></div>
-    <div class="blk"><h4>Can a foreigner own it?</h4><p>${esc(p.ownNote)}</p></div>`}
+    <div class="blk"><h4>Can a foreigner own it?</h4><p>${esc(p.ownNote||(typeof OWNNOTES!=='undefined'&&OWNNOTES[p.country])||'')}</p></div>`}
     ${p.dossier?`<div class="blk"><h4>Facilities — ${p.facN}, by category</h4>
       <p style="margin-bottom:16px">The estate's <i>One Hundred Facilities Dossier</i> (July 2026), in full — nine categories, one hundred facilities, each assigned to a delivery tranche.</p>
       <div id="dossier"></div>
@@ -1147,7 +1151,7 @@ function openDetail(id){
     </div>
     <div class="ctaBar"><a class="ctaBig" style="width:100%" href="${p.url}" target="_blank" rel="noopener">
       See this property ↗</a></div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:22px">Source: ${esc(p.src)} · added by ${esc(p.by)} · last checked ${esc(p.added)}</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:22px">Source: ${esc(p.src)} · added by ${esc(p.by||'Editorial research')} · last checked ${esc(p.added)}</div>
     ${sim.length?`<h4 style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:11px">Similar beachfront homes</h4>
       ${sim.map(x=>`<div class="srow" data-id="${x.id}" style="cursor:pointer"><span style="font-size:22px">${x.flag}</span>
         <div class="m"><b>${money(x.usd)}</b> — ${esc(x.name)}<div>${esc(x.loc)}, ${esc(x.country)} · ${x.facN} facilities</div></div>
@@ -2055,7 +2059,7 @@ window.openDetail=function(id,skipHash){
     const h="#/home/"+p.id+"-"+slug(p.name);
     /* the listing also has a real page, with the evidence, the costs and the
        ownership position written out; the drawer is a preview of it */
-    const staticPath="/home/"+slug(p.country)+"/"+slug(p.name)+"-"+p.id+"/";
+    const staticPath=pagePath(p);
     if(location.hash!==h)history.pushState({pid:p.id},"",location.pathname+location.search+h);
   }
   document.title=p.name+" — "+money(p.usd)+" · OnlyBeachfrontHomes";

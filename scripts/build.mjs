@@ -126,8 +126,17 @@ let dataOut;
   const nextConst = data.indexOf("\nconst ", i0 + head0.length);
   const close0 = data.lastIndexOf("];", nextConst > -1 ? nextConst : data.length);
   if (i0 < 0 || close0 < 0) { console.error("cannot find the INVENTORY array in src/data.js"); process.exit(1) }
+  /* The home page is the one budget that keeps tightening as listings grow
+     (600 KB raw). The foreign-ownership note is the same sentence for most of
+     a country, so it ships once per country and the listing only carries its
+     own when it differs; "Editorial research" is the default author. */
+  const byC = {};
+  for (const p of INVENTORY) if (p.ownNote) (byC[p.country] = byC[p.country] || {})[p.ownNote] = ((byC[p.country] || {})[p.ownNote] || 0) + 1;
+  const OWNNOTES = {};
+  for (const [c, m] of Object.entries(byC)) OWNNOTES[c] = Object.entries(m).sort((a, b) => b[1] - a[1])[0][0];
+  const slim = p => { const q = { ...p }; if (q.ownNote && q.ownNote === OWNNOTES[q.country]) delete q.ownNote; if (q.by === "Editorial research") delete q.by; return q; };
   dataOut = data.slice(0, i0 + head0.length) + "[\n" +
-    INVENTORY.map(p => JSON.stringify(p)).join(",\n") + "\n" + data.slice(close0);
+    INVENTORY.map(p => JSON.stringify(slim(p))).join(",\n") + "\n];\nconst OWNNOTES = " + JSON.stringify(OWNNOTES) + data.slice(close0 + 1);
 }
 
 const n = INVENTORY.length;
