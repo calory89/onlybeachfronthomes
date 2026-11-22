@@ -1,0 +1,27 @@
+[
+ {
+  "p": "Brand new semi-detached villa, Vera Playa, Almería, Spain",
+  "price": "EUR 370,000",
+  "why": "Marketed as a “beachfront complex”, but the listing's own key features state the distance from the sea as 10 m, and the page adds that the property is legally classified for tourist use rather than residential"
+ },
+ {
+  "p": "Ground-floor apartments, Pulpí, Costa de Almería, Spain",
+  "price": "EUR 396,000",
+  "why": "The description says “These apartments are located at first line to the beach” and then, in the same text, “located very close to the beach”. Two claims that cannot both be the boundary"
+ },
+ {
+  "p": "First-floor seafront apartment, Glyfada, Athens, Greece",
+  "price": "EUR 2,300,000",
+  "why": "Tagged seafront, but the description claims only “an unobstructed and permanent view of the sea”. A view is not a frontage"
+ },
+ {
+  "p": "One and two-bedroom apartments with “private beach”, Vera Playa, Spain",
+  "price": "EUR 180,000",
+  "why": "The title promises a private beach; the description gives the distance as approximately 0.05 km from the beach"
+ },
+ {
+  "p": "First-line manor villa, Arenella, Syracuse, Sicily",
+  "price": "EUR 700,000",
+  "why": "Advertised as an “early 1970s first-line waterfront manor villa”, but the same description says it “fronts 3 streets”, and not one of the three published photographs shows the sea"
+ }
+]
