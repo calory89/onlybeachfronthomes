@@ -89,7 +89,7 @@ else {
       survive, so the build refuses an empty one and warns on a weak one. */
 if (invMatch) {
   const inv2 = JSON.parse(invMatch[1]);
-  const BOUNDARY = /(on the (?:beach|sand|shore|water)|direct (?:beach|sea|private beach) access|first-line|beach[ -]?front|ocean[ -]?front|sea[ -]?front|water[ -]?front|direct[a-z,]*\s+(?:and\s+)?(?:exclusive\s+)?(?:private\s+)?access|direct(?:ly)? (?:on|onto)|access to the (?:beach|sea|shore|water)|first (?:line|row)|front ?line|1st line|absolute beach|private beach|own beach|edge of the (?:sea|water)|water'?s edge|beside the (?:sea|mediterranean|ocean)|opens onto the|gate (?:to|onto|leads)|steps (?:lead|descend|down) to the (?:beach|sea)|stretches from .{0,40}to .{0,30}(?:beach|sea|shore)|pie de playa|primera l\u00ednea|p[\u00e9e] na areia|frente total ao mar|fronte mare|sulla spiaggia|prima linie|denize s[\u0131i]f[\u0131i]r|pieds dans l'eau|prvi red|f\u00f8rste r\u00e6kke|forste raekke|direkt am strand|aan het strand|pied dans l|in front of the (?:beach|sea)|on the golden sand|(?:sea|beach) frontage|metres frontage|met(?:re|er)s of seaside|beira mar|hemen \u00f6n\u00fcnde|next to the sandy beach|\u043f\u0435\u0440\u0432\u043e\u0439 \u043b\u0438\u043d\u0438\u0438|strandlinje|helt nede ved sj\u00f8en|egen sandstrand|on [A-Z][a-z]+ beach|straight to the (?:soft )?(?:white )?sands?)/i;
+  const BOUNDARY = /(on the (?:beach|sand|shore|water)|direct (?:beach|sea|private beach) access|first-line|beach[ -]?front|ocean[ -]?front|sea[ -]?front|water[ -]?front|direct[a-z,]*\s+(?:and\s+)?(?:exclusive\s+)?(?:private\s+)?access|direct(?:ly)? (?:on|onto)|access to the (?:beach|sea|shore|water)|first (?:line|row)|front ?line|1st line|absolute beach|private beach|own beach|edge of the (?:sea|water)|water'?s edge|beside the (?:sea|mediterranean|ocean)|opens onto the|gate (?:to|onto|leads)|steps (?:lead|descend|down) to the (?:beach|sea)|stretches from .{0,40}to .{0,30}(?:beach|sea|shore)|pie de playa|primera l\u00ednea|p[\u00e9e] na areia|frente total ao mar|fronte mare|sulla spiaggia|prima linie|malul mării|direct pe plaj|acces direct la plaj|първа линия|на брега на морето|на плажа|primeira linha|1ª linha|frente ?(?:ao |de )?mar|em frente [àa] praia|denize s[\u0131i]f[\u0131i]r|pieds dans l'eau|prvi red|f\u00f8rste r\u00e6kke|forste raekke|direkt am strand|aan het strand|pied dans l|in front of the (?:beach|sea)|on the golden sand|(?:sea|beach) frontage|metres frontage|met(?:re|er)s of seaside|beira mar|hemen \u00f6n\u00fcnde|next to the sandy beach|\u043f\u0435\u0440\u0432\u043e\u0439 \u043b\u0438\u043d\u0438\u0438|strandlinje|helt nede ved sj\u00f8en|egen sandstrand|on [A-Z][a-z]+ beach|straight to the (?:soft )?(?:white )?sands?)/i;
   const BETWEEN = /(promenade|boardwalk|coastal path|cycle path|coastal road|main road|railway|seawall|malec\u00f3n|paseo mar\u00edtimo)/i;
   const thin = inv2.filter(p => (p.evid || "").trim().length < 20);
   if (thin.length) fail.push(`${thin.length} listing(s) have no usable evidence quote: ${thin.map(p => p.id).join(", ")}`);
@@ -365,11 +365,23 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
     if (!locs.length) fail2.push(`${sm} is empty`);
   }
 
-  /* 11 — a page budget, so the site does not quietly get heavy */
+  /* 11 — a page budget, so the site does not quietly get heavy.
+     The app page carries the whole inventory inline, so a flat ceiling turns
+     into a cap on how many homes the index may hold, which is the wrong thing
+     to cap. It is budgeted per listing instead, which still catches bloat: a
+     field that doubles in size shows up immediately. The absolute cap is there
+     because at some point the answer stops being a smaller record and starts
+     being fetching the inventory instead of inlining it. */
+  const PER_LISTING = 1900;
+  const HARD_CAP = 900 * 1024;
+  const inlined = JSON.parse(invM2[1]);
+  const appBudget = Math.min(HARD_CAP, Math.max(600 * 1024, inlined.length * PER_LISTING));
   const over = pages
     .map(f => [f.replace(pub, ""), fs.statSync(f).size])
-    .filter(([f, s]) => f === "/index.html" ? s > 600 * 1024 : s > 160 * 1024);
-  if (over.length) fail2.push(`page budget exceeded: ${over.map(([f, s]) => `${f} ${(s / 1024).toFixed(0)}KB`).join(", ")}`);
+    .filter(([f, s]) => f === "/index.html" ? s > appBudget : s > 160 * 1024);
+  if (over.length) fail2.push(`page budget exceeded: ${over.map(([f, s]) => `${f} ${(s / 1024).toFixed(0)}KB`).join(", ")} (app budget ${(appBudget / 1024).toFixed(0)}KB for ${inlined.length} listings)`);
+  const perListing = Math.round(fs.statSync(path.join(pub, "index.html")).size / Math.max(1, inlined.length));
+  console.log(`app page: ${perListing} bytes a listing against a ${PER_LISTING} byte budget, ${inlined.length} listings inline`);
 
   /* 12 — the open dataset and the feed have to be valid */
   try { JSON.parse(fs.readFileSync(path.join(pub, "listings.json"), "utf8")) }
