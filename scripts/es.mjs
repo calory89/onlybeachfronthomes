@@ -2,7 +2,7 @@
    versión inglesa: la frase del vendedor se queda en su idioma original,
    porque es la prueba, y todo lo demás está escrito en español. */
 import { esc, slug, OWN, TYPES, BANDS, bandOf, typeOf, countryPath, listingPath, regionPath, bandPath, typePath, SITE, BRAND } from "./lib.mjs";
-import { layout, breadcrumbLD } from "./pages.mjs";
+import { layout, breadcrumbLD, COASTS, coastPath, COAST_ES } from "./pages.mjs";
 import { ES, esCountry, esRegion, esCountryPath, esRegionPath, esBandPath, esTypePath, esListingPath, WRITTEN } from "./i18n.mjs";
 
 const eur = n => Number(n).toLocaleString("es-ES");
@@ -159,6 +159,38 @@ ${(() => {
     });
   }
 
+  /* ── costas: la misma agrupación que la versión inglesa, con hreflang ── */
+  {
+    const NOM = COAST_ES;
+    const live = COASTS.map(([n, c, rx]) => [n, c, inv.filter(p => p.country === c && rx.test(p.loc + " " + p.name)).sort((a, b) => a.usd - b.usd)]).filter(x => x[2].length >= 3);
+    for (const [n, c, list] of live) {
+      const url = `/es/costa/${slug(NOM[n] || n)}/`, en = coastPath(n), nm = NOM[n] || n;
+      page(url, {
+        title: `Primera línea de playa en venta en ${nm}: ${list.length} casas`,
+        desc: `${list.length} casas en primera línea en ${nm} (${esCountry(c)}), desde ${usd(list[0].usd)}. Cada una cita la frase del vendedor que la pone en la playa.`,
+        crumbs: [H, [esCountryPath(c), esCountry(c)], [url, nm]], image: "/" + list[0].img,
+        alt: [{ lang: "es", href: url }, { lang: "en", href: en }],
+        body: `<h1>Primera línea de playa en ${esc(nm)}</h1>
+<p class="lead">${list[0].flag} ${list.length} casas verificadas en ${esc(nm)}, de ${usd(list[0].usd)} a ${usd(list[list.length - 1].usd)}.</p>
+<p><a href="${esCountryPath(c)}">Todo ${esc(esCountry(c))}</a> · <a href="/es/costa/">Todas las costas</a></p>
+<h2>Las ${list.length}, de la más barata a la más cara</h2>
+${gridEs(list)}`,
+        jsonld: [breadcrumbLD([H, [esCountryPath(c), esCountry(c)], [url, nm]])],
+      });
+    }
+    page("/es/costa/", {
+      title: `Primera línea de playa por costa`,
+      desc: `${live.length} costas donde tenemos al menos tres casas verificadas en primera línea.`,
+      crumbs: [H, ["/es/costa/", "Costas"]],
+      alt: [{ lang: "es", href: "/es/costa/" }, { lang: "en", href: "/coast/" }],
+      body: `<h1>Primera línea de playa por costa</h1>
+<div class="tbl"><table class="sortable"><thead><tr><th>Costa</th><th>País</th><th>Casas</th><th>Desde</th></tr></thead><tbody>
+${live.sort((a, b) => b[2].length - a[2].length).map(([n, c, l]) => `<tr><td><a href="/es/costa/${slug(NOM[n] || n)}/">${esc(NOM[n] || n)}</a></td><td>${l[0].flag} ${esc(esCountry(c))}</td><td>${l.length}</td><td data-v="${l[0].usd}">${usd(l[0].usd)}</td></tr>`).join("")}
+</tbody></table></div>`,
+      jsonld: [breadcrumbLD([H, ["/es/costa/", "Costas"]])],
+    });
+  }
+
   /* ── regiones, precios y tipos ── */
   for (const r of regions) {
     const list = ctx.byRegion(r), url = esRegionPath(r);
@@ -291,6 +323,9 @@ ${p.tenure ? `<h2>Título y tenencia</h2><p>${esc(p.tenure)}</p>` : ""}
 ${rule ? `<h2 id="propiedad">¿Puede comprarla un extranjero?</h2><p>${ownChip(p.own)}</p><p>${esc(ES.own[p.country] || rule[3])}</p>` : ""}
 ${p.note ? `<div class="card"><h3 style="margin-top:0">Lo que no hemos podido confirmar</h3><p style="margin:0">${esc(p.note)}</p></div>` : ""}
 ${co && cesc ? `<h2 id="gastos">Lo que se paga por encima del precio</h2><p>En ${esc(esCountry(p.country))} un comprador extranjero debe contar con un <strong>${co.lo}% a ${co.hi}%</strong> del precio en gastos, que sobre ${usd(p.usd)} son entre ${usd(Math.round(p.usd * co.lo / 100))} y ${usd(Math.round(p.usd * co.hi / 100))}.</p><ul class="plain">${cesc.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul><p class="note">Recurrente: ${esc(cesc.annual)}</p>` : ""}
+${co ? `<h3 id="calculo">Lo que le cuesta, con hipoteca</h3><div class="card calc" data-price="${p.usd}" data-lo="${co.lo}" data-hi="${co.hi}" data-es="1">
+<div class="calcrow"><label>Entrada % <input type="number" name="dep" value="30" min="0" max="100" inputmode="decimal"></label><label>Interés % <input type="number" name="rate" value="4.5" min="0" max="20" step="0.1" inputmode="decimal"></label><label>Años <input type="number" name="yrs" value="20" min="1" max="40" inputmode="numeric"></label></div>
+<p class="calcout" aria-live="polite"></p><p class="note" style="margin:0">Gastos de compra al punto medio entre el ${co.lo} y el ${co.hi}%. A un comprador extranjero el banco suele pedirle entre un 30 y un 50% de entrada; esto es aritmética, no una oferta.</p></div>` : ""}
 ${(p.fac || []).length ? `<h2>Lo que menciona el anuncio</h2><ul class="cols">${p.fac.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
 ${lc && (lc.state === "gone" || lc.state === "error") ? `<div class="card"><h3 style="margin-top:0">Este anuncio ya no está</h3><p style="margin:0">Nuestra comprobación diaria no encontró el anuncio del vendedor el ${esc(lc.at)}. La última vez que se confirmó vivo fue el ${esc(lc.last_live || p.added)}. <a href="${esCountryPath(p.country)}">Vea qué más hay en esa costa.</a></p></div>` : (lc && lc.last_live ? `<p class="note">Página del vendedor confirmada viva el ${esc(lc.last_live)} por una comprobación automática que corre cada mañana.</p>` : "")}
 ${hist.length > 1 ? `<h2>Historial de precio</h2><div class="tbl"><table class="sortable"><thead><tr><th>Registrado</th><th>Precio</th></tr></thead><tbody>${hist.slice().reverse().map(h => `<tr><td>${esc(h.on)}</td><td>${usd(h.usd)}</td></tr>`).join("")}</tbody></table></div>` : ""}

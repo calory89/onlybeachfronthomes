@@ -50,7 +50,9 @@ const COASTS = [
     ["Cabarete", "Dominican Republic", /cabarete/i],
     ["Punta Cana and Cap Cana", "Dominican Republic", /punta cana|cap cana|b[aá]varo|juanillo|los corales/i],
   ];
+const COAST_ES = { "Costa del Sol": "Costa del Sol", "Costa Blanca": "Costa Blanca", "Mallorca": "Mallorca", "Corfu": "Corfú", "Crete": "Creta", "The Cyclades": "Las Cícladas", "Sardinia": "Cerdeña", "Sicily": "Sicilia", "The Algarve": "El Algarve", "Bay of Kotor": "Bahía de Kotor", "Budva Riviera": "Riviera de Budva", "Paphos coast": "Costa de Pafos", "Ayia Napa and Protaras": "Ayia Napa y Protaras", "Limassol": "Limasol", "Koh Samui": "Koh Samui", "Phuket and Phang Nga": "Phuket y Phang Nga", "Sal": "Isla de Sal", "Barbados West Coast": "Costa oeste de Barbados", "Barbados South Coast": "Costa sur de Barbados", "Hurghada": "Hurgada", "Sunny Beach and Nessebar": "Sunny Beach y Nesebar", "Cabarete": "Cabarete", "Punta Cana and Cap Cana": "Punta Cana y Cap Cana" };
 const coastPath = n => `/coast/${slug(n)}/`;
+const coastPathEs = n => `/es/costa/${slug(COAST_ES[n] || n)}/`;
 const coastsFor = (inv, country) => COASTS.filter(([n, c, rx]) => c === country && inv.filter(p => p.country === c && rx.test(p.loc + " " + p.name)).length >= 3).map(x => x[0]);
 function layout({ title, desc, canonical, body, jsonld = [], crumbs = [], image, noindex = false, alt = [], lang = "en", nav = NAV, footer, preload }) {
   const og = image ? (image.startsWith("http") ? image : SITE + image) : SITE + "/img/social.jpg";
@@ -147,7 +149,7 @@ document.addEventListener('click',function(e){
     function f(n){return '$'+Math.round(n).toLocaleString('en-US')}
     function run(){var d=+c.querySelector('[name=dep]').value/100,r=+c.querySelector('[name=rate]').value/1200,n=+c.querySelector('[name=yrs]').value*12;
       var loan=P*(1-d),pay=r?loan*r/(1-Math.pow(1+r,-n)):loan/n,cash=P*d+P*mid;
-      o.innerHTML='Cash on completion about <strong>'+f(cash)+'</strong> (deposit plus purchase costs). Loan '+f(loan)+', about <strong>'+f(pay)+' a month</strong> over '+(n/12)+' years.'}
+      o.innerHTML=c.dataset.es?('Al firmar necesita unos <strong>'+f(cash)+'</strong> (entrada más gastos). Préstamo de '+f(loan)+', unos <strong>'+f(pay)+' al mes</strong> durante '+(n/12)+' años.'):('Cash on completion about <strong>'+f(cash)+'</strong> (deposit plus purchase costs). Loan '+f(loan)+', about <strong>'+f(pay)+' a month</strong> over '+(n/12)+' years.')}
     c.addEventListener('input',run);run();
   });
   document.querySelectorAll('[data-filter-grid]').forEach(function(bar){
@@ -671,6 +673,7 @@ ${grid(list)}`}`,
       title: `Beachfront property for sale on ${name} (${list.length}) | ${BRAND}`,
       desc: `${list.length} beachfront homes on ${name}, ${country}, from ${money(v[0])}. Each one quotes the seller's own words putting it on the shore.`,
       canonical: url, crumbs, image: "/" + list[0].img,
+      alt: [{ lang: "en", href: url }, { lang: "es", href: coastPathEs(name) }],
       body: `<h1>Beachfront property on ${esc(name)}</h1>
 <p class="lead">${list[0].flag} ${list.length} homes we have verified on ${esc(name)}, from ${money(v[0])} to ${money(v[v.length - 1])}, median ${money(mid)}. Every one quotes the seller's own sentence that puts it on the beach.</p>
 <p><a href="${countryPath(country)}">Everything in ${esc(country)}</a> · <a href="/map/">The map</a> · <a href="/costs/">What you pay on top</a></p>
@@ -687,6 +690,7 @@ ${grid(list)}
       title: `Beachfront property by stretch of coast | ${BRAND}`,
       desc: `${live.length} stretches of coast where we hold at least three verified beachfront homes, from the Costa del Sol to Koh Samui.`,
       canonical: "/coast/", crumbs: [["/", "Home"], ["/coast/", "Coasts"]],
+      alt: [{ lang: "en", href: "/coast/" }, { lang: "es", href: "/es/costa/" }],
       body: `<h1>Beachfront property by stretch of coast</h1>
 <p class="lead">Where we hold at least three verified homes on the same coast. Countries are on <a href="/countries/">their own page</a>.</p>
 <div class="tbl"><table class="sortable"><thead><tr><th>Coast</th><th>Country</th><th>Homes</th><th>From</th></tr></thead><tbody>
@@ -834,4 +838,4 @@ ${col("Most to choose from", deep.map(r => `<li><a href="${countryPath(r.c)}">${
   return { out, inv, countries, regions, cheapest, layout, breadcrumbLD, grid, write, byCountry, byRegion };
 }
 
-export { layout, breadcrumbLD, tile, grid };
+export { layout, breadcrumbLD, tile, grid, COASTS, coastPath, COAST_ES };
