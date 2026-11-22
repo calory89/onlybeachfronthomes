@@ -114,6 +114,85 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
     if (left) fail2.push(`${f.replace(pub, "")} still has ${[...new Set(left)].join(", ")}`);
   }
 
+  /* 7b — the quality gates that 549 pages make impossible to eyeball.
+     Each one of these is a mistake we could otherwise ship to every page at
+     once and not notice for months, which is exactly what happened to the
+     head counts. A warning is for something a human should look at; a
+     refusal is for something no visitor should ever see. */
+  {
+    const titles = new Map(), descs = new Map();
+    const rel = f => f.replace(pub, "") || "/";
+    for (const f of pages) {
+      const h = fs.readFileSync(f, "utf8");
+      const where = rel(f);
+      const noindex = /name="robots" content="noindex/.test(h);
+
+      /* leaked values: the quiet ones. "undefined" in a sentence is the kind
+         of thing a reader notices and we do not. */
+      const leak = h.match(/>\s*(undefined|null|NaN|\[object Object\])\s*</g);
+      if (leak) fail2.push(`${where} renders ${[...new Set(leak.map(x => x.replace(/[><\s]/g, "")))].join(", ")}`);
+      if (/\$\{[a-zA-Z_.]/.test(h.replace(/<script[\s\S]*?<\/script>/g, ""))) fail2.push(`${where} has an unevaluated template expression in its markup`);
+
+      /* structure */
+      /* The application at / is hand-built and puts its h1 in a hero band
+         above <main>, so it is checked as a whole document instead. */
+      const isApp = where === "/index.html";
+      /* Markup inside a script is a string, not a heading or an image, so it
+         is stripped before anything here looks at structure. */
+      const noJs = x => x.replace(/<script[\s\S]*?<\/script>/g, "");
+      const main = noJs(isApp ? h.replace(/<footer[\s\S]*?<\/footer>/g, "") : (h.match(/<main\b[\s\S]*?<\/main>/) || [h])[0]);
+      const h1 = main.match(/<h1[\s>]/g) || [];
+      if (h1.length !== 1) fail2.push(`${where} has ${h1.length} <h1> elements, it needs exactly one`);
+      const levels = isApp ? [] : [...main.matchAll(/<h([1-6])[\s>]/g)].map(m => +m[1]);
+      for (let i = 1; i < levels.length; i++) {
+        if (levels[i] - levels[i - 1] > 1) {
+          fail2.push(`${where} jumps from h${levels[i - 1]} to h${levels[i]}, which breaks the outline for a screen reader`);
+          break;
+        }
+      }
+
+      /* images: an image with no alt is invisible to anyone not looking at it */
+      for (const tag of noJs(h).match(/<img\b[^>]*>/g) || []) {
+        if (/aria-hidden="true"/.test(tag)) continue;
+        /* alt="" is the correct markup for a decorative image, so only a
+           missing attribute is a fault. */
+        if (!/\salt="/.test(tag)) fail2.push(`${where} has an <img> with no alt attribute`);
+      }
+
+      /* head */
+      const t = (h.match(/<title>([^<]*)<\/title>/) || [])[1];
+      const d = (h.match(/<meta name="description" content="([^"]*)"/) || [])[1];
+      if (!t) fail2.push(`${where} has no <title>`);
+      if (!d) fail2.push(`${where} has no meta description`);
+      if (!/<html lang="[a-z]{2}"/.test(h)) fail2.push(`${where} has no lang on <html>`);
+      const canon = (h.match(/<link rel="canonical" href="([^"]*)"/) || [])[1];
+      if (!canon) fail2.push(`${where} has no canonical`);
+      else if (!canon.startsWith("https://onlybeachfronthomes.com")) fail2.push(`${where} has a canonical that is not absolute: ${canon}`);
+      if (t && d && !noindex) {
+        if (t.length > 75) warn.push(`title is ${t.length} characters on ${where}, Google will cut it`);
+        if (d.length < 50 || d.length > 185) warn.push(`meta description is ${d.length} characters on ${where}`);
+        if (titles.has(t)) fail2.push(`${where} and ${titles.get(t)} share the title "${t.slice(0, 60)}"`);
+        else titles.set(t, where);
+        if (descs.has(d)) fail2.push(`${where} and ${descs.get(d)} share a meta description`);
+        else descs.set(d, where);
+      }
+
+      /* an outbound link without noopener hands the seller's page a handle on
+         ours. Every one of these points at a stranger's site. */
+      for (const tag of noJs(h).match(/<a\b[^>]*target="_blank"[^>]*>/g) || []) {
+        if (!/rel="[^"]*noopener/.test(tag)) fail2.push(`${where} opens a new tab without rel=noopener`);
+      }
+    }
+
+    /* the files the pages promise */
+    for (const [f, kind] of [["site.webmanifest", "json"], ["listings.json", "json"], ["map.json", "json"], ["opensearch.xml", "xml"], ["humans.txt", "txt"], ["rejected.csv", "txt"], [".well-known/security.txt", "txt"]]) {
+      const full = path.join(pub, f);
+      if (!fs.existsSync(full)) { fail2.push(`${f} was not written, but pages link to it`); continue }
+      if (kind === "json") { try { JSON.parse(fs.readFileSync(full, "utf8")) } catch (e) { fail2.push(`${f} is not valid JSON: ${e.message}`) } }
+      if (kind === "xml" && !/^<\?xml/.test(fs.readFileSync(full, "utf8"))) fail2.push(`${f} is not XML`);
+    }
+  }
+
   /* 8 — every internal link has to resolve to a file we actually wrote */
   const broken = new Map();
   for (const f of pages) {

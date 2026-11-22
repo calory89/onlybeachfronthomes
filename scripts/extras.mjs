@@ -145,9 +145,46 @@ ${recent.map(p => `<item>
 <guid isPermaLink="true">${SITE}${listingPath(p)}</guid>
 <pubDate>${new Date(p.added + "T09:00:00Z").toUTCString()}</pubDate>
 <description>${esc(`${p.flag} ${p.loc}, ${p.country}. ${money(p.usd)}. ${p.evid.slice(0, 220)}`)}</description>
+<category>${esc(p.country)}</category>
+<enclosure url="${SITE}/${p.img}" type="image/webp" length="0"/>
 </item>`).join("\n")}
 </channel></rss>`;
     fs.writeFileSync(path.join(root, "public/feed.xml"), rss);
+  }
+
+  /* ── the small files a site is expected to serve ── */
+  {
+    fs.writeFileSync(path.join(root, "public/site.webmanifest"), JSON.stringify({
+      name: BRAND, short_name: "Beachfront", start_url: "/", display: "browser",
+      background_color: "#f7f6f3", theme_color: "#08213f",
+      description: "An index of property that is actually on the beach.",
+      icons: [{ src: "/img/social.jpg", sizes: "1200x630", type: "image/jpeg" }],
+    }));
+
+    /* A browser search plugin costs nothing and puts the index one keystroke
+       away for anyone who uses it twice. */
+    fs.writeFileSync(path.join(root, "public/opensearch.xml"), `<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+<ShortName>Beachfront</ShortName>
+<Description>Search ${inv.length} verified beachfront properties</Description>
+<InputEncoding>UTF-8</InputEncoding>
+<Url type="text/html" method="get" template="${SITE}/?q={searchTerms}"/>
+</OpenSearchDescription>`);
+
+    fs.mkdirSync(path.join(root, "public/.well-known"), { recursive: true });
+    const year = new Date().getFullYear() + 1;
+    fs.writeFileSync(path.join(root, "public/.well-known/security.txt"),
+      `Contact: mailto:hello@onlybeachfronthomes.com\nExpires: ${year}-01-01T00:00:00.000Z\nPreferred-Languages: en, es\nCanonical: ${SITE}/.well-known/security.txt\n`);
+
+    fs.writeFileSync(path.join(root, "public/humans.txt"),
+      `/* the index */\nListings: ${inv.length}\nCountries: ${countries.length}\nRejections published: ${(ctx.REJECTED || []).length}\nCheapest proven beachfront: ${money(cheapest)}\nMethod: ${SITE}/methodology/\nCriterion: ${SITE}/beachfront-criteria/\nBuilt: ${new Date().toISOString().slice(0, 10)}\n`);
+
+    /* The rejections as data. An index that publishes its refusals should let
+       someone else check them without scraping a table out of a page. */
+    const q = v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
+    const rej = (ctx.REJECTED || []).map(r => [r.p, r.price, r.why].map(q).join(","));
+    fs.writeFileSync(path.join(root, "public/rejected.csv"),
+      ["property,asking_price,why_it_is_not_listed", ...rej].join("\n") + "\n");
   }
 
   /* ── sitemaps: one index, two children ── */
@@ -160,7 +197,18 @@ ${recent.map(p => `<item>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${items.map(o => `<url><loc>${SITE}${o.loc}</loc><lastmod>${o.lastmod || today}</lastmod></url>`).join("\n")}
 </urlset>`;
-    fs.writeFileSync(path.join(root, "public/sitemap-homes.xml"), urlset(homes));
+    /* The listing sitemap carries the photograph as well. Every one of these
+       images is a real picture from the seller's page, which is the only kind
+       this index publishes, so there is no reason to keep them out of search. */
+    const byLoc = new Map(inv.map(p => [listingPath(p), p]));
+    const homesXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${homes.map(o => {
+      const p = byLoc.get(o.loc);
+      return `<url><loc>${SITE}${o.loc}</loc><lastmod>${o.lastmod || today}</lastmod>${p ? `<image:image><image:loc>${SITE}/${p.img}</image:loc><image:title>${esc(p.name)}</image:title></image:image>` : ""}</url>`;
+    }).join("\n")}
+</urlset>`;
+    fs.writeFileSync(path.join(root, "public/sitemap-homes.xml"), homesXml);
     fs.writeFileSync(path.join(root, "public/sitemap-es.xml"), urlset(spanish));
     fs.writeFileSync(path.join(root, "public/sitemap-pages.xml"), urlset([{ loc: "/", lastmod: today }, ...pages]));
     fs.writeFileSync(path.join(root, "public/sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>

@@ -544,6 +544,254 @@ ${same.length ? `<h2>Else in ${esc(r.country)}</h2>${grid(same)}<p><a href="${co
     }), { inSitemap: false });
   }
 
+  /* ── the vocabulary, which is the actual product ──
+     Every one of these phrases was read on a real listing while building this
+     index. Published because the single most useful thing a foreign buyer can
+     own is the ability to read the seller's own language and know which side
+     of the line a phrase falls on. */
+  {
+    const url = "/glossary/";
+    const ACCEPT = [
+      ["English", "absolute beachfront", "The strongest wording in English. The plot reaches the sand."],
+      ["English", "the sand is your garden", "Marketing, but it is a claim about the boundary, and it is checkable."],
+      ["English", "oceanfront", "On a rock shore this is the right word and we accept it. The water is the boundary."],
+      ["Spanish", "a pie de playa", "Literally at the foot of the beach. Stronger than primera linea."],
+      ["Spanish", "pie en la arena", "Foot in the sand. Rare and unambiguous."],
+      ["Portuguese", "pe na areia", "Foot in the sand. The Brazilian listings that use it mean it."],
+      ["Portuguese", "frente total ao mar", "Full frontage to the sea, as opposed to frente ao mar which can mean facing it."],
+      ["Italian", "fronte mare", "Sea front. Usually honest, but read on: residence fronte mare can mean the block, not the flat."],
+      ["Italian", "sulla spiaggia", "On the beach. Unambiguous."],
+      ["Romanian", "prima linie la mare", "First line at the sea. Common on the Black Sea and generally accurate."],
+      ["Turkish", "denize sifir", "Zero to the sea. The clearest phrase in any language on this list."],
+      ["Greek", "epi tis thalassis", "On the sea. Used sparingly and usually correctly."],
+      ["French", "pieds dans l'eau", "Feet in the water. The French listings that use it mean the boundary."],
+      ["Croatian", "prvi red do mora", "First row to the sea."],
+      ["Bulgarian", "parva liniya", "First line. On the Black Sea this usually means the block, so check the flat."],
+      ["German", "direkt am Strand", "Directly on the beach."],
+      ["Dutch", "aan het strand", "On the beach."],
+      ["Thai", "tid talay", "Next to the sea. Weaker than it sounds; treat as a prompt to check."],
+    ];
+    const REJECT = [
+      ["English", "beach access", "Access from where? Every house in the town has beach access."],
+      ["English", "walking distance", "A distance, not a boundary."],
+      ["English", "steps from the beach", "Counted by the seller, never by you."],
+      ["English", "sea views", "A view is not a frontage. The commonest single rejection we make."],
+      ["English", "second line", "The seller is telling you it is not first line. Believe them."],
+      ["Spanish", "a 5 minutos de la playa", "Five minutes by whose legs."],
+      ["Spanish", "vistas al mar", "Sea views. Same rejection, different language."],
+      ["Spanish", "primera linea", "On its own this often means the development, not the unit. Ask which."],
+      ["Portuguese", "a poucos passos da praia", "A few steps from the beach."],
+      ["Italian", "vista mare", "Sea view."],
+      ["Italian", "a pochi passi dal mare", "A few steps from the sea."],
+      ["Greek", "50 metra apo tin thalassa", "50 metres from the sea. A stated distance always governs over a tag."],
+      ["Turkish", "denize yakin", "Near the sea."],
+      ["French", "vue mer", "Sea view."],
+      ["Any", "beachfront complex", "The complex, not your door. Ask what is between your unit and the sand."],
+      ["Any", "frontline development", "Same trap, one word longer."],
+    ];
+    const row = r => `<tr><td data-l="Language">${esc(r[0])}</td><td data-l="Phrase"><strong>${esc(r[1])}</strong></td><td data-l="What it means">${esc(r[2])}</td></tr>`;
+    page(url, "The vocabulary",
+      `Beachfront in 14 languages: the phrases that count and the ones that do not | ${BRAND}`,
+      `The exact wording that puts a property on the sand in English, Spanish, Portuguese, Italian, Greek, Turkish, French, Croatian and more, and the phrases that sound like it and are not.`,
+      `<h1>What the words actually mean</h1>
+<p class="lead">We read listings in fourteen languages to build this index, and the single most useful thing we learned is that each language has a phrase that means the plot touches the water and three or four that sound like it and do not. Here is both lists. Nothing here is our opinion: every phrase below was read on a real advert.</p>
+<h2 id="accept">Phrases we accept</h2>
+<div class="tbl"><table class="resp"><caption>These place the property at the boundary. We still read the rest of the description.</caption><thead><tr><th>Language</th><th>Phrase</th><th>What it means</th></tr></thead><tbody>${ACCEPT.map(row).join("")}</tbody></table></div>
+<h2 id="reject">Phrases we reject</h2>
+<div class="tbl"><table class="resp"><caption>These describe proximity, a view, or a development. None of them is a frontage.</caption><thead><tr><th>Language</th><th>Phrase</th><th>Why it fails</th></tr></thead><tbody>${REJECT.map(row).join("")}</tbody></table></div>
+<h2>The rule underneath all of it</h2>
+<p>A phrase that describes <em>where you are relative to the beach</em> is proximity. A phrase that describes <em>where the plot stops</em> is a boundary. Only the second kind can be checked, and only the second kind survives a survey plan. When a listing uses both, as they often do, the proximity phrase is the honest one and the boundary phrase is the marketing.</p>
+<p>One more thing worth knowing: in several of these languages the strong phrase is applied to the <strong>development</strong> rather than to the unit for sale. A Bulgarian block can be <em>parva liniya</em> while the flat you are buying faces the car park. That is not a lie, and it is why we read the whole description rather than one phrase.</p>
+<p><a class="btn" href="/beachfront-criteria/">The criterion these feed</a> <a class="btn ghost" href="/rejected/">What we turned down</a> <a class="btn ghost" href="/how-to-check-a-beachfront-claim/">Check a claim yourself in ten minutes</a></p>`);
+  }
+
+  /* ── the ten-minute check ── */
+  page("/how-to-check-a-beachfront-claim/", "Check a claim yourself",
+    `How to check a beachfront claim in ten minutes | ${BRAND}`,
+    `Six checks anyone can run from a laptop before contacting an agent: the wording, the satellite image, the shadow, the survey plan, the setback rule and the photographs.`,
+    `<h1>How to check a beachfront claim in ten minutes</h1>
+<p class="lead">You do not need us. Everything we do to a listing can be done from a laptop in about ten minutes, and if you are about to spend six figures it is worth doing yourself. Here is the whole method, in order of how much time it saves.</p>
+
+<h2 id="one">1. Read the description, not the tag</h2>
+<p>Find the sentence that places the property. Ignore the filters, the category and the badge. If the only beachfront claim is in the title and the description says something softer, the description is the one the agency will defend on the phone. <a href="/glossary/">The phrases that count, in fourteen languages, are here.</a></p>
+<p class="note">Time: 1 minute. Catches: most of it.</p>
+
+<h2 id="two">2. Look for a number</h2>
+<p>A stated distance beats every adjective on the page. "50 m from the sea", "0.05 km to the beach", "Sea: 5 m" in a specification table. If a number is there, that is the answer, and the word beachfront above it is decoration. We reject on this alone several times a week.</p>
+<p class="note">Time: 30 seconds. Catches: the confident fakes.</p>
+
+<h2 id="three">3. Put the town into satellite view</h2>
+<p>Open a map, switch to satellite, and look at that stretch of coast. You are looking for one thing: a continuous line running parallel to the water. A coastal road, a promenade, a railway, a seawall, a dune reserve. On most developed coasts there is one, and the question is only whether the property is on the landward side of it.</p>
+<p class="note">Time: 2 minutes. Catches: Mediterranean and Black Sea blocks, almost all of Japan.</p>
+
+<h2 id="four">4. Read the shadows in the photographs</h2>
+<p>Agency photographs are taken to flatter, and the thing they most often flatter is the distance to the water. A wide shot from a balcony with the sea at the top of the frame usually means there is something between. A photograph taken from the water looking back at the house is the one that settles it, and an honest beachfront seller almost always has one.</p>
+<p class="note">Time: 2 minutes. Catches: the ones that pass steps 1 to 3.</p>
+
+<h2 id="five">5. Ask for the survey plan, not the brochure</h2>
+<p>The plan shows where the plot stops. Most countries reserve a strip above the high-water mark as public land, so a property can be genuinely on the beach and still not own the sand in front of it. That is usually fine. What is not fine is finding out after the deposit.</p>
+<p class="note">Time: one email. Catches: the expensive surprises.</p>
+
+<h2 id="six">6. Check the setback rule for that country</h2>
+<p>Spain's Ley de Costas, Italy's demanio marittimo, Greece's aigialos, Brazil's terreno de marinha, Mexico's federal zone. Every coastal country has one and they are not similar. It decides what you own, what you can rebuild, and sometimes whether an existing building is there legally. <a href="/ownership/">The country-by-country position is here.</a></p>
+<p class="note">Time: 3 minutes. Catches: the ones that will cost you later rather than now.</p>
+
+<h2>What we add on top</h2>
+<p>Only this: we do it for every listing before we publish, we quote the sentence we relied on, and we publish the ones that failed. <a href="/rejected/">That last part is the one nobody else does.</a></p>
+<p><a class="btn" href="/">Search the index</a> <a class="btn ghost" href="/questions-to-ask-an-agent/">What to ask the agent</a></p>`);
+
+  /* ── the questions, by what you can actually hold ── */
+  {
+    const url = "/questions-to-ask-an-agent/";
+    const sets = [
+      ["Every country, every property", [
+        "Which sentence in your own listing places this property at the water, and will you repeat it in writing?",
+        "Can you send the survey plan or land registry extract showing the plot boundary?",
+        "Is there a road, path, promenade, railway or reserve between the plot and the sand? If so, who owns it?",
+        "Do you have a photograph taken from the water looking back at the property?",
+        "What is the total cost to complete, including every tax and fee, as a number?",
+        "Has the price changed in the last twelve months, and what was it before?",
+        "Why is the owner selling?",
+      ]],
+      ["Where a foreigner takes the same title as a citizen", [
+        "What is the annual property tax, and the community charge if there is one?",
+        "Is the building on the plan, and does what is built match what is registered?",
+        "Are there debts attached to the property? In several countries they follow the asset, not the seller.",
+        "Who is the notary, and can I appoint my own lawyer with no relationship to you?",
+      ]],
+      ["Where a permit, threshold or approval stands in the way", [
+        "Exactly which approval do I need, which body issues it, and what is the current waiting time?",
+        "Have your last three foreign buyers in this district obtained it? How long did each take?",
+        "Does this property clear whatever minimum price or size threshold applies to a foreign buyer here?",
+        "What happens to my deposit if the approval is refused? Put the answer in the contract.",
+      ]],
+      ["Where the land cannot be foreign-owned at all", [
+        "What exactly will I hold: a lease, a company, shares, or a usufruct? Show me the document.",
+        "How many years remain, what happens at renewal, and who decides?",
+        "If it is a company, who else holds shares, and what can they do without my agreement?",
+        "What does a local lawyer with no connection to you say about this structure?",
+        "What is the resale market for this structure? Who bought the last one and at what price?",
+      ]],
+    ];
+    page(url, "What to ask the agent",
+      `The questions to ask before you pay anything for beachfront property | ${BRAND}`,
+      `Twenty questions grouped by what a foreigner can actually hold, from the survey plan to what happens to your deposit if an approval is refused.`,
+      `<h1>What to ask, before any money moves</h1>
+<p class="lead">None of these is clever. They are the questions whose answers we could not find on the listings we read, which is exactly why they are worth asking. Take the first group always, then the group that matches what you can legally hold in that country, which every listing page here states.</p>
+${sets.map(([h, qs], i) => `<h2 id="q${i + 1}">${esc(h)}</h2><div class="card">${qs.map(q => `<div class="ok-row"><b>→</b><span>${esc(q)}</span></div>`).join("")}</div>`).join("")}
+<h2>The one that matters most</h2>
+<p>"Will you repeat that in writing?" An agency that will put the beachfront claim in an email is telling you something real. One that will not has just answered the question.</p>
+<p><a class="btn" href="/ownership/">Which group applies, country by country</a> <a class="btn ghost" href="/how-to-check-a-beachfront-claim/">Check the claim first</a></p>`);
+  }
+
+  /* ── price per metre of beach, which nobody publishes ── */
+  {
+    const url = "/price-per-metre-of-beach/";
+    const withFront = inv.filter(p => p.frontage).sort((a, b) => (a.usd / a.frontage) - (b.usd / b.frontage));
+    page(url, "Price per metre of beach",
+      `What a metre of private beach costs, by property | ${BRAND}`,
+      `The figure that actually prices a beachfront plot, published for every listing in this index that states its frontage.`,
+      `<h1>What a metre of beach costs</h1>
+<p class="lead">Price per square metre of building is the number every portal publishes. On a beachfront plot it is close to meaningless: you are not buying the building, you are buying the frontage, and the building is what happens to be on it. ${withFront.length ? `Here is the other number, for the ${withFront.length} ${withFront.length === 1 ? "listing" : "listings"} in this index whose seller states a frontage.` : "No listing in the index currently states a frontage, so this page is empty until one does."}</p>
+${withFront.length ? `<div class="tbl"><table class="resp"><thead><tr><th>Property</th><th>Frontage</th><th>Asking</th><th>Per metre</th></tr></thead><tbody>
+${withFront.map(p => `<tr><td data-l="Property"><a href="${listingPath(p)}">${esc(p.name)}</a><div class="note">${p.flag} ${esc(p.loc)}</div></td><td data-l="Frontage">${p.frontage} m</td><td data-l="Asking">${money(p.usd)}</td><td data-l="Per metre"><strong>${money(Math.round(p.usd / p.frontage))}</strong></td></tr>`).join("")}
+</tbody></table></div>` : ""}
+<h2>Why so few</h2>
+<p>Because almost no seller states it. In the whole of this index, ${withFront.length} of ${inv.length} listings give a frontage figure, and the rest describe the beach without measuring it. That absence is itself information: a seller who has measured the frontage usually has a survey plan, and a seller who has not usually has a view.</p>
+<h2>How to use it</h2>
+<p>Ask for the frontage in metres, in writing, before you look at anything else. Then divide. It turns an argument about whether a property is "really" beachfront into a number you can compare against the ${withFront.length > 1 ? "table above" : "rest of the market"}, and it is the single question that most reliably separates a seller who knows their boundary from one who does not.</p>
+<p class="note">Frontage figures are the sellers' own, not measured by us. Where a seller states a range we take the lower end.</p>
+<p><a class="btn ghost" href="/data/">All of this as data</a> <a class="btn ghost" href="/questions-to-ask-an-agent/">The rest of the questions</a></p>`);
+  }
+
+  /* ── rock or sand ── */
+  {
+    const url = "/rock-shore-or-sand/";
+    const shoreOf = p => {
+      const t = `${p.evid || ""} ${p.note || ""} ${p.name || ""}`.toLowerCase();
+      if (/cliff|rock shore|rocky shore|on the rocks|\brock\b|\bcove\b/.test(t) && !/sand/.test(t)) return "rock";
+      if (/sand|beach|playa|praia|spiaggia|areia|arena|plage/.test(t)) return "sand";
+      return "unstated";
+    };
+    const g = { sand: [], rock: [], unstated: [] };
+    inv.forEach(p => g[shoreOf(p)].push(p));
+    page(url, "Rock shore or sand",
+      `Beachfront does not always mean sand | ${BRAND}`,
+      `Of ${inv.length} listings in this index, ${g.sand.length} describe sand, ${g.rock.length} are a rock shore where the water is the boundary, and ${g.unstated.length} never say.`,
+      `<h1>Beachfront does not always mean sand</h1>
+<p class="lead">Our criterion accepts a rock shore: if the water is the boundary of the plot, the property is on the shore whether or not there is a beach on it. That is the right rule, and it is also the one most likely to disappoint someone who did not read carefully. So here is the split, taken from the sellers' own wording.</p>
+<div class="stat">
+<div><div class="k">Describe sand or a beach</div><div class="v">${g.sand.length}</div><div class="s">of ${inv.length} listings</div></div>
+<div><div class="k">A rock shore or a cove</div><div class="v">${g.rock.length}</div><div class="s">the water is the boundary, there is no beach</div></div>
+<div><div class="k">Never say which</div><div class="v">${g.unstated.length}</div><div class="s">ask before you travel</div></div>
+</div>
+${g.rock.length ? `<h2 id="rock">The rock shores</h2>
+<p>Every one of these qualifies, and not one of them has sand you can walk onto from the garden. If that is what you want, start here. If it is not, this list is the one to skip.</p>
+${grid(g.rock.slice(0, 12))}` : ""}
+<h2 id="why">Why we accept them</h2>
+<p>Because the alternative is worse. A criterion that demanded sand would throw out the Ligurian coast, most of Croatia, the Plemmirio in Sicily and half the Greek islands, all of which are genuinely on the water, and it would keep a block fifty metres back from a beach because the word sand appears in its brochure. The boundary is the honest test. Whether that boundary is sand or rock is a separate question, and it is the buyer's to answer.</p>
+<h2 id="ask">What to ask</h2>
+<p>"Can I walk from the property onto a beach without crossing land I do not own?" It is a yes or a no, it cannot be answered with an adjective, and no seller has ever misunderstood it.</p>
+<p class="note">We classify from the seller's own wording, not from a site visit. Where the wording does not say, we count it as not stated rather than guess.</p>`);
+  }
+
+  /* ── recently added ── */
+  {
+    const url = "/recently-added/";
+    const recent = inv.slice().sort((a, b) => String(b.added).localeCompare(String(a.added))).slice(0, 24);
+    const byDate = {};
+    recent.forEach(p => (byDate[p.added] = byDate[p.added] || []).push(p));
+    page(url, "Recently added",
+      `Beachfront listings added recently | ${BRAND}`,
+      `The newest verified beachfront properties in the index, newest first, with the date each one was checked.`,
+      `<h1>What went in most recently</h1>
+<p class="lead">Newest first. Each one was read, quoted, photographed and link-checked on the date shown, and nothing reaches this page without passing <a href="/beachfront-criteria/">the criterion</a>.</p>
+${Object.keys(byDate).sort().reverse().map(d => `<h2>${esc(d)}</h2>${grid(byDate[d])}`).join("")}
+<p><a class="btn ghost" href="/feed.xml">Subscribe to the feed</a> <a class="btn ghost" href="/changelog/">What else changed</a></p>`);
+  }
+
+  /* ── the human sitemap and the data hub ── */
+  {
+    page("/data/", "Open data",
+      `Every listing, cost and rejection as open data | ${BRAND}`,
+      `JSON, CSV and RSS for the whole index: listings, buying costs by country, foreign ownership rules and the published rejections.`,
+      `<h1>Take the data</h1>
+<p class="lead">All of it, free, with attribution and a link back. If you are building something and this is useful, use it. If you need a cut we do not publish, ask.</p>
+<div class="tbl"><table class="resp"><thead><tr><th>File</th><th>What is in it</th><th>Rows</th></tr></thead><tbody>
+<tr><td data-l="File"><a href="/listings.json">listings.json</a></td><td data-l="Contents">Every listing with its evidence quote, price, tenure, ownership category and coordinates</td><td data-l="Rows">${inv.length}</td></tr>
+<tr><td data-l="File"><a href="/listings.csv">listings.csv</a></td><td data-l="Contents">The same, flattened for a spreadsheet</td><td data-l="Rows">${inv.length}</td></tr>
+<tr><td data-l="File"><a href="/buying-costs.csv">buying-costs.csv</a></td><td data-l="Contents">Acquisition costs for a foreign buyer, by country, with the components named</td><td data-l="Rows">${Object.keys(COSTS).length}</td></tr>
+<tr><td data-l="File"><a href="/foreign-ownership.csv">foreign-ownership.csv</a></td><td data-l="Contents">What a foreigner can hold, by country, in three categories</td><td data-l="Rows">${OWN_RULES.length}</td></tr>
+<tr><td data-l="File"><a href="/rejected.csv">rejected.csv</a></td><td data-l="Contents">Properties marketed as beachfront that failed our test, with the reason</td><td data-l="Rows">${REJECTED.length}</td></tr>
+<tr><td data-l="File"><a href="/map.json">map.json</a></td><td data-l="Contents">Coordinates and price for the map layer</td><td data-l="Rows">${inv.length}</td></tr>
+<tr><td data-l="File"><a href="/feed.xml">feed.xml</a></td><td data-l="Contents">RSS of new listings, with photographs</td><td data-l="Rows">40</td></tr>
+</tbody></table></div>
+<h2>The one thing to know about the prices</h2>
+<p>They are asking prices converted to US dollars at dated mid-market rates, not transaction prices. Nobody publishes transaction prices in this market, and anyone who tells you they have them is estimating. The seller's own figure in the seller's own currency is in every row, so you can redo any conversion yourself.</p>
+<h2>Licence</h2>
+<p>Use requires attribution to ${BRAND} with a link. The prices and descriptions belong to the sellers and are quoted. The research, the structure, the classification and the rejections are ours.</p>
+<p><a class="btn ghost" href="/press/">Figures a journalist can quote</a> <a class="btn ghost" href="/methodology/">How it was all checked</a></p>`);
+
+    const sections = [
+      ["Start here", [["/", "Search every listing"], ["/map/", "The map"], ["/countries/", "All countries"], ["/recently-added/", "Recently added"]]],
+      ["Before you buy", [["/beachfront-criteria/", "What counts as beachfront"], ["/how-to-check-a-beachfront-claim/", "Check a claim in ten minutes"], ["/glossary/", "The vocabulary, in 14 languages"], ["/questions-to-ask-an-agent/", "What to ask the agent"], ["/costs/", "Buying costs by country"], ["/ownership/", "Who can own what"], ["/rock-shore-or-sand/", "Rock shore or sand"], ["/price-per-metre-of-beach/", "Price per metre of beach"]]],
+      ["Reports", [["/reports/beachfront-under-250k/", "Beachfront under $250,000"], ["/coverage/", "Where this index is thin"], ["/rejected/", "What we turned down"], ["/compare/", "Compare two coasts"]]],
+      ["About", [["/about/", "Who runs this"], ["/methodology/", "How we check"], ["/how-we-make-money/", "How we make money"], ["/for-agencies/", "For agencies"], ["/press/", "Press and data"], ["/data/", "Open data"], ["/changelog/", "What changed"], ["/faq/", "Questions"], ["/contact/", "Contact"], ["/submit/", "Submit a property"]]],
+      ["En español", [["/es/", "El índice en español"], ["/es/costes/", "Costes de compra"], ["/es/propiedad-extranjera/", "Quién puede comprar"], ["/es/que-es-primera-linea/", "Nuestro criterio"], ["/es/mapa/", "El mapa"]]],
+    ];
+    page("/sitemap/", "Every page",
+      `Every page on ${BRAND}`,
+      `A readable index of the whole site: the listings, the country pages, the guides, the reports and the data.`,
+      `<h1>Every page here</h1>
+<p class="lead">The machine-readable one is at <a href="/sitemap.xml">/sitemap.xml</a>. This is the one for people.</p>
+${sections.map(([h, links]) => `<h2>${esc(h)}</h2><ul class="plain">${links.map(([u, t]) => `<li><a href="${u}">${esc(t)}</a></li>`).join("")}</ul>`).join("")}
+<h2>Countries</h2>
+<p>${countries.map(c => `<a href="${countryPath(c)}">${esc(c)}</a>`).join(" · ")}</p>
+<h2>By price</h2>
+<p>${BANDS.map(b => `<a href="${bandPath(b)}">Beachfront ${esc(b.label)}</a>`).join(" · ")}</p>
+<p class="note" style="margin-top:20px">${inv.length} listings, ${countries.length} countries. Generated on every build, so it cannot drift from what is actually published.</p>`);
+  }
+
   /* ── 404 ── */
   write("/404.html", layout({
     title: `Not found | ${BRAND}`, desc: "That page is not here.", canonical: "/404.html", noindex: true,

@@ -21,10 +21,10 @@ const NAV_ES = [
 
 const FOOTER_ES = `<footer class="ft"><div class="wrap">
 <div class="ftgrid">
-<div><h4>${BRAND}</h4><p class="note">Un índice de inmuebles en primera línea de playa, y solo eso. Cada ficha cita las palabras del propio vendedor que prueban que el mar está delante.</p></div>
-<div><h4>Buscar</h4><div><a href="/es/mapa/">Mapa de todas las fichas</a></div><div><a href="/es/paises/">Todos los países</a></div><div><a href="/es/precio/under-100k/">Primera línea por menos de 100.000</a></div><div><a href="/es/tipo/land/">Suelo</a></div></div>
-<div><h4>Antes de comprar</h4><div><a href="/es/costes/">Qué cuesta comprar, por país</a></div><div><a href="/es/propiedad-extranjera/">Qué puede tener un extranjero</a></div><div><a href="/es/preguntas/">Preguntas</a></div><div><a href="/es/metodo/">Cómo comprobamos cada ficha</a></div></div>
-<div><h4>En inglés</h4><div><a href="/">The index in English</a></div><div><a href="/rejected/">What we turned down</a></div><div><a href="/press/">Press and data</a></div><div><a href="/submit/">Submit a property</a></div><div><a href="/contact/">Contact</a></div></div>
+<div><h2 class="fh">${BRAND}</h2><p class="note">Un índice de inmuebles en primera línea de playa, y solo eso. Cada ficha cita las palabras del propio vendedor que prueban que el mar está delante.</p></div>
+<div><h2 class="fh">Buscar</h2><div><a href="/es/mapa/">Mapa de todas las fichas</a></div><div><a href="/es/paises/">Todos los países</a></div><div><a href="/es/precio/under-100k/">Primera línea por menos de 100.000</a></div><div><a href="/es/tipo/land/">Suelo</a></div></div>
+<div><h2 class="fh">Antes de comprar</h2><div><a href="/es/costes/">Qué cuesta comprar, por país</a></div><div><a href="/es/propiedad-extranjera/">Qué puede tener un extranjero</a></div><div><a href="/es/preguntas/">Preguntas</a></div><div><a href="/es/metodo/">Cómo comprobamos cada ficha</a></div></div>
+<div><h2 class="fh">En inglés</h2><div><a href="/">The index in English</a></div><div><a href="/rejected/">What we turned down</a></div><div><a href="/press/">Press and data</a></div><div><a href="/submit/">Submit a property</a></div><div><a href="/contact/">Contact</a></div></div>
 </div>
 <p class="note" style="margin-top:22px">No somos una agencia inmobiliaria. No representamos al vendedor y no cobramos comisión al comprador. Cada precio y cada afirmación de una ficha es del vendedor, citada y fechada, con el enlace a donde la leímos. Nada de esto es asesoramiento legal ni fiscal.</p>
 </div></footer>`;
@@ -71,6 +71,7 @@ export function generateEs(ctx) {
 
 <h2>Lo más barato que podemos probar</h2>
 <p>${usd(cheapest)}. Hay ${inv.filter(p => p.usd < 100000).length} fichas por debajo de 100.000 dólares. Cualquier cosa más barata que diga estar en la playa, en nuestra experiencia, resulta no estarlo.</p>
+<h3>Las seis más baratas</h3>
 ${gridEs(inv.slice(0, 6))}
 <p><a class="btn ghost" href="/es/precio/under-100k/">Todas las de menos de 100.000</a></p>
 
@@ -170,6 +171,7 @@ ${cs.map(c => { const l = ctx.byCountry(c), ru = OWN_RULES.find(x => x[1] === c)
       body: `<h1>Primera línea de playa ${esc(lab)}</h1>
 <p class="lead">${list.length} inmuebles sobre la orilla ${esc(lab)}, repartidos por ${new Set(list.map(p => p.country)).size} países. Lo más barato que podemos probar en cualquier sitio son ${usd(cheapest)}.</p>
 <p>${[...new Set(list.map(p => p.country))].sort((a, b2) => esCountry(a).localeCompare(esCountry(b2), "es")).map(c => `<a href="${esCountryPath(c)}">${esc(esCountry(c))}</a>`).join(" · ")}</p>
+<h2>Las ${list.length} fichas</h2>
 ${gridEs(list)}
 <p class="note" style="margin-top:20px">Los precios son el precio de venta del propio vendedor convertido a dólares. Los gastos de compra van aparte y van del 1% al 21% según el país: <a href="/es/costes/">la tabla está aquí</a>.</p>`,
     });
@@ -185,6 +187,7 @@ ${gridEs(list)}
       image: "/" + list[0].img,
       body: `<h1>${esc(lab)} en primera línea de playa</h1>
 <p class="lead">${list.length} sobre la orilla en ${new Set(list.map(p => p.country)).size} países, desde ${usd(Math.min(...list.map(p => p.usd)))}.</p>
+<h2>Las ${list.length} fichas</h2>
 ${gridEs(list)}`,
     });
   }
@@ -215,7 +218,7 @@ ${gridEs(list)}`,
     ].filter(Boolean);
     page(url, {
       title: `${p.name}: ${usd(p.usd)} en ${esCountry(p.country)}`,
-      desc: `${p.type} sobre la playa en ${p.loc}, ${esCountry(p.country)}, ${usd(p.usd)}. Con la frase del vendedor que lo prueba y lo que puede tener un extranjero.`,
+      desc: `${p.name}: ${p.type} sobre la playa en ${p.loc}, ${esCountry(p.country)}, ${usd(p.usd)}. Con la frase del vendedor que lo prueba.`,
       crumbs: [H, [esRegionPath(p.region), esRegion(p.region)], [esCountryPath(p.country), esCountry(p.country)], [url, p.name]],
       alt: [{ lang: "en", href: listingPath(p) }, { lang: "es", href: url }],
       image: "/" + p.img,

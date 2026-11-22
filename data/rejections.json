@@ -23,5 +23,55 @@
   "p": "First-line manor villa, Arenella, Syracuse, Sicily",
   "price": "EUR 700,000",
   "why": "Advertised as an “early 1970s first-line waterfront manor villa”, but the same description says it “fronts 3 streets”, and not one of the three published photographs shows the sea"
+ },
+ {
+  "p": "Beachfront condominium C402, La Paz, Baja California Sur, Mexico",
+  "price": "MXN 9,156,776",
+  "why": "The only wording placing it on the sand is the heading, “Beachfront Condominium C402”. Nothing in the description puts the building at the water, and a heading is not a description"
+ },
+ {
+  "p": "Apartment, Kavouri, Athens Riviera, Greece",
+  "price": "EUR 350,000",
+  "why": "“with the beach only one minute away”, and “Just a 2-minute walk to the beach”"
+ },
+ {
+  "p": "Detached house, Legrena, Sounio, Attica, Greece",
+  "price": "EUR 1,150,000",
+  "why": "“Only 150 meters from the beach”"
+ },
+ {
+  "p": "House at Praia das Furnas, Vila do Bispo, Algarve, Portugal",
+  "price": "EUR 600,000",
+  "why": "Sold as a beachfront property, but the description says “just a few steps from the beach”"
+ },
+ {
+  "p": "Studio apartment, Monte Gordo, Algarve, Portugal",
+  "price": "EUR 214,500",
+  "why": "“the sea is just 100 meters away”, with a pedestrian promenade in between"
+ },
+ {
+  "p": "Villa, Zadar region, Croatia",
+  "price": "EUR 865,000",
+  "why": "The title says beachfront; the page's own figure says “Sea: 5 m”. A stated distance governs over a title"
+ },
+ {
+  "p": "Condominium, Tortuga Bay Ph-II, San Jose del Cabo, Mexico",
+  "price": "MXN 16,818,559",
+  "why": "“ideally located directly on the Malecón”, which is a seafront promenade between the building and the water"
+ },
+ {
+  "p": "Villa, Bay of Matanchen, Nayarit, Mexico",
+  "price": "MXN 10,000,000",
+  "why": "The page offers “337.06 m² of federal zone frontage” but never says the water is the boundary of what is being sold"
+ },
+ {
+  "p": "Mansion “Carpe Diem”, Natai Beach, Phang Nga, Thailand",
+  "price": "THB 250,834,181",
+  "why": "“Nestled away from the main Natai Beach Road”, with nothing in the text placing the house at the sand"
+ },
+ {
+  "p": "Land plot, Khlong Khong Beach, Ko Lanta, Krabi, Thailand",
+  "price": "THB 46,570,830",
+  "why": "“An intimate private access road connects you directly to the main coastal route”, which describes road access, not a shoreline boundary"
  }
 ]

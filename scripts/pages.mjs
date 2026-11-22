@@ -21,9 +21,10 @@ const NAV = [
   ["/costs/", "Buying costs"],
   ["/ownership/", "Who can own"],
   ["/beachfront-criteria/", "Our criterion"],
+  ["/glossary/", "The words"],
 ];
 
-function layout({ title, desc, canonical, body, jsonld = [], crumbs = [], image, noindex = false, alt = [], lang = "en", nav = NAV, footer }) {
+function layout({ title, desc, canonical, body, jsonld = [], crumbs = [], image, noindex = false, alt = [], lang = "en", nav = NAV, footer, preload }) {
   const og = image ? (image.startsWith("http") ? image : SITE + image) : SITE + "/img/social.jpg";
   const alternates = alt.length
     ? alt.map(a => `<link rel="alternate" hreflang="${a.lang}" href="${esc(SITE + a.href)}">`).join("\n") + "\n"
@@ -37,18 +38,24 @@ function layout({ title, desc, canonical, body, jsonld = [], crumbs = [], image,
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(SITE + canonical)}">
 ${alternates}
-${noindex ? '<meta name="robots" content="noindex,follow">\n' : ""}<meta name="theme-color" content="#08213f">
+${noindex ? '<meta name="robots" content="noindex,follow">\n' : '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">\n'}<meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14130f" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308213f'/%3E%3Cpath d='M0 21h32v11H0z' fill='%23e8d9a8'/%3E%3Cpath d='M0 19c4 0 4 2 8 2s4-2 8-2 4 2 8 2 4-2 8-2v2c-4 0-4 2-8 2s-4-2-8-2-4 2-8 2-4-2-8-2z' fill='%232a78d6'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${BRAND}">
 <meta property="og:url" content="${esc(SITE + canonical)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${esc(og)}">
+<meta property="og:locale" content="${lang === "es" ? "es_ES" : "en_GB"}">
+<meta property="og:locale:alternate" content="${lang === "es" ? "en_GB" : "es_ES"}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${esc(og)}">
 <link rel="stylesheet" href="/site.css">
+${preload ? `<link rel="preload" as="image" href="${esc(preload)}" fetchpriority="high">\n` : ""}<link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="New beachfront listings" href="/feed.xml">
 ${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join("\n")}
 </head>
@@ -56,19 +63,20 @@ ${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j)}</scri
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav"><div class="wrap"><div class="navrow">
 <a class="logo" href="/">Only<span>Beachfront</span>Homes</a>
-<nav class="navlinks">${nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</nav>
+<nav class="navlinks" aria-label="Main">${nav.map(([h, t]) => `<a href="${h}"${h === canonical ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
 </div></div></header>
 <main id="main"><div class="wrap">
-${crumbs.length ? `<nav class="crumbs">${crumbs.map((c, i) => i === crumbs.length - 1 ? esc(c[1]) : `<a href="${c[0]}">${esc(c[1])}</a>`).join(" › ")}</nav>` : ""}
+${crumbs.length ? `<nav class="crumbs" aria-label="Breadcrumb">${crumbs.map((c, i) => i === crumbs.length - 1 ? esc(c[1]) : `<a href="${c[0]}">${esc(c[1])}</a>`).join(" › ")}</nav>` : ""}
 ${body}
+<p class="totop"><a href="#main">Back to the top of this page</a></p>
 </div></main>
 ${footer || `<footer class="ft"><div class="wrap">
 <div class="ftgrid">
-<div><h4>${BRAND}</h4><p class="note">A marketplace for beachfront property only. Every listing quotes the seller's own words proving the sea is in front of it.</p></div>
-<div><h4>Browse</h4>${["/countries/", "/map/", "/price/under-100k/", "/type/villas/", "/type/land/"].map(h => `<div><a href="${h}">${h.replace(/\//g, " ").trim().replace(/-/g, " ")}</a></div>`).join("")}</div>
-<div><h4>Know before you buy</h4><div><a href="/reports/beachfront-under-250k/">Beachfront under $250,000</a></div><div><a href="/coverage/">Where this index is thin</a></div><div><a href="/costs/">Buying costs by country</a></div><div><a href="/ownership/">Who can own what</a></div><div><a href="/faq/">Questions</a></div><div><a href="/rejected/">What we turned down</a></div></div>
-<div><h4>En español</h4><div><a href="/es/" hreflang="es">El índice en español</a></div><div><a href="/es/costes/" hreflang="es">Costes de compra por país</a></div><div><a href="/es/propiedad-extranjera/" hreflang="es">Qué puede tener un extranjero</a></div><div><a href="/es/que-es-primera-linea/" hreflang="es">Nuestro criterio</a></div></div>
-<div><h4>About</h4><div><a href="/about/">Who runs this</a></div><div><a href="/methodology/">How we check</a></div><div><a href="/how-we-make-money/">How we make money</a></div><div><a href="/for-agencies/">For agencies</a></div><div><a href="/submit/">Submit a property</a></div><div><a href="/contact/">Contact</a></div></div>
+<div><h2 class="fh">${BRAND}</h2><p class="note">A marketplace for beachfront property only. Every listing quotes the seller's own words proving the sea is in front of it.</p></div>
+<div><h2 class="fh">Browse</h2><div><a href="/countries/">All countries</a></div><div><a href="/map/">The map</a></div><div><a href="/recently-added/">Recently added</a></div><div><a href="/price/under-100k/">Under $100,000</a></div><div><a href="/type/villas/">Villas</a></div><div><a href="/type/land/">Land</a></div><div><a href="/sitemap/">Every page</a></div></div>
+<div><h2 class="fh">Know before you buy</h2><div><a href="/how-to-check-a-beachfront-claim/">Check a claim in ten minutes</a></div><div><a href="/glossary/">The vocabulary, 14 languages</a></div><div><a href="/questions-to-ask-an-agent/">What to ask the agent</a></div><div><a href="/costs/">Buying costs by country</a></div><div><a href="/ownership/">Who can own what</a></div><div><a href="/rock-shore-or-sand/">Rock shore or sand</a></div><div><a href="/rejected/">What we turned down</a></div><div><a href="/faq/">Questions</a></div></div>
+<div><h2 class="fh">En español</h2><div><a href="/es/" hreflang="es">El índice en español</a></div><div><a href="/es/costes/" hreflang="es">Costes de compra por país</a></div><div><a href="/es/propiedad-extranjera/" hreflang="es">Qué puede tener un extranjero</a></div><div><a href="/es/que-es-primera-linea/" hreflang="es">Nuestro criterio</a></div></div>
+<div><h2 class="fh">About</h2><div><a href="/about/">Who runs this</a></div><div><a href="/methodology/">How we check</a></div><div><a href="/how-we-make-money/">How we make money</a></div><div><a href="/for-agencies/">For agencies</a></div><div><a href="/submit/">Submit a property</a></div><div><a href="/contact/">Contact</a></div></div>
 </div>
 <p class="note" style="margin-top:22px">We are not an estate agency. We do not represent sellers and we take no commission from buyers. Every price and every claim on a listing page is the seller's, quoted and dated, with a link to where we read it.</p>
 </div></footer>`}
@@ -138,7 +146,7 @@ function ownBlock(country, OWN_RULES) {
 
 /* ─────────── the generator ─────────── */
 
-export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = { results: {} }, PRICES = {}, RISK = { profiles: {}, byCountry: {} } }) {
+export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = { results: {} }, PRICES = {}, RISK = { profiles: {}, byCountry: {} }, COORDS = { byId: {} } }) {
   const out = [];              /* every path written, for the sitemap */
   const write = (urlPath, html, { inSitemap = true, lastmod } = {}) => {
     const file = urlPath.endsWith("/") ? path.join(root, "public", urlPath, "index.html") : path.join(root, "public", urlPath);
@@ -157,6 +165,31 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
   const liveTypes = new Set(TYPES.filter(t => inv.filter(p => typeOf(p)?.slug === t.slug).length >= 2).map(t => t.slug));
   const lastmodOf = p => p.added || today;
 
+  /* A few things every page wanted and nothing computed.
+     shoreOf reads the seller's own wording rather than guessing: a buyer who
+     turns up expecting sand and finds rock has been misled by us, not by them.
+     distKm is the ordinary great-circle distance, used for "what else is near". */
+  const shoreOf = p => {
+    const t = `${p.evid || ""} ${p.note || ""} ${p.name || ""}`.toLowerCase();
+    if (/\bcliff|rock shore|rocky shore|on the rocks|rock|cove\b/.test(t) && !/\bsand/.test(t)) return "rock";
+    if (/\bsand|beach|playa|praia|spiaggia|areia|arena|plage\b/.test(t)) return "sand";
+    return "not stated";
+  };
+  const coordOf = p => (COORDS.byId || {})[p.id] || (COORDS.byId || {})[String(p.id)] || null;
+  const distKm = (a, b) => {
+    const A = coordOf(a), B = coordOf(b);
+    if (!A || !B) return null;
+    const R = 6371, r = Math.PI / 180;
+    const dLat = (B.lat - A.lat) * r, dLon = (B.lon - A.lon) * r;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(A.lat * r) * Math.cos(B.lat * r) * Math.sin(dLon / 2) ** 2;
+    return Math.round(2 * R * Math.asin(Math.sqrt(h)));
+  };
+  const daysSince = d => {
+    const t = Date.parse(d);
+    return Number.isFinite(t) ? Math.max(0, Math.round((Date.now() - t) / 86400000)) : null;
+  };
+  const pct = (v, arr) => Math.round(100 * arr.filter(x => x < v).length / Math.max(1, arr.length));
+
   /* one stylesheet for the whole static side */
   fs.writeFileSync(path.join(root, "public/site.css"), CSS);
 
@@ -170,8 +203,45 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
     const allIn = cost ? Math.round(p.usd * (1 + (cost.lo + cost.hi) / 200)) : null;
     const similar = inv.filter(x => x.id !== p.id && (x.country === p.country || bandOf(x).slug === band.slug)).slice(0, 3);
     const crumbs = [["/", "Home"], [regionPath(p.region), p.region], [countryPath(p.country), p.country], [url, p.name]];
+
+    /* Everything below is arithmetic on the inventory we already have. None of
+       it is an estimate: it says where this property sits among the ones we
+       have actually verified, which is the only comparison we can honestly make. */
+    const here = byCountry(p.country);
+    const hereUsd = here.map(x => x.usd);
+    const rank = here.filter(x => x.usd < p.usd).length + 1;
+    const cheapestHere = rank === 1 && here.length > 1;
+    const dearestHere = rank === here.length && here.length > 1;
+    const bandOrder = inv.filter(x => x.country === p.country);
+    const idx = bandOrder.findIndex(x => x.id === p.id);
+    const prev = idx > 0 ? bandOrder[idx - 1] : null;
+    const next = idx >= 0 && idx < bandOrder.length - 1 ? bandOrder[idx + 1] : null;
+    const shore = shoreOf(p);
+    const age = daysSince(p.added);
+    const near = inv
+      .filter(x => x.id !== p.id && coordOf(x) && coordOf(p))
+      .map(x => [x, distKm(p, x)])
+      .filter(([, d]) => d != null && d <= 400)
+      .sort((a, b) => a[1] - b[1])
+      .slice(0, 4);
+    const perM2 = p.built ? Math.round(p.usd / p.built) : null;
+    const m2Here = here.filter(x => x.built).map(x => Math.round(x.usd / x.built));
+    const ask = {
+      direct: ["The nota simple, title deed or land register extract, showing the plot boundary",
+               "The survey plan, so you can see where the plot stops and public land starts",
+               "Whether any part of the garden sits on a maritime or dune reserve",
+               "What the annual property tax and any community charge actually are"],
+      conditional: ["Which permit or approval a foreign buyer needs here, and who issues it",
+                    "How long that approval has taken for this agency's last three foreign buyers",
+                    "Whether the property clears any minimum-price threshold that applies to foreigners",
+                    "The survey plan, so you can see where the plot stops and public land starts"],
+      structure: ["Exactly what you will hold: a lease, a company, or shares, and for how long",
+                  "What happens at renewal, who decides, and on what terms",
+                  "Who the other shareholders or the lessor are, and what they can do without you",
+                  "What a local lawyer with no relationship to the seller says about the structure"],
+    }[p.own] || [];
     const title = `${p.name} — ${money(p.usd)} | ${BRAND}`;
-    const desc = `${p.type} on the beach at ${p.loc}, ${p.country}, ${money(p.usd)}. ${p.evid.slice(0, 95)}`;
+    const desc = `${p.name}: ${p.type} on the beach at ${p.loc}, ${p.country}, ${money(p.usd)}. ${p.evid.slice(0, 80)}`;
 
     const facts = [
       ["Price", `${money(p.usd)}${p.local ? ` · ${p.local}` : ""}`],
@@ -202,14 +272,32 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
 <p class="note" style="margin-top:8px">Photo published by ${esc(p.src)}${p.note ? "" : "."}</p></div>
 </div>
 
-<h2>The numbers</h2>
+<nav class="jump" aria-label="On this page">
+<a href="#numbers">The numbers</a><a href="#owning">Who can own it</a><a href="#costs">What you pay on top</a><a href="#sure">How sure are we</a><a href="#shoreline">Check the shoreline</a><a href="#next">Where to look next</a>
+</nav>
+
+<h2 id="glance">At a glance</h2>
+<div class="stat">
+<div><div class="k">Asking</div><div class="v">${money(p.usd)}</div><div class="s">${esc(p.local || "price as published")}</div></div>
+<div><div class="k">What the shore is</div><div class="v">${shore === "sand" ? "Sand" : shore === "rock" ? "Rock" : "Not stated"}</div><div class="s">${shore === "sand" ? "the seller's words say sand or beach" : shore === "rock" ? "the water is the boundary, not a beach" : "the listing does not say"}</div></div>
+${here.length > 1 ? `<div><div class="k">Among our ${here.length} in ${esc(p.country)}</div><div class="v">${cheapestHere ? "The cheapest" : dearestHere ? "The dearest" : `${rank}${rank % 10 === 1 && rank % 100 !== 11 ? "st" : rank % 10 === 2 && rank % 100 !== 12 ? "nd" : rank % 10 === 3 && rank % 100 !== 13 ? "rd" : "th"} of ${here.length}`}</div><div class="s">dearer than ${pct(p.usd, hereUsd)}% of what we list there</div></div>` : ""}
+${perM2 ? `<div><div class="k">Per m² built</div><div class="v">${money(perM2)}</div><div class="s">${m2Here.length > 1 ? `${pct(perM2, m2Here)}% of our ${esc(p.country)} listings are cheaper per m²` : "the only one here we can price per m²"}</div></div>` : ""}
+${p.frontage ? `<div><div class="k">Beach frontage</div><div class="v">${p.frontage} m</div><div class="s">${money(Math.round(p.usd / p.frontage))} a metre</div></div>` : ""}
+${age != null ? `<div><div class="k">On this index</div><div class="v">${age === 0 ? "Added today" : age === 1 ? "1 day" : `${age} days`}</div><div class="s">since ${esc(p.added)}</div></div>` : ""}
+</div>
+${here.length > 2 ? `<p class="note">Where it sits on price among the ${here.length} ${esc(p.country)} listings we have verified:</p>
+<div class="meter"><span style="width:${Math.max(3, pct(p.usd, hereUsd))}%"></span></div>
+<p class="note">${money(Math.min(...hereUsd))} at the left, ${money(Math.max(...hereUsd))} at the right. This is our inventory, not the ${esc(p.country)} market.</p>` : ""}
+
+<h2 id="numbers">The numbers</h2>
 <div class="kv">${facts.map(([k, v]) => `<div><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>
 
 ${p.tenure ? `<h2>Title and tenure</h2><p>${esc(p.tenure)}</p>` : ""}
-${rule ? `<h2>Can a foreigner own this?</h2><p><strong>${esc(ownLabel)}.</strong> ${esc(ownExplain)}</p><p>${esc(rule[3])}</p>` : ""}
+${rule ? `<h2 id="owning">Can a foreigner own this?</h2><p><strong>${esc(ownLabel)}.</strong> ${esc(ownExplain)}</p><p>${esc(rule[3])}</p>` : ""}
 ${p.ownNote ? `<p>${esc(p.ownNote)}</p>` : ""}
+${ask.length ? `<h3>What to ask before you pay anything</h3><div class="card">${ask.map(q => `<div class="ok-row"><b>→</b><span>${esc(q)}</span></div>`).join("")}</div>` : ""}
 ${p.note ? `<div class="card"><h3 style="margin-top:0">What we could not confirm</h3><p style="margin:0">${esc(p.note)}</p></div>` : ""}
-${cost ? `<h2>What you pay on top</h2><p>A foreign buyer in ${esc(p.country)} should budget <strong>${cost.lo}% to ${cost.hi}%</strong> of the price in acquisition costs, which on ${money(p.usd)} is roughly ${money(Math.round(p.usd * cost.lo / 100))} to ${money(Math.round(p.usd * cost.hi / 100))}.</p><ul class="plain">${cost.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul><p class="note">Recurring: ${esc(cost.annual)}</p>` : ""}
+${cost ? `<h2 id="costs">What you pay on top</h2><p>A foreign buyer in ${esc(p.country)} should budget <strong>${cost.lo}% to ${cost.hi}%</strong> of the price in acquisition costs, which on ${money(p.usd)} is roughly ${money(Math.round(p.usd * cost.lo / 100))} to ${money(Math.round(p.usd * cost.hi / 100))}.</p><ul class="plain">${cost.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul><p class="note">Recurring: ${esc(cost.annual)}</p>` : ""}
 ${(p.fac || []).length ? `<h2>What the listing names</h2><ul class="cols">${p.fac.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
 
 ${(() => {
@@ -230,7 +318,7 @@ ${(() => {
   return bits.join("\n");
 })()}
 
-<h2>How sure are we?</h2>
+<h2 id="sure">How sure are we?</h2>
 <p><span class="chip ${p.note ? "warn" : "ok"}">${p.note ? "Confidence: medium" : "Confidence: high"}</span>
 ${p.road ? '<span class="chip crit">A public road runs between the plot and the sand</span>' : ""}</p>
 <p>${p.note
@@ -246,19 +334,21 @@ ${(() => {
   return prof ? `<h2>What the coast does here</h2><p>${esc(prof.en)}</p>` : "";
 })()}
 
-<h2>Check the shoreline yourself</h2>
+<h2 id="shoreline">Check the shoreline yourself</h2>
 <p>Before you contact anyone, look at the satellite image. Whether a public road, a seawall or a dune reserve sits between the plot and the water is visible in seconds, and it is the single thing most likely to change your mind.</p>
 <p><a class="btn ghost" href="/map/">Open the map</a>
 <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.loc + ", " + p.country)}" rel="nofollow noopener" target="_blank">Satellite view of ${esc(p.loc.split(",")[0])}</a>
 <a class="btn ghost" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${encodeURIComponent(p.loc + ", " + p.country)}" rel="nofollow noopener" target="_blank">Street view, where it exists</a></p>
 
-<h2>Where to look next</h2>
+<h2 id="next">Where to look next</h2>
 <p><a href="${countryPath(p.country)}">All beachfront property in ${esc(p.country)}</a> · <a href="${regionPath(p.region)}">${esc(p.region)}</a> · <a href="${bandPath(band)}">Beachfront ${esc(band.label)}</a>${ty && liveTypes.has(ty.slug) ? ` · <a href="${typePath(ty)}">${esc(ty.label)}</a>` : ""}</p>
+${prev || next ? `<p class="note">By price in ${esc(p.country)}: ${prev ? `<a href="${listingPath(prev)}">← ${esc(prev.name)} at ${money(prev.usd)}</a>` : "nothing cheaper here"}${prev && next ? " · " : ""}${next ? `<a href="${listingPath(next)}">${esc(next.name)} at ${money(next.usd)} →</a>` : "nothing dearer here"}</p>` : ""}
+${near.length ? `<h3>Nearest others we have verified</h3><ul class="plain">${near.map(([x, d]) => `<li><a href="${listingPath(x)}">${esc(x.name)}</a> <span class="note">${esc(x.loc)} · about ${d} km away · ${money(x.usd)}</span></li>`).join("")}</ul><p class="note">Straight-line distance between the two towns, not a drive.</p>` : ""}
 ${similar.length ? `<h2>Similar</h2>${grid(similar)}` : ""}
 <p class="note" style="margin-top:22px">Listing ${p.id}. Researched by ${esc(p.by || "editorial research")}, link last checked ${esc(p.added)}. If anything here is out of date, <a href="/contact/?ref=${p.id}">tell us</a> and we will fix or remove it.</p>`;
 
     write(url, layout({
-      title, desc, canonical: url, crumbs, image: "/" + p.img, body,
+      title, desc, canonical: url, crumbs, image: "/" + p.img, body, preload: "/" + p.img,
       alt: [{ lang: "en", href: url }, { lang: "es", href: esListingPath(p) }],
       jsonld: [
         breadcrumbLD(crumbs),
@@ -266,9 +356,10 @@ ${similar.length ? `<h2>Similar</h2>${grid(similar)}` : ""}
           "@context": "https://schema.org", "@type": "Residence",
           name: p.name, description: p.evid, url: SITE + url, image: SITE + "/" + p.img,
           address: { "@type": "PostalAddress", addressLocality: p.loc, addressCountry: p.country },
+          ...(coordOf(p) ? { geo: { "@type": "GeoCoordinates", latitude: coordOf(p).lat, longitude: coordOf(p).lon } } : {}),
           ...(p.built ? { floorSize: { "@type": "QuantitativeValue", value: p.built, unitCode: "MTK" } } : {}),
           ...(p.bd ? { numberOfRooms: p.bd } : {}),
-          offers: { "@type": "Offer", price: p.usd, priceCurrency: "USD", availability: "https://schema.org/InStock", url: p.url, seller: { "@type": "Organization", name: p.seller || p.src } },
+          offers: { "@type": "Offer", price: p.usd, priceCurrency: "USD", availability: "https://schema.org/InStock", url: p.url, priceValidUntil: today, seller: { "@type": "Organization", name: p.seller || p.src } },
         },
       ],
     }), { lastmod: lastmodOf(p) });
@@ -348,6 +439,7 @@ ${(() => {
         canonical: u2, crumbs: cr2, image: "/" + l2[0].img,
         body: `<h1>Beachfront ${esc(t.label.toLowerCase())} for sale in ${esc(c)}</h1>
 <p class="lead">${l2.length} on the shore, from ${money(Math.min(...l2.map(p => p.usd)))}.</p>
+<h2>The ${l2.length === 1 ? "listing" : "listings"}</h2>
 ${grid(l2)}
 <p style="margin-top:18px"><a href="${url}">Everything in ${esc(c)}</a>${liveTypes.has(t.slug) ? ` · <a href="${typePath(t)}">${esc(t.label)} everywhere</a>` : ""}</p>`,
         jsonld: [breadcrumbLD(cr2)],
