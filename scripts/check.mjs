@@ -184,6 +184,31 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
       }
     }
 
+    /* every structured-data block on every page has to parse. One malformed
+       one and Google drops the lot for that page, silently. */
+    for (const f of pages) {
+      const h = fs.readFileSync(f, "utf8");
+      const where = rel(f);
+      for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+        try { JSON.parse(m[1]) } catch (e) { fail2.push(`${where} has JSON-LD that does not parse: ${e.message}`) }
+      }
+      /* a page served over https that pulls a resource over http is a mixed
+         content warning in every browser */
+      const insecure = [...h.matchAll(/(?:src|href)="(http:\/\/[^"]+)"/g)].map(m => m[1]);
+      if (insecure.length) fail2.push(`${where} loads ${insecure.length} resource(s) over http: ${insecure[0]}`);
+      /* a doubled slash in a path is a different URL to a crawler */
+      if (/(?:src|href)="\/\//.test(h.replace(/<script[\s\S]*?<\/script>/g, ""))) fail2.push(`${where} has a link beginning //`);
+    }
+
+    /* sitemap dates have to be dates */
+    for (const sm of ["sitemap-homes.xml", "sitemap-pages.xml", "sitemap-es.xml"]) {
+      const f = path.join(pub, sm);
+      if (!fs.existsSync(f)) continue;
+      const bad = [...fs.readFileSync(f, "utf8").matchAll(/<lastmod>([^<]*)<\/lastmod>/g)]
+        .map(m => m[1]).filter(d => !/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(d)));
+      if (bad.length) fail2.push(`${sm} has ${bad.length} invalid lastmod value(s): ${bad[0]}`);
+    }
+
     /* the files the pages promise */
     for (const [f, kind] of [["site.webmanifest", "json"], ["listings.json", "json"], ["map.json", "json"], ["opensearch.xml", "xml"], ["humans.txt", "txt"], ["rejected.csv", "txt"], [".well-known/security.txt", "txt"]]) {
       const full = path.join(pub, f);

@@ -473,6 +473,9 @@ ${qa.map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join("")}
 <div id="map" style="height:min(70vh,640px);border:1px solid var(--line);border-radius:var(--r);background:var(--sunk2)"></div>
 <p class="note" style="margin-top:10px">Las chinchetas están puestas en la localidad que indica el vendedor, no en el límite de la parcela, porque casi ningún vendedor publica la dirección exacta. Entienda una chincheta como "este pueblo, en este tramo de costa" y use el satélite y las fotos del vendedor para situarla con precisión.</p>
 <p><a class="btn ghost" href="/es/paises/">Ver por países</a> <a class="btn ghost" href="/map/">The map in English</a></p>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin>
+<link rel="dns-prefetch" href="https://server.arcgisonline.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">

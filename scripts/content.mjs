@@ -60,9 +60,25 @@ export function generateContent(ctx) {
       `Published rejections: ${REJECTED.length} properties marketed as beachfront that failed our test, with the seller's own wording and the reason.`,
       `<h1>${REJECTED.length} properties that called themselves beachfront</h1>
 <p class="lead">No index publishes its rejections. We do, because the rejections are the argument. Each of these was marketed as beachfront or waterfront, and each failed on the seller's own words.</p>
-<div class="tbl"><table><thead><tr><th>Property</th><th>Asking</th><th>Why it is not here</th></tr></thead><tbody>
-${REJECTED.map(r => `<tr><td>${esc(r.p)}</td><td>${esc(r.price)}</td><td>${esc(r.why)}</td></tr>`).join("")}
-</tbody></table></div>
+${(() => {
+  const cat = r => {
+    const w = (r.why || "").toLowerCase();
+    if (/\b\d+\s*(m|km|metre|meter|minute)/.test(w) || /distance/.test(w)) return "A stated distance";
+    if (/view/.test(w)) return "A view, not a frontage";
+    if (/road|promenade|malec|path|railway|seawall|boardwalk|cycle/.test(w)) return "Something in between";
+    if (/heading|title|tag/.test(w)) return "A tag or a heading, not a description";
+    if (/contradict|two claims|same text|disagree|conflict/.test(w)) return "The listing contradicts itself";
+    return "Other";
+  };
+  const g = {};
+  REJECTED.forEach(r => (g[cat(r)] = g[cat(r)] || []).push(r));
+  const order = Object.keys(g).sort((a, b) => g[b].length - g[a].length);
+  return `<div class="stat">${order.map(k => `<div><div class="k">${esc(k)}</div><div class="v">${g[k].length}</div></div>`).join("")}</div>
+${order.map(k => `<h2>${esc(k)}</h2>
+<div class="tbl"><table class="resp"><thead><tr><th>Property</th><th>Asking</th><th>Why it is not here</th></tr></thead><tbody>
+${g[k].map(r => `<tr><td data-l="Property">${esc(r.p)}</td><td data-l="Asking">${esc(r.price)}</td><td data-l="Why">${esc(r.why)}</td></tr>`).join("")}
+</tbody></table></div>`).join("")}`;
+})()}
 <p class="note" style="margin-top:18px">We name the property and the reason, never the individual agent. Several of these are good properties at fair prices. They are simply not on the beach, and this index only has one job.</p>
 <p><a href="/beachfront-criteria/">The criterion these failed</a></p>`);
   }
@@ -76,10 +92,22 @@ ${REJECTED.map(r => `<tr><td>${esc(r.p)}</td><td>${esc(r.price)}</td><td>${esc(r
       `Acquisition costs for a foreign buyer in ${rows.length} countries, from about 1% to 21% of the price, with the components named.`,
       `<h1>What you pay on top of the price</h1>
 <p class="lead">The asking price is not what leaves your account. Across the ${rows.length} countries in this index, a foreign buyer's acquisition costs run from about 1% to 21% of the price. On a $300,000 beachfront house that is the difference between $3,000 and $63,000, and almost nobody puts it in the brochure.</p>
-<div class="tbl"><table><thead><tr><th>Country</th><th>Cost to buy</th><th>On $300,000</th><th>Recurring</th></tr></thead><tbody>
+${(() => {
+  const los = rows.map(c => COSTS[c].lo), his = rows.map(c => COSTS[c].hi);
+  const cheap = rows[0], dear = rows.slice().sort((a, b) => COSTS[b].hi - COSTS[a].hi)[0];
+  const med = los.slice().sort((a, b) => a - b)[Math.floor(los.length / 2)];
+  return `<div class="stat">
+<div><div class="k">Countries costed</div><div class="v">${rows.length}</div></div>
+<div><div class="k">Cheapest to close</div><div class="v">${esc(cheap)}</div><div class="s">from ${COSTS[cheap].lo}%</div></div>
+<div><div class="k">Dearest to close</div><div class="v">${esc(dear)}</div><div class="s">up to ${COSTS[dear].hi}%</div></div>
+<div><div class="k">Median entry cost</div><div class="v">${med}%</div><div class="s">of the asking price</div></div>
+<div><div class="k">On $300,000, median</div><div class="v">${money(Math.round(300000 * med / 100))}</div></div>
+</div>`;
+})()}
+<div class="tbl"><table class="resp"><caption>Sorted by the cheapest end of the range. The column that decides it is the third one.</caption><thead><tr><th>Country</th><th>Cost to buy</th><th>On $300,000</th><th>Recurring</th></tr></thead><tbody>
 ${rows.map(c => {
         const x = COSTS[c], l = ctx.byCountry(c);
-        return `<tr><td><a href="${countryPath(c)}">${l[0] ? l[0].flag + " " : ""}${esc(c)}</a></td><td><strong>${x.lo}–${x.hi}%</strong></td><td>${money(Math.round(300000 * x.lo / 100))} to ${money(Math.round(300000 * x.hi / 100))}</td><td class="note">${esc(x.annual)}</td></tr>`;
+        return `<tr><td data-l="Country"><a href="${countryPath(c)}">${l[0] ? l[0].flag + " " : ""}${esc(c)}</a></td><td data-l="Cost to buy"><strong>${x.lo}–${x.hi}%</strong></td><td data-l="On $300,000">${money(Math.round(300000 * x.lo / 100))} to ${money(Math.round(300000 * x.hi / 100))}</td><td data-l="Recurring" class="note">${esc(x.annual)}</td></tr>`;
       }).join("")}
 </tbody></table></div>
 <h2>The expensive end, and why</h2>
@@ -112,9 +140,9 @@ ${groups.map(g => {
         const cls = g === "direct" ? "ok" : g === "conditional" ? "warn" : "crit";
         return `<h2><span class="chip ${cls}">${esc(OWN[g][1])}</span> ${esc(titles[g])}</h2>
 <p class="note">${esc(OWN[g][2])}</p>
-<div class="tbl"><table><tbody>${rows.map(r => {
+<div class="tbl"><table class="resp"><tbody>${rows.map(r => {
           const has = countries.includes(r[1]);
-          return `<tr><td style="width:170px"><strong>${r[0]} ${has ? `<a href="${countryPath(r[1])}">${esc(r[1])}</a>` : esc(r[1])}</strong></td><td>${esc(r[3])}</td></tr>`;
+          return `<tr><td data-l="Country" style="width:170px"><strong>${r[0]} ${has ? `<a href="${countryPath(r[1])}">${esc(r[1])}</a>` : esc(r[1])}</strong></td><td data-l="What applies">${esc(r[3])}</td></tr>`;
         }).join("")}</tbody></table></div>`;
       }).join("")}
 <h2>Three traps that catch people on the coast specifically</h2>
@@ -191,7 +219,7 @@ ${qa.map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join("")}
       const la = ctx.byCountry(a), lb = ctx.byCountry(b);
       const ca = COSTS[a], cb = COSTS[b];
       const ra = OWN_RULES.find(x => x[1] === a), rb = OWN_RULES.find(x => x[1] === b);
-      const row = (k, va, vb) => `<tr><th style="width:190px">${esc(k)}</th><td>${va}</td><td>${vb}</td></tr>`;
+      const row = (k, va, vb) => `<tr><th style="width:190px">${esc(k)}</th><td data-l="${esc(a)}">${va}</td><td data-l="${esc(b)}">${vb}</td></tr>`;
       const crumbs = [H, ["/compare/", "Compare"], [url, `${a} vs ${b}`]];
       write(url, layout({
         title: `Buying beachfront in ${a} vs ${b} | ${BRAND}`,
@@ -199,7 +227,7 @@ ${qa.map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join("")}
         canonical: url, crumbs,
         body: `<h1>Beachfront in ${esc(a)} or ${esc(b)}</h1>
 <p class="lead">Two coasts, two legal systems. The honest comparison is not the price per square metre, it is what you end up holding and what it costs to get there.</p>
-<div class="tbl"><table><thead><tr><th></th><th>${la[0].flag} ${esc(a)}</th><th>${lb[0].flag} ${esc(b)}</th></tr></thead><tbody>
+<div class="tbl"><table class="resp"><thead><tr><th></th><th>${la[0].flag} ${esc(a)}</th><th>${lb[0].flag} ${esc(b)}</th></tr></thead><tbody>
 ${row("Listings here", la.length, lb.length)}
 ${row("From", money(Math.min(...la.map(p => p.usd))), money(Math.min(...lb.map(p => p.usd))))}
 ${row("To", money(Math.max(...la.map(p => p.usd))), money(Math.max(...lb.map(p => p.usd))))}
@@ -369,9 +397,9 @@ ${row("Foreign ownership", `<span class="chip ${ra[2] === "direct" ? "ok" : ra[2
 <input type="hidden" name="kind" value="contact">
 <p style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></p>
 <input type="hidden" name="ref" id="leadref" value="">
-<p><label>Your name<br><input name="name" required style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
-<p><label>Email<br><input name="email" type="email" required style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
-<p><label>What do you need?<br><textarea name="message" rows="5" required style="width:100%;max-width:560px;padding:9px;border:1px solid var(--line2);border-radius:9px"></textarea></label></p>
+<p><label for="cf-name">Your name<br><input id="cf-name" name="name" required autocomplete="name" style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
+<p><label for="cf-email">Email<br><input id="cf-email" name="email" type="email" required autocomplete="email" inputmode="email" style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
+<p><label for="cf-msg">What do you need?<br><textarea id="cf-msg" name="message" rows="5" required style="width:100%;max-width:560px;padding:9px;border:1px solid var(--line2);border-radius:9px"></textarea></label></p>
 <p><label><input type="checkbox" name="alerts" value="1"> Email me when a listing matching my interest is added</label></p>
 <p><button class="btn" type="submit">Send</button></p>
 <p class="note" id="leadmsg"></p>
@@ -380,12 +408,14 @@ ${row("Foreign ownership", `<span class="chip ${ra[2] === "direct" ? "ok" : ra[2
 <script>
 (function(){var f=document.getElementById("leadform"),m=document.getElementById("leadmsg");
 var r=new URLSearchParams(location.search).get("ref");if(r)document.getElementById("leadref").value=r;
-f.addEventListener("submit",function(e){e.preventDefault();m.textContent="Sending...";
+f.addEventListener("submit",function(e){e.preventDefault();
+var btn=f.querySelector("button[type=submit]");if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent="Sending..."}
+m.textContent="Sending...";
 fetch("/api/lead",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(f)))})
 .then(function(x){return x.json()}).then(function(j){
 if(j&&j.ok){f.innerHTML='<h3 style="margin-top:0">Thank you.</h3><p>We have it, and we will come back to you by email.</p>';}
-else{m.innerHTML='That did not go through. Please write to <a href="mailto:${MAIL}">${MAIL}</a> instead.';}
-}).catch(function(){m.innerHTML='That did not go through. Please write to <a href="mailto:${MAIL}">${MAIL}</a> instead.';});
+else{m.innerHTML='That did not go through, and nothing you typed has been lost. Try again, or write to <a href="mailto:${MAIL}">${MAIL}</a>.';if(btn){btn.disabled=false;btn.textContent=btn.dataset.t}}
+}).catch(function(){m.innerHTML='That did not go through, and nothing you typed has been lost. Try again, or write to <a href="mailto:${MAIL}">${MAIL}</a>.';if(btn){btn.disabled=false;btn.textContent=btn.dataset.t}});
 });})();
 </script>`);
 
@@ -397,14 +427,14 @@ else{m.innerHTML='That did not go through. Please write to <a href="mailto:${MAI
 <form class="card" method="post" action="/api/lead" id="subform">
 <input type="hidden" name="kind" value="submission">
 <p style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></p>
-<p><label>Listing URL<br><input name="url" type="url" required placeholder="https://..." style="width:100%;max-width:520px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
-<p><label>Where is it? Town, region, country<br><input name="loc" required style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
-<p><label>Asking price, in your currency<br><input name="price" required style="width:100%;max-width:260px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
+<p><label for="sf-url">Listing URL<br><input id="sf-url" name="url" type="url" required inputmode="url" placeholder="https://..." style="width:100%;max-width:520px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
+<p><label for="sf-loc">Where is it? Town, region, country<br><input id="sf-loc" name="loc" required style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
+<p><label for="sf-price">Asking price, in your currency<br><input id="sf-price" name="price" required style="width:100%;max-width:260px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
 <p><label>The sentence in your own listing that says it is on the beach<br><textarea name="evidence" rows="3" required placeholder="Copy it word for word. We will quote it." style="width:100%;max-width:560px;padding:9px;border:1px solid var(--line2);border-radius:9px"></textarea></label></p>
-<p><label>Direct link to a photo of the property<br><input name="photo" type="url" required placeholder="https://.../photo.jpg" style="width:100%;max-width:520px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
+<p><label for="sf-photo">Direct link to a photo of the property<br><input id="sf-photo" name="photo" type="url" required inputmode="url" placeholder="https://.../photo.jpg" style="width:100%;max-width:520px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
 <p><label>What can a foreign buyer hold? Freehold, lease, company, not sure<br><input name="tenure" style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
-<p><label>Your name and agency<br><input name="name" required style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
-<p><label>Email<br><input name="email" type="email" required style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
+<p><label for="sf-name">Your name and agency<br><input id="sf-name" name="name" required autocomplete="organization" style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
+<p><label for="sf-email">Email<br><input id="sf-email" name="email" type="email" required autocomplete="email" inputmode="email" style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
 <p><button class="btn" type="submit">Submit for review</button></p>
 <p class="note" id="submsg"></p>
 </form>
@@ -412,12 +442,14 @@ else{m.innerHTML='That did not go through. Please write to <a href="mailto:${MAI
 <p>We fetch your link, download the photo and check your sentence against the criterion. If it passes it goes up with your agency credited. If it does not, we tell you why, and the usual reason is that the description says "sea views" rather than putting the property on the sand. There is no charge either way.</p>
 <script>
 (function(){var f=document.getElementById("subform"),m=document.getElementById("submsg");
-f.addEventListener("submit",function(e){e.preventDefault();m.textContent="Sending...";
+f.addEventListener("submit",function(e){e.preventDefault();
+var btn=f.querySelector("button[type=submit]");if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent="Sending..."}
+m.textContent="Sending...";
 fetch("/api/lead",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(f)))})
 .then(function(x){return x.json()}).then(function(j){
 if(j&&j.ok){f.innerHTML='<h3 style="margin-top:0">Got it.</h3><p>We will check it and come back to you by email.</p>';}
-else{m.innerHTML='That did not go through. Please send it to <a href="mailto:${MAIL}">${MAIL}</a> instead.';}
-}).catch(function(){m.innerHTML='That did not go through. Please send it to <a href="mailto:${MAIL}">${MAIL}</a> instead.';});
+else{m.innerHTML='That did not go through, and nothing you typed has been lost. Try again, or send it to <a href="mailto:${MAIL}">${MAIL}</a>.';if(btn){btn.disabled=false;btn.textContent=btn.dataset.t}}
+}).catch(function(){m.innerHTML='That did not go through, and nothing you typed has been lost. Try again, or send it to <a href="mailto:${MAIL}">${MAIL}</a>.';if(btn){btn.disabled=false;btn.textContent=btn.dataset.t}});
 });})();
 </script>`);
 
@@ -507,8 +539,13 @@ ${grid(cheap.slice(0, 12))}
       `<h1>Where this index is thin</h1>
 <p class="lead">${inv.length} listings in ${countries.length} countries. That is not the same as covering the world's beachfront, and an index that will not say where it is weak is not worth trusting on where it is strong.</p>
 <h2>By region</h2>
-<div class="tbl"><table><thead><tr><th>Region</th><th>Listings</th><th>Countries</th></tr></thead><tbody>
-${byRegion.map(([r, n]) => `<tr><td><a href="${regionPath(r)}">${esc(r)}</a></td><td>${n}</td><td>${new Set(ctx.byRegion(r).map(p => p.country)).size}</td></tr>`).join("")}
+${(() => {
+  const max = Math.max(1, ...byRegion.map(([, n]) => n));
+  return `<div class="bars">${byRegion.map(([r, n]) => `<div style="height:${Math.round(100 * n / max)}%" title="${esc(r)}: ${n}"><b>${n}</b></div>`).join("")}</div>
+<p class="note" style="margin-top:22px">${byRegion.map(([r]) => esc(r)).join(" · ")}</p>`;
+})()}
+<div class="tbl"><table class="resp"><thead><tr><th>Region</th><th>Listings</th><th>Countries</th><th>From</th></tr></thead><tbody>
+${byRegion.map(([r, n]) => `<tr><td data-l="Region"><a href="${regionPath(r)}">${esc(r)}</a></td><td data-l="Listings">${n}</td><td data-l="Countries">${new Set(ctx.byRegion(r).map(p => p.country)).size}</td><td data-l="From">${money(Math.min(...ctx.byRegion(r).map(p => p.usd)))}</td></tr>`).join("")}
 </tbody></table></div>
 <h2>The honest gaps</h2>
 <p><strong>Spain has ${ctx.byCountry("Spain").length}.</strong> Spain alone has thousands of kilometres of coast and a mature market in foreign buyers. Three listings is a placeholder, not coverage. The same goes for Greece at ${ctx.byCountry("Greece").length} and Italy at ${ctx.byCountry("Italy").length}, both of which should be among the deepest countries here.</p>
@@ -542,6 +579,83 @@ ${rep ? `<h2>The listing we kept</h2>${grid([rep])}` : ""}
 ${same.length ? `<h2>Else in ${esc(r.country)}</h2>${grid(same)}<p><a href="${countryPath(r.country)}">Everything in ${esc(r.country)}</a></p>` : ""}
 <p class="note">We keep this page rather than let the link break. It is marked not to be indexed, so it will drop out of search results on its own.</p>`,
     }), { inSitemap: false });
+  }
+
+  /* ── two more reports, generated from the inventory ── */
+  {
+    const band = (url, label, test, title, lead, body) => {
+      const l = inv.filter(test).sort((a, b) => a.usd - b.usd);
+      if (!l.length) return;
+      const byC = {};
+      l.forEach(p => (byC[p.country] = byC[p.country] || []).push(p));
+      const order = Object.keys(byC).sort((a, b) => byC[b].length - byC[a].length);
+      const med = a => { const v = a.map(p => p.usd).sort((x, y) => x - y); return v.length % 2 ? v[(v.length - 1) / 2] : Math.round((v[v.length / 2 - 1] + v[v.length / 2]) / 2) };
+      page(url, label, title,
+        `${l.length} verified beachfront properties ${lead}, across ${order.length} countries, with what a foreigner can own and what closing costs add.`,
+        `<h1>${esc(label)}</h1>
+<p class="lead">${l.length} of our ${inv.length} listings are on the shore and ${esc(lead)}, spread across ${order.length} ${order.length === 1 ? "country" : "countries"}. Generated from the index rather than curated, so it changes when the inventory does.</p>
+<div class="stat">
+<div><div class="k">Listings</div><div class="v">${l.length}</div></div>
+<div><div class="k">Cheapest</div><div class="v">${money(l[0].usd)}</div></div>
+<div><div class="k">Median</div><div class="v">${money(med(l))}</div></div>
+<div><div class="k">Countries</div><div class="v">${order.length}</div></div>
+</div>
+<h2>By country</h2>
+<div class="tbl"><table class="resp"><thead><tr><th>Country</th><th>In this report</th><th>Cheapest</th><th>Median</th><th>Closing costs</th><th>Foreign ownership</th></tr></thead><tbody>
+${order.map(c => {
+          const li = byC[c], co = COSTS[c], r = OWN_RULES.find(x => x[1] === c), k = r ? r[2] : "conditional";
+          return `<tr><td data-l="Country"><a href="${countryPath(c)}">${li[0].flag} ${esc(c)}</a></td><td data-l="Count">${li.length}</td><td data-l="Cheapest">${money(li[0].usd)}</td><td data-l="Median">${money(med(li))}</td><td data-l="Closing costs">${co ? `${co.lo}–${co.hi}%` : "—"}</td><td data-l="Ownership"><span class="chip ${k === "direct" ? "ok" : k === "conditional" ? "warn" : "crit"}">${esc(OWN[k][1])}</span></td></tr>`;
+        }).join("")}
+</tbody></table></div>
+${body}
+<h2>The ${Math.min(12, l.length)} we would look at first</h2>
+${grid(l.slice(0, 12))}
+<p class="note" style="margin-top:18px">Free to quote with a link back. Prices are the sellers' asking prices converted to US dollars at dated mid-market rates, not transaction prices.</p>`);
+    };
+
+    band("/reports/beachfront-under-100k/", "Beachfront under $100,000",
+      p => p.usd < 100000,
+      `Where beachfront property still costs under $100,000 | ${BRAND}`,
+      "priced under $100,000",
+      `<h2>What you are actually buying at this price</h2>
+<p>Almost always one of three things. A studio or one-bedroom flat in a Black Sea or Red Sea resort block, which is why Bulgaria and Egypt dominate the count: that product exists in volume, it is genuinely on the sand, and it is cheap because the resort economy around it is seasonal. A plot of land, which is cheap per square metre and expensive in everything else. Or a property in a country where a foreigner cannot hold the land, where part of the low price is a discount for the structure you have to buy it through.</p>
+<h2>The thing to check first</h2>
+<p>At this price the commonest failure is not fraud, it is a service charge. A resort block with a pool, a reception and a beach bar costs money to run whether or not you are there, and on a $70,000 flat an annual charge of $1,200 is a meaningful part of the return. Ask for the last two years of accounts, not the headline figure.</p>
+<p class="note">The floor of this index is ${money(cheapest)}. We do not publish anything cheaper, because everything cheaper that claimed to be on a beach turned out not to be.</p>`);
+
+    band("/reports/beachfront-over-1m/", "Beachfront over $1,000,000",
+      p => p.usd >= 1000000,
+      `Beachfront property over $1,000,000, and what the premium buys | ${BRAND}`,
+      "priced over $1,000,000",
+      `<h2>What changes above a million</h2>
+<p>Two things. The first is that sellers start stating a beach frontage in metres rather than describing the beach, which means a survey has usually been done and you can ask for it. The second is that the gap between a property on the sand and a property near it stops being a matter of taste and becomes most of the price: on this kind of plot you are buying the frontage, and the house is what happens to be standing on it.</p>
+<h2>What does not change</h2>
+<p>The ownership question. A foreigner's position in Thailand or Indonesia is the same at ten million as at seventy thousand, and the structures that make a cheap condo workable look very different when they hold an eight-figure asset. <a href="/ownership/">The country-by-country position is here</a>, and at this level it is worth paying a lawyer with no relationship to the seller to read it with you.</p>
+<p>The other thing that does not change is our test. The dearest listing in this index carries the same caveat as the cheapest when its own photograph does not show what its heading claims.</p>`);
+  }
+
+  /* ── the cheapest in each country, which is the question people arrive with ── */
+  {
+    const url = "/cheapest-beachfront-by-country/";
+    const rows = countries.map(c => {
+      const l = ctx.byCountry(c).slice().sort((a, b) => a.usd - b.usd);
+      return { c, p: l[0], n: l.length, co: COSTS[c], r: OWN_RULES.find(x => x[1] === c) };
+    }).sort((a, b) => a.p.usd - b.p.usd);
+    page(url, "Cheapest by country",
+      `The cheapest beachfront property in each of ${countries.length} countries | ${BRAND}`,
+      `The entry price for a property we can prove is on the shore, in every country this index covers, with closing costs and what a foreigner can hold.`,
+      `<h1>The cheapest beachfront in each country</h1>
+<p class="lead">One line per country: the least you can pay for a property whose own seller says it is on the shore, and what that country adds on top in closing costs. ${money(cheapest)} is the floor anywhere, and it is in ${esc(rows[0].c)}.</p>
+<div class="tbl"><table class="resp"><thead><tr><th>Country</th><th>Cheapest we can prove</th><th>What it is</th><th>Plus closing</th><th>Ownership</th></tr></thead><tbody>
+${rows.map(({ c, p, co, r }) => {
+        const k = r ? r[2] : "conditional";
+        const allIn = co ? Math.round(p.usd * (1 + (co.lo + co.hi) / 200)) : null;
+        return `<tr><td data-l="Country"><a href="${countryPath(c)}">${p.flag} ${esc(c)}</a></td><td data-l="Cheapest"><strong>${money(p.usd)}</strong>${allIn ? `<div class="note">≈ ${money(allIn)} all in</div>` : ""}</td><td data-l="What it is"><a href="${listingPath(p)}">${esc(p.type)}</a><div class="note">${esc(p.loc)}</div></td><td data-l="Plus closing">${co ? `${co.lo}–${co.hi}%` : "—"}</td><td data-l="Ownership"><span class="chip ${k === "direct" ? "ok" : k === "conditional" ? "warn" : "crit"}">${esc(OWN[k][1])}</span></td></tr>`;
+      }).join("")}
+</tbody></table></div>
+<h2>Read this column, not the first one</h2>
+<p>The "all in" figure beside each price is the one that leaves your account, and it reorders the table. A country that looks cheap at the asking price and adds 15% in duty is dearer than one that looks dearer and adds 2%. On a beachfront purchase the second number is also the one nobody quotes you until late.</p>
+<p class="note">Cheapest means the cheapest we have verified, not the cheapest in that country. <a href="/coverage/">Where this index is thin is published too.</a></p>`);
   }
 
   /* ── the vocabulary, which is the actual product ──
@@ -797,8 +911,22 @@ ${sections.map(([h, links]) => `<h2>${esc(h)}</h2><ul class="plain">${links.map(
     title: `Not found | ${BRAND}`, desc: "That page is not here.", canonical: "/404.html", noindex: true,
     body: `<h1>That page is not here</h1>
 <p class="lead">A listing that has been sold or withdrawn is taken down, and old links sometimes point at one.</p>
-<p><a class="btn" href="/">Search all ${inv.length} listings</a> <a class="btn ghost" href="/countries/">Browse by country</a></p>
-<h2>Or start here</h2>
-<p><a href="/price/under-100k/">Beachfront under $100,000</a> · <a href="/type/villas/">Villas</a> · <a href="/type/land/">Land</a> · <a href="/costs/">Closing costs by country</a> · <a href="/ownership/">Who can own what</a></p>`,
+<form action="/" method="get" class="card" role="search" style="max-width:520px">
+<p style="margin:0 0 8px"><label for="nf-q"><strong>Search the index</strong></label></p>
+<p style="margin:0;display:flex;gap:8px"><input id="nf-q" name="q" type="search" placeholder="a country, a town, a type" style="flex:1;padding:10px;border:1px solid var(--line2);border-radius:9px">
+<button class="btn" type="submit">Search</button></p>
+</form>
+<p><a class="btn ghost" href="/countries/">Browse by country</a> <a class="btn ghost" href="/map/">Open the map</a> <a class="btn ghost" href="/recently-added/">What went in recently</a></p>
+<h2>The pages people reach most</h2>
+<ul class="plain">
+<li><a href="/beachfront-criteria/">What counts as beachfront here</a></li>
+<li><a href="/glossary/">The vocabulary, in fourteen languages</a></li>
+<li><a href="/costs/">What it costs to buy, country by country</a></li>
+<li><a href="/ownership/">What a foreigner can actually own</a></li>
+<li><a href="/rejected/">The properties we turned down</a></li>
+<li><a href="/price/under-100k/">Beachfront under $100,000</a></li>
+<li><a href="/sitemap/">Every page on the site</a></li>
+</ul>
+<p class="note">If you got here from a link on another site, <a href="/contact/">tell us where</a> and we will either restore the page or point the link somewhere useful.</p>`,
   }), { inSitemap: false });
 }

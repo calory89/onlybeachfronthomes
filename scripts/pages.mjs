@@ -376,6 +376,16 @@ ${similar.length ? `<h2>Similar</h2>${grid(similar)}` : ""}
     const places = [...new Set(list.map(p => p.loc.split(",")[0].trim()))];
     const crumbs = [["/", "Home"], [regionPath(region), region], [url, c]];
     const types = TYPES.filter(t => list.filter(p => typeOf(p)?.slug === t.slug).length >= 3);
+    const countryFaq = (() => {
+      const r = OWN_RULES.find(x => x[1] === c), co = COSTS[c];
+      const qs = [
+        [`Can a foreigner buy beachfront property in ${c}?`, r ? r[3] : `See the ${c} page for what a foreign buyer can hold.`],
+        [`What is the cheapest beachfront property in ${c}?`, `${money(lo)}. That is the cheapest we have verified, not the cheapest in the country, and it is ${esc(list[0].type.toLowerCase())} at ${esc(list[0].loc)}.`],
+        co ? [`What does it cost to buy in ${c} on top of the price?`, `Between ${co.lo}% and ${co.hi}% of the price in acquisition costs. On the cheapest listing here that is ${money(Math.round(lo * co.lo / 100))} to ${money(Math.round(lo * co.hi / 100))}. Recurring: ${co.annual}`] : null,
+        [`How do you know these are really beachfront?`, `Each listing quotes the sentence from the seller's own page that places the property on the shore. A portal's beachfront tag is never used as evidence, and properties that failed the test are published at /rejected/.`],
+      ].filter(Boolean);
+      return { qs, ld: { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: qs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) } };
+    })();
     const body = `<h1>Beachfront property for sale in ${esc(c)}</h1>
 <p class="lead">${flag} ${list.length} ${list.length === 1 ? "property" : "properties"} on the shore in ${esc(c)}, from ${money(lo)} to ${money(hi)}. Every one of them quotes the seller's own words proving the sea is in front of it, and says what a foreigner can legally hold.</p>
 <p><a class="btn ghost" href="/?country=${encodeURIComponent(c)}">Filter these on the map and search</a></p>
@@ -415,13 +425,15 @@ ${(() => {
 
 <h2>How we picked these</h2>
 <p>A property only appears here if the seller's own page says, in its own words, that it sits on the beach or the shore. A portal's "beachfront" tag does not count: those tags are applied by the portal, not by whoever is selling, and they are wrong often enough to be worthless. "Five minutes from the beach", "walking distance" and "sea views" are all rejections. Where a public road or a seawall runs between the plot and the sand, we say so or we leave the property out.</p>
-<p>We also check that the link answers, that the photo is a real downloaded image rather than a placeholder, and that the price clears our floor. <a href="/methodology/">The full method is here</a>, and <a href="/rejected/">the properties we turned down are published too</a>.</p>`;
+<p>We also check that the link answers, that the photo is a real downloaded image rather than a placeholder, and that the price clears our floor. <a href="/methodology/">The full method is here</a>, and <a href="/rejected/">the properties we turned down are published too</a>.</p>
+<h2>Questions about buying here</h2>
+${countryFaq.qs.map(([q, a]) => `<details><summary>${esc(q)}</summary><div><p>${esc(a)}</p></div></details>`).join("")}`;
     write(url, layout({
       title: `Beachfront property for sale in ${c} (${list.length} listings) | ${BRAND}`,
       desc: `${list.length} beachfront ${list.length === 1 ? "property" : "properties"} in ${c}, ${money(lo)} to ${money(hi)}. What a foreigner can own, what closing costs are, and the seller's own proof the sea is in front.`,
       canonical: url, crumbs, image: "/" + list[0].img, body,
       alt: [{ lang: "en", href: url }, { lang: "es", href: esCountryPath(c) }],
-      jsonld: [breadcrumbLD(crumbs), {
+      jsonld: [breadcrumbLD(crumbs), countryFaq.ld, {
         "@context": "https://schema.org", "@type": "ItemList", name: `Beachfront property in ${c}`,
         numberOfItems: list.length,
         itemListElement: list.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + listingPath(p), name: p.name })),
@@ -468,6 +480,23 @@ ${cs.map(c => {
         return `<tr><td><a href="${countryPath(c)}">${l[0].flag} ${esc(c)}</a></td><td>${l.length}</td><td>${money(Math.min(...l.map(p => p.usd)))}</td><td><span class="chip ${k === "direct" ? "ok" : k === "conditional" ? "warn" : "crit"}">${esc(OWN[k][1])}</span></td></tr>`;
       }).join("")}
 </tbody></table></div>
+${(() => {
+  const v = list.map(p => p.usd).sort((a, b2) => a - b2);
+  const med = v.length % 2 ? v[(v.length - 1) / 2] : Math.round((v[v.length / 2 - 1] + v[v.length / 2]) / 2);
+  const band = {};
+  BANDS.forEach(b2 => { band[b2.slug] = list.filter(p => bandOf(p).slug === b2.slug).length });
+  const max = Math.max(1, ...Object.values(band));
+  return `<h2>What it costs across ${esc(r)}</h2>
+<div class="stat">
+<div><div class="k">Cheapest</div><div class="v">${money(v[0])}</div></div>
+<div><div class="k">Median</div><div class="v">${money(med)}</div></div>
+<div><div class="k">Dearest</div><div class="v">${money(v[v.length - 1])}</div></div>
+<div><div class="k">Countries</div><div class="v">${cs.length}</div></div>
+</div>
+<p class="note">How the ${list.length} listings spread across the price bands:</p>
+<div class="bars">${BANDS.map(b2 => `<div style="height:${Math.round(100 * band[b2.slug] / max)}%" title="${esc(b2.label)}: ${band[b2.slug]}"><b>${band[b2.slug]}</b></div>`).join("")}</div>
+<p class="note" style="margin-top:22px">${BANDS.map(b2 => esc(b2.label)).join(" · ")}</p>`;
+})()}
 <h2>All ${list.length} listings in ${esc(r)}</h2>
 ${grid(list)}`,
       jsonld: [breadcrumbLD(crumbs)],
@@ -489,8 +518,32 @@ ${grid(list)}`,
       body: `<h1>Beachfront property ${esc(b.label)}</h1>
 <p class="lead">${list.length} properties on the shore ${esc(b.label)}, spread across ${cs.length} countries. The cheapest beachfront we can prove anywhere is ${money(cheapest)}.</p>
 <p><a class="btn ghost" href="/?min=${b.lo}${b.hi === Infinity ? "" : "&max=" + b.hi}">Filter this band in the search</a></p>
-<h2>Countries in this band</h2><p>${cs.map(c => `<a href="${countryPath(c)}">${esc(c)}</a>`).join(" · ")}</p>
-<h2>The listings</h2>${grid(list)}
+${(() => {
+  const v = list.map(p => p.usd).sort((a, b2) => a - b2);
+  const med = v.length % 2 ? v[(v.length - 1) / 2] : Math.round((v[v.length / 2 - 1] + v[v.length / 2]) / 2);
+  const own = { direct: 0, conditional: 0, structure: 0 };
+  list.forEach(p => { own[p.own] = (own[p.own] || 0) + 1 });
+  const sand = list.filter(p => shoreOf(p) === "sand").length;
+  return `<div class="stat">
+<div><div class="k">Listings</div><div class="v">${list.length}</div><div class="s">in ${cs.length} ${cs.length === 1 ? "country" : "countries"}</div></div>
+<div><div class="k">Cheapest</div><div class="v">${money(v[0])}</div></div>
+<div><div class="k">Median</div><div class="v">${money(med)}</div></div>
+<div><div class="k">Dearest</div><div class="v">${money(v[v.length - 1])}</div></div>
+<div><div class="k">You can own it outright</div><div class="v">${own.direct || 0}</div><div class="s">of ${list.length}, the rest need a permit or a structure</div></div>
+<div><div class="k">Describe sand</div><div class="v">${sand}</div><div class="s">the others are rock shore or do not say</div></div>
+</div>`;
+})()}
+<h2>Which countries, and how many</h2>
+<div class="tbl"><table class="resp"><thead><tr><th>Country</th><th>In this band</th><th>From</th><th>Foreign ownership</th></tr></thead><tbody>
+${cs.map(c => {
+        const l = list.filter(p => p.country === c);
+        const r = OWN_RULES.find(x => x[1] === c), k = r ? r[2] : "conditional";
+        return `<tr><td data-l="Country"><a href="${countryPath(c)}">${l[0].flag} ${esc(c)}</a></td><td data-l="In this band">${l.length}</td><td data-l="From">${money(Math.min(...l.map(p => p.usd)))}</td><td data-l="Ownership"><span class="chip ${k === "direct" ? "ok" : k === "conditional" ? "warn" : "crit"}">${esc(OWN[k][1])}</span></td></tr>`;
+      }).join("")}
+</tbody></table></div>
+<h2>What this money actually buys on a beach</h2>
+<p>${b.slug === "under-100k" ? "Almost always a studio or a one-bedroom flat in a resort block, or a plot with no services. At this price a finished detached house on its own land, on the sand, in a country where you can hold freehold in your own name, effectively does not exist. When you see one advertised, that is the moment to read the description word for word." : b.slug === "100k-250k" ? "The top of the resort-apartment market and the bottom of the house market. This is where a small house on a coast with a thinner foreign-buyer market starts to appear, and where the ownership question starts to matter more than the price." : b.slug === "250k-500k" ? "A house rather than a flat, on most of the coasts here. It is also the band where the gap between an honest frontage and a marketed one costs the most, because the premium for the word beachfront is already in the price." : b.slug === "500k-1m" ? "A villa with its own plot, and the first band where sellers routinely state a beach frontage in metres. Ask for that figure: at this price it is reasonable to expect a survey plan rather than a brochure." : "At this level you are buying the frontage and the building is incidental. Expect a stated frontage, a survey plan and a lawyer, and treat any listing that cannot produce all three as a listing with something to hide."}</p>
+<h2>The ${list.length} listings</h2>${grid(list)}
 <p class="note" style="margin-top:20px">Prices are the seller's asking price converted to US dollars. Acquisition costs are extra and vary from 1% to 21% depending on the country: <a href="/costs/">the table is here</a>.</p>`,
       jsonld: [breadcrumbLD(crumbs)],
     }));
@@ -511,6 +564,17 @@ ${grid(list)}`,
       body: `<h1>Beachfront ${esc(t.label.toLowerCase())} for sale</h1>
 <p class="lead">${list.length} on the shore in ${cs.length} countries, from ${money(Math.min(...list.map(p => p.usd)))}.</p>
 <p><a class="btn ghost" href="/?q=${encodeURIComponent(t.label.replace(/s$/, ""))}">Open this in the search</a></p>
+${(() => {
+  const v = list.map(p => p.usd).sort((a, b2) => a - b2);
+  const med = v.length % 2 ? v[(v.length - 1) / 2] : Math.round((v[v.length / 2 - 1] + v[v.length / 2]) / 2);
+  const wb = list.filter(p => p.built);
+  return `<div class="stat">
+<div><div class="k">Listings</div><div class="v">${list.length}</div><div class="s">in ${cs.length} ${cs.length === 1 ? "country" : "countries"}</div></div>
+<div><div class="k">From</div><div class="v">${money(v[0])}</div></div>
+<div><div class="k">Median</div><div class="v">${money(med)}</div></div>
+${wb.length ? `<div><div class="k">Median per m² built</div><div class="v">${money(wb.map(p => Math.round(p.usd / p.built)).sort((a, b2) => a - b2)[Math.floor(wb.length / 2)])}</div><div class="s">across ${wb.length} that state a size</div></div>` : ""}
+</div>`;
+})()}
 <h2>By country</h2><p>${cs.map(c => `<a href="${countryPath(c)}${list.filter(p => p.country === c).length >= 3 ? t.slug + "/" : ""}">${esc(c)} (${list.filter(p => p.country === c).length})</a>`).join(" · ")}</p>
 <h2>The listings</h2>${grid(list)}`,
       jsonld: [breadcrumbLD(crumbs)],
@@ -527,14 +591,49 @@ ${grid(list)}`,
       canonical: url, crumbs,
       alt: [{ lang: "en", href: url }, { lang: "es", href: "/es/paises/" }],
       body: `<h1>Every country we cover</h1>
-<p class="lead">${countries.length} countries, ${inv.length} listings. For each one we publish what a foreigner can legally hold and what it costs to close, because those two facts decide more beachfront purchases than the price does.</p>
+<p class="lead">${countries.length} countries, ${inv.length} listings. For each one we publish what a foreigner can legally hold and what it costs to close, because those two facts decide more beachfront purchases than the price does. The cheapest country to buy in is rarely the cheapest country to own in.</p>
+<nav class="jump" aria-label="Jump to a region">${regions.map(r => `<a href="#${slug(r)}">${esc(r)}</a>`).join("")}<a href="#extremes">The extremes</a></nav>
+${(() => {
+  const direct = OWN_RULES.filter(r => r[2] === "direct").map(r => r[1]).filter(c => countries.includes(c));
+  const structure = OWN_RULES.filter(r => r[2] === "structure").map(r => r[1]).filter(c => countries.includes(c));
+  const costed = countries.filter(c => COSTS[c]);
+  const cheapClose = costed.slice().sort((a, b) => COSTS[a].lo - COSTS[b].lo)[0];
+  const dearClose = costed.slice().sort((a, b) => COSTS[b].hi - COSTS[a].hi)[0];
+  return `<div class="stat">
+<div><div class="k">Countries</div><div class="v">${countries.length}</div><div class="s">across ${regions.length} regions</div></div>
+<div><div class="k">Own it outright</div><div class="v">${direct.length}</div><div class="s">same title as a citizen</div></div>
+<div><div class="k">Land cannot be foreign-owned</div><div class="v">${structure.length}</div><div class="s">a lease or a company instead</div></div>
+<div><div class="k">Cheapest to close</div><div class="v">${esc(cheapClose)}</div><div class="s">from ${COSTS[cheapClose].lo}% of the price</div></div>
+<div><div class="k">Dearest to close</div><div class="v">${esc(dearClose)}</div><div class="s">up to ${COSTS[dearClose].hi}%</div></div>
+</div>`;
+})()}
 ${regions.map(r => {
         const cs = [...new Set(byRegion(r).map(p => p.country))].sort();
-        return `<h2>${esc(r)}</h2><div class="tbl"><table><thead><tr><th>Country</th><th>Listings</th><th>From</th><th>Closing costs</th><th>Foreign ownership</th></tr></thead><tbody>${cs.map(c => {
+        return `<h2 id="${slug(r)}">${esc(r)}</h2>
+<p class="note">${cs.length} ${cs.length === 1 ? "country" : "countries"}, ${byRegion(r).length} listings, from ${money(Math.min(...byRegion(r).map(p => p.usd)))}.</p>
+<div class="tbl"><table class="resp"><thead><tr><th>Country</th><th>Listings</th><th>From</th><th>Closing costs</th><th>On $300,000</th><th>Foreign ownership</th></tr></thead><tbody>${cs.map(c => {
           const l = byCountry(c), co = COSTS[c], rule = OWN_RULES.find(x => x[1] === c), k = rule ? rule[2] : "conditional";
-          return `<tr><td><a href="${countryPath(c)}">${l[0].flag} ${esc(c)}</a></td><td>${l.length}</td><td>${money(Math.min(...l.map(p => p.usd)))}</td><td>${co ? `${co.lo}–${co.hi}%` : "—"}</td><td><span class="chip ${k === "direct" ? "ok" : k === "conditional" ? "warn" : "crit"}">${esc(OWN[k][1])}</span></td></tr>`;
+          return `<tr><td data-l="Country"><a href="${countryPath(c)}">${l[0].flag} ${esc(c)}</a></td><td data-l="Listings">${l.length}</td><td data-l="From">${money(Math.min(...l.map(p => p.usd)))}</td><td data-l="Closing costs">${co ? `${co.lo}–${co.hi}%` : "—"}</td><td data-l="On $300,000">${co ? `${money(Math.round(300000 * co.lo / 100))} to ${money(Math.round(300000 * co.hi / 100))}` : "—"}</td><td data-l="Ownership"><span class="chip ${k === "direct" ? "ok" : k === "conditional" ? "warn" : "crit"}">${esc(OWN[k][1])}</span></td></tr>`;
         }).join("")}</tbody></table></div>`;
-      }).join("")}`,
+      }).join("")}
+<h2 id="extremes">The extremes</h2>
+${(() => {
+  const rows = countries.map(c => {
+    const l = byCountry(c);
+    return { c, n: l.length, lo: Math.min(...l.map(p => p.usd)), hi: Math.max(...l.map(p => p.usd)), flag: l[0].flag };
+  });
+  const cheap = rows.slice().sort((a, b) => a.lo - b.lo).slice(0, 5);
+  const dear = rows.slice().sort((a, b) => b.hi - a.hi).slice(0, 5);
+  const deep = rows.slice().sort((a, b) => b.n - a.n).slice(0, 5);
+  const thin = rows.filter(r => r.n <= 2).map(r => r.c);
+  const col = (h, items) => `<div><h3>${esc(h)}</h3><ul class="plain">${items}</ul></div>`;
+  return `<div class="hero" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px">
+${col("Cheapest entry", cheap.map(r => `<li><a href="${countryPath(r.c)}">${r.flag} ${esc(r.c)}</a> <span class="note">from ${money(r.lo)}</span></li>`).join(""))}
+${col("Dearest we list", dear.map(r => `<li><a href="${countryPath(r.c)}">${r.flag} ${esc(r.c)}</a> <span class="note">to ${money(r.hi)}</span></li>`).join(""))}
+${col("Most to choose from", deep.map(r => `<li><a href="${countryPath(r.c)}">${r.flag} ${esc(r.c)}</a> <span class="note">${r.n} listings</span></li>`).join(""))}
+</div>
+<p class="note">${thin.length} ${thin.length === 1 ? "country has" : "countries have"} two listings or fewer, which is a placeholder rather than coverage: ${thin.map(c => `<a href="${countryPath(c)}">${esc(c)}</a>`).join(" · ")}. <a href="/coverage/">Where this index is thin, and why.</a></p>`;
+})()}`,
       jsonld: [breadcrumbLD(crumbs)],
     }));
   }

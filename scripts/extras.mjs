@@ -31,6 +31,9 @@ export function generateExtras(ctx) {
 <div id="list" style="margin-top:14px"></div>
 <p class="note" style="margin-top:10px">Pins are placed at the locality the seller names, not at the plot boundary, because almost no seller publishes an exact address. Treat a pin as "this village, on this stretch of coast", and use the satellite layer plus the seller's own photos to place it precisely. Where we know the plot is separated from the water by a road, the listing page says so.</p>
 <p><a class="btn ghost" href="/countries/">Browse by country instead</a> <a class="btn ghost" href="/">Use the filters</a></p>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin>
+<link rel="dns-prefetch" href="https://server.arcgisonline.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">
@@ -75,6 +78,12 @@ export function generateExtras(ctx) {
   }
 
   /* ── listings.json, the open dataset ── */
+  const shoreOfX = p => {
+    const t = `${p.evid || ""} ${p.note || ""} ${p.name || ""}`.toLowerCase();
+    if (/cliff|rock shore|rocky shore|on the rocks|\brock\b|\bcove\b/.test(t) && !/sand/.test(t)) return "rock";
+    if (/sand|beach|playa|praia|spiaggia|areia|arena|plage/.test(t)) return "sand";
+    return "not stated";
+  };
   fs.writeFileSync(path.join(root, "public/listings.json"), JSON.stringify({
     name: BRAND,
     about: "Beachfront property for sale, where the seller's own page says the property is on the beach. Free to use with attribution and a link to onlybeachfronthomes.com.",
@@ -90,6 +99,9 @@ export function generateExtras(ctx) {
       usd_per_m2_built: p.built ? Math.round(p.usd / p.built) : null,
       usd_per_m_beach_frontage: p.frontage ? Math.round(p.usd / p.frontage) : null,
       foreign_ownership: p.own, tenure: p.tenure,
+      shore: shoreOfX(p),
+      rank_in_country: inv.filter(x => x.country === p.country && x.usd < p.usd).length + 1,
+      listings_in_country: inv.filter(x => x.country === p.country).length,
       evidence_quote: p.evid, evidence_source: p.src,
       seller: p.seller, seller_url: p.url,
       page: SITE + listingPath(p), photo: SITE + "/" + p.img,
@@ -118,10 +130,10 @@ export function generateExtras(ctx) {
     fs.writeFileSync(path.join(root, "public/foreign-ownership.csv"),
       ownRows.map(r => r.map(q).join(",")).join("\n") + "\n");
 
-    const listRows = [["id", "name", "country", "location", "price_usd", "price_local", "type",
+    const listRows = [["id", "name", "country", "location", "price_usd", "price_local", "type", "shore",
       "beds", "baths", "built_m2", "plot_m2", "beach_frontage_m", "usd_per_m_frontage",
       "foreign_ownership", "evidence_quote", "evidence_source", "seller", "seller_url", "page", "lat", "lon", "added"]];
-    for (const p of inv) listRows.push([p.id, p.name, p.country, p.loc, p.usd, p.local, p.type,
+    for (const p of inv) listRows.push([p.id, p.name, p.country, p.loc, p.usd, p.local, p.type, shoreOfX(p),
       p.bd, p.ba, p.built, p.land, p.frontage, p.frontage ? Math.round(p.usd / p.frontage) : "",
       p.own, p.evid, p.src, p.seller, p.url, SITE + listingPath(p),
       COORDS.byId[p.id] ? COORDS.byId[p.id].lat : "", COORDS.byId[p.id] ? COORDS.byId[p.id].lon : "", p.added]);
