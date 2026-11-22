@@ -134,9 +134,10 @@ let dataOut;
   for (const p of INVENTORY) if (p.ownNote) (byC[p.country] = byC[p.country] || {})[p.ownNote] = ((byC[p.country] || {})[p.ownNote] || 0) + 1;
   const OWNNOTES = {};
   for (const [c, m] of Object.entries(byC)) OWNNOTES[c] = Object.entries(m).sort((a, b) => b[1] - a[1])[0][0];
-  const slim = p => { const q = { ...p }; if (q.ownNote && q.ownNote === OWNNOTES[q.country]) delete q.ownNote; if (q.by === "Editorial research") delete q.by; return q; };
+  const TD = "Not stated on the listing, confirm with the agent";
+  const slim = p => { const q = { ...p }; if (q.ownNote && q.ownNote === OWNNOTES[q.country]) delete q.ownNote; if (q.by === "Editorial research") delete q.by; if (q.tenure === TD) delete q.tenure; delete q.name_es; return q; };
   dataOut = data.slice(0, i0 + head0.length) + "[\n" +
-    INVENTORY.map(p => JSON.stringify(slim(p))).join(",\n") + "\n];\nconst OWNNOTES = " + JSON.stringify(OWNNOTES) + data.slice(close0 + 1);
+    INVENTORY.map(p => JSON.stringify(slim(p))).join(",\n") + "\n];\nconst TENURE_DEFAULT = " + JSON.stringify(TD) + ";\nconst OWNNOTES = " + JSON.stringify(OWNNOTES) + data.slice(close0 + 1);
 }
 
 const n = INVENTORY.length;

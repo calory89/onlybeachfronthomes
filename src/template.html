@@ -949,7 +949,7 @@ ${palmL?`<g transform="translate(74 352)"><path d="M0 0 C-5 -46 -2 -76 6 -104" s
   return "url('data:image/svg+xml;utf8,"+encodeURIComponent(svg)+"')";
 }
 
-INVENTORY.forEach(p=>{p.facN=p.fac.length});
+INVENTORY.forEach(p=>{p.facN=p.fac.length;if(!p.tenure&&typeof TENURE_DEFAULT!=="undefined")p.tenure=TENURE_DEFAULT});
 const MUST=["Swimming pool","Air conditioning","Furnished","24h security","Gated community","Parking","Sea view","Private beach access","Gym","Balcony"];
 
 function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;
