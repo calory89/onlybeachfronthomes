@@ -16,21 +16,22 @@ const NAV_ES = [
   ["/es/costes/", "Costes de compra"],
   ["/es/propiedad-extranjera/", "Quién puede comprar"],
   ["/es/que-es-primera-linea/", "Nuestro criterio"],
+  ["/es/glosario/", "Las palabras"],
   ["/", "English"],
 ];
 
 const FOOTER_ES = `<footer class="ft"><div class="wrap">
 <div class="ftgrid">
 <div><h2 class="fh">${BRAND}</h2><p class="note">Un índice de inmuebles en primera línea de playa, y solo eso. Cada ficha cita las palabras del propio vendedor que prueban que el mar está delante.</p></div>
-<div><h2 class="fh">Buscar</h2><div><a href="/es/mapa/">Mapa de todas las fichas</a></div><div><a href="/es/paises/">Todos los países</a></div><div><a href="/es/precio/under-100k/">Primera línea por menos de 100.000</a></div><div><a href="/es/tipo/land/">Suelo</a></div></div>
-<div><h2 class="fh">Antes de comprar</h2><div><a href="/es/costes/">Qué cuesta comprar, por país</a></div><div><a href="/es/propiedad-extranjera/">Qué puede tener un extranjero</a></div><div><a href="/es/preguntas/">Preguntas</a></div><div><a href="/es/metodo/">Cómo comprobamos cada ficha</a></div></div>
-<div><h2 class="fh">En inglés</h2><div><a href="/">The index in English</a></div><div><a href="/rejected/">What we turned down</a></div><div><a href="/press/">Press and data</a></div><div><a href="/submit/">Submit a property</a></div><div><a href="/contact/">Contact</a></div></div>
+<div><h2 class="fh">Buscar</h2><div><a href="/es/mapa/">Mapa de todas las fichas</a></div><div><a href="/es/paises/">Todos los países</a></div><div><a href="/es/novedades/">Novedades</a></div><div><a href="/es/mapa-del-sitio/">Todas las páginas</a></div><div><a href="/es/precio/under-100k/">Primera línea por menos de 100.000</a></div><div><a href="/es/tipo/land/">Suelo</a></div></div>
+<div><h2 class="fh">Antes de comprar</h2><div><a href="/es/como-comprobar-primera-linea/">Compruébelo usted en diez minutos</a></div><div><a href="/es/glosario/">El vocabulario, en 14 idiomas</a></div><div><a href="/es/preguntas-al-agente/">Qué preguntar al agente</a></div><div><a href="/es/costes/">Qué cuesta comprar, por país</a></div><div><a href="/es/propiedad-extranjera/">Qué puede tener un extranjero</a></div><div><a href="/es/roca-o-arena/">Roca o arena</a></div><div><a href="/es/descartes/">Lo que descartamos</a></div><div><a href="/es/metodo/">Cómo comprobamos cada ficha</a></div></div>
+<div><h2 class="fh">En inglés</h2><div><a href="/">The index in English</a></div><div><a href="/es/datos/">Datos abiertos</a></div><div><a href="/press/">Press and data</a></div><div><a href="/submit/">Submit a property</a></div><div><a href="/contact/">Contact</a></div></div>
 </div>
 <p class="note" style="margin-top:22px">No somos una agencia inmobiliaria. No representamos al vendedor y no cobramos comisión al comprador. Cada precio y cada afirmación de una ficha es del vendedor, citada y fechada, con el enlace a donde la leímos. Nada de esto es asesoramiento legal ni fiscal.</p>
 </div></footer>`;
 
 export function generateEs(ctx) {
-  const { INVENTORY, COSTS, OWN_RULES, COORDS, LINK = { results: {} }, PRICES = {}, RISK = { profiles: {}, byCountry: {} }, write, inv, countries, regions, cheapest } = ctx;
+  const { INVENTORY, COSTS, OWN_RULES, REJECTED = [], COORDS, LINK = { results: {} }, PRICES = {}, RISK = { profiles: {}, byCountry: {} }, write, inv, countries, regions, cheapest } = ctx;
 
   const page = (url, opts) => write(url, layout({
     ...opts, canonical: url, lang: "es", nav: NAV_ES, footer: FOOTER_ES,
@@ -49,6 +50,24 @@ export function generateEs(ctx) {
 <p class="tp">${usd(p.usd)}</p>
 </div></article>`;
   const gridEs = l => `<div class="grid">${l.map(tileEs).join("")}</div>`;
+  const shoreEs = p => {
+    const t = `${p.evid || ""} ${p.note || ""} ${p.name || ""}`.toLowerCase();
+    if (/cliff|rock shore|rocky shore|on the rocks|\brock\b|\bcove\b|roca|acantilado/.test(t) && !/sand|arena|playa/.test(t)) return "roca";
+    if (/sand|beach|playa|praia|spiaggia|areia|arena|plage/.test(t)) return "arena";
+    return "no lo dice";
+  };
+  const coordEs = p => ((COORDS || {}).byId || {})[p.id] || ((COORDS || {}).byId || {})[String(p.id)] || null;
+  const kmEs = (a, b) => {
+    const A = coordEs(a), B = coordEs(b);
+    if (!A || !B) return null;
+    const R = 6371, r = Math.PI / 180;
+    const dLat = (B.lat - A.lat) * r, dLon = (B.lon - A.lon) * r;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(A.lat * r) * Math.cos(B.lat * r) * Math.sin(dLon / 2) ** 2;
+    return Math.round(2 * R * Math.asin(Math.sqrt(h)));
+  };
+  const pctEs = (v, arr) => Math.round(100 * arr.filter(x => x < v).length / Math.max(1, arr.length));
+  const diasEs = d => { const t = Date.parse(d); return Number.isFinite(t) ? Math.max(0, Math.round((Date.now() - t) / 86400000)) : null; };
+
   const ownChip = k => `<span class="chip ${k === "direct" ? "ok" : k === "conditional" ? "warn" : "crit"}">${esc(ES.own_labels[k])}</span>`;
   const H = ["/es/", "Inicio"];
 
@@ -202,6 +221,17 @@ ${gridEs(list)}`,
     const lc = (LINK.results || {})[p.id];
     const hist = PRICES[p.id] || [];
     const sim = inv.filter(x => x.id !== p.id && (x.country === p.country || bandOf(x).slug === band.slug)).slice(0, 3);
+    const aqui = inv.filter(x => x.country === p.country);
+    const aquiUsd = aqui.map(x => x.usd);
+    const puesto = aqui.filter(x => x.usd < p.usd).length + 1;
+    const iAqui = aqui.findIndex(x => x.id === p.id);
+    const antes = iAqui > 0 ? aqui[iAqui - 1] : null;
+    const despues = iAqui >= 0 && iAqui < aqui.length - 1 ? aqui[iAqui + 1] : null;
+    const orilla = shoreEs(p);
+    const dias = diasEs(p.added);
+    const cerca = inv.filter(x => x.id !== p.id && coordEs(x) && coordEs(p))
+      .map(x => [x, kmEs(p, x)]).filter(([, d]) => d != null && d <= 400)
+      .sort((a, b) => a[1] - b[1]).slice(0, 4);
     const facts = [
       ["Precio", `${usd(p.usd)}${p.local ? ` · ${p.local}` : ""}`],
       ["Tipo", p.type],
@@ -236,12 +266,29 @@ ${gridEs(list)}`,
 <div><img src="/${p.img}" alt="${esc(p.type)} sobre la playa en ${esc(p.loc)}, ${esc(esCountry(p.country))}" width="760" height="507" fetchpriority="high" decoding="async">
 <p class="note" style="margin-top:8px">Foto publicada por ${esc(p.src)}.</p></div>
 </div>
-<h2>Los números</h2>
+<nav class="jump" aria-label="En esta página">
+<a href="#numeros">Los números</a><a href="#propiedad">Quién puede comprarla</a><a href="#gastos">Lo que se paga encima</a><a href="#orilla">Compruebe la orilla</a><a href="#seguir">Dónde seguir</a>
+</nav>
+
+<h2 id="vistazo">De un vistazo</h2>
+<div class="stat">
+<div><div class="k">Precio</div><div class="v">${usd(p.usd)}</div><div class="s">${esc(p.local || "precio publicado")}</div></div>
+<div><div class="k">Qué hay en la orilla</div><div class="v">${orilla === "arena" ? "Arena" : orilla === "roca" ? "Roca" : "No lo dice"}</div><div class="s">${orilla === "arena" ? "las palabras del vendedor hablan de arena o playa" : orilla === "roca" ? "el límite es el agua, no hay playa" : "el anuncio no lo dice"}</div></div>
+${aqui.length > 1 ? `<div><div class="k">Entre nuestras ${aqui.length} de ${esc(esCountry(p.country))}</div><div class="v">${puesto === 1 ? "La más barata" : puesto === aqui.length ? "La más cara" : `${puesto}ª de ${aqui.length}`}</div><div class="s">más cara que el ${pctEs(p.usd, aquiUsd)}% de las que listamos allí</div></div>` : ""}
+${p.built ? `<div><div class="k">Por m² construido</div><div class="v">${usd(Math.round(p.usd / p.built))}</div><div class="s">${p.built} m² construidos</div></div>` : ""}
+${p.frontage ? `<div><div class="k">Frente de playa</div><div class="v">${p.frontage} m</div><div class="s">${usd(Math.round(p.usd / p.frontage))} el metro</div></div>` : ""}
+${dias != null ? `<div><div class="k">En este índice</div><div class="v">${dias === 0 ? "Hoy" : dias === 1 ? "1 día" : `${dias} días`}</div><div class="s">desde el ${esc(p.added)}</div></div>` : ""}
+</div>
+${aqui.length > 2 ? `<p class="note">Dónde queda en precio entre las ${aqui.length} fichas de ${esc(esCountry(p.country))} que hemos verificado:</p>
+<div class="meter"><span style="width:${Math.max(3, pctEs(p.usd, aquiUsd))}%"></span></div>
+<p class="note">${usd(Math.min(...aquiUsd))} a la izquierda, ${usd(Math.max(...aquiUsd))} a la derecha. Es nuestro inventario, no el mercado de ${esc(esCountry(p.country))}.</p>` : ""}
+
+<h2 id="numeros">Los números</h2>
 <div class="kv">${facts.map(([k, v]) => `<div><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>
 ${p.tenure ? `<h2>Título y tenencia</h2><p>${esc(p.tenure)}</p>` : ""}
-${rule ? `<h2>¿Puede comprarla un extranjero?</h2><p>${ownChip(p.own)}</p><p>${esc(ES.own[p.country] || rule[3])}</p>` : ""}
+${rule ? `<h2 id="propiedad">¿Puede comprarla un extranjero?</h2><p>${ownChip(p.own)}</p><p>${esc(ES.own[p.country] || rule[3])}</p>` : ""}
 ${p.note ? `<div class="card"><h3 style="margin-top:0">Lo que no hemos podido confirmar</h3><p style="margin:0">${esc(p.note)}</p></div>` : ""}
-${co && cesc ? `<h2>Lo que se paga por encima del precio</h2><p>En ${esc(esCountry(p.country))} un comprador extranjero debe contar con un <strong>${co.lo}% a ${co.hi}%</strong> del precio en gastos, que sobre ${usd(p.usd)} son entre ${usd(Math.round(p.usd * co.lo / 100))} y ${usd(Math.round(p.usd * co.hi / 100))}.</p><ul class="plain">${cesc.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul><p class="note">Recurrente: ${esc(cesc.annual)}</p>` : ""}
+${co && cesc ? `<h2 id="gastos">Lo que se paga por encima del precio</h2><p>En ${esc(esCountry(p.country))} un comprador extranjero debe contar con un <strong>${co.lo}% a ${co.hi}%</strong> del precio en gastos, que sobre ${usd(p.usd)} son entre ${usd(Math.round(p.usd * co.lo / 100))} y ${usd(Math.round(p.usd * co.hi / 100))}.</p><ul class="plain">${cesc.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul><p class="note">Recurrente: ${esc(cesc.annual)}</p>` : ""}
 ${(p.fac || []).length ? `<h2>Lo que menciona el anuncio</h2><ul class="cols">${p.fac.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
 ${lc && (lc.state === "gone" || lc.state === "error") ? `<div class="card"><h3 style="margin-top:0">Este anuncio ya no está</h3><p style="margin:0">Nuestra comprobación diaria no encontró el anuncio del vendedor el ${esc(lc.at)}. La última vez que se confirmó vivo fue el ${esc(lc.last_live || p.added)}. <a href="${esCountryPath(p.country)}">Vea qué más hay en esa costa.</a></p></div>` : (lc && lc.last_live ? `<p class="note">Página del vendedor confirmada viva el ${esc(lc.last_live)} por una comprobación automática que corre cada mañana.</p>` : "")}
 ${hist.length > 1 ? `<h2>Historial de precio</h2><div class="tbl"><table><thead><tr><th>Registrado</th><th>Precio</th></tr></thead><tbody>${hist.slice().reverse().map(h => `<tr><td>${esc(h.on)}</td><td>${usd(h.usd)}</td></tr>`).join("")}</tbody></table></div>` : ""}
@@ -250,13 +297,15 @@ ${(() => {
   return pr ? `<h2>Qué hace esta costa</h2><p>${esc(pr.es)}</p>` : "";
 })()}
 
-<h2>Compruebe usted mismo la orilla</h2>
+<h2 id="orilla">Compruebe usted mismo la orilla</h2>
 <p>Antes de contactar con nadie, mire la imagen de satélite. Si hay una carretera pública, un dique o una reserva de dunas entre la parcela y el agua se ve en segundos, y es lo que con más probabilidad le hará cambiar de opinión.</p>
 <p><a class="btn ghost" href="/es/mapa/">Abrir el mapa</a>
 <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.loc + ", " + p.country)}" rel="nofollow noopener" target="_blank">Vista satélite de ${esc(p.loc.split(",")[0])}</a></p>
 
-<h2>Dónde seguir mirando</h2>
+<h2 id="seguir">Dónde seguir mirando</h2>
 <p><a href="${esCountryPath(p.country)}">Todo en ${esc(esCountry(p.country))}</a> · <a href="${esRegionPath(p.region)}">${esc(esRegion(p.region))}</a> · <a href="${esBandPath(band)}">Primera línea ${esc(ES.bands[band.slug])}</a> · <a href="${listingPath(p)}">This listing in English</a></p>
+${antes || despues ? `<p class="note">Por precio en ${esc(esCountry(p.country))}: ${antes ? `<a href="${esListingPath(antes)}">← ${esc(antes.name)}, ${usd(antes.usd)}</a>` : "nada más barato aquí"}${antes && despues ? " · " : ""}${despues ? `<a href="${esListingPath(despues)}">${esc(despues.name)}, ${usd(despues.usd)} →</a>` : "nada más caro aquí"}</p>` : ""}
+${cerca.length ? `<h3>Las más cercanas que hemos verificado</h3><ul class="plain">${cerca.map(([x, d]) => `<li><a href="${esListingPath(x)}">${esc(x.name)}</a> <span class="note">${esc(x.loc)} · a unos ${d} km · ${usd(x.usd)}</span></li>`).join("")}</ul><p class="note">Distancia en línea recta entre los dos pueblos, no por carretera.</p>` : ""}
 ${sim.length ? `<h2>Parecidas</h2>${gridEs(sim)}` : ""}
 <p class="note" style="margin-top:22px">Ficha ${p.id}. Si algo de aquí está desfasado, <a href="/contact/?ref=${p.id}">dígalo</a> y lo corregimos o la retiramos.</p>`,
     });
@@ -451,4 +500,268 @@ ${qa.map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join("")}
 })();
 </script>`,
   });
+
+  /* ── el vocabulario ── */
+  {
+    const AC = [
+      ["Español", "a pie de playa", "Al pie de la playa. Más fuerte que primera línea, porque habla del límite y no de la posición."],
+      ["Español", "pie en la arena", "Raro y sin ambigüedad."],
+      ["Inglés", "absolute beachfront", "La parcela llega a la arena."],
+      ["Inglés", "oceanfront", "En costa rocosa es la palabra correcta y la aceptamos: el agua es el límite."],
+      ["Portugués", "pé na areia", "Pie en la arena. Los anuncios brasileños que la usan la cumplen."],
+      ["Portugués", "frente total ao mar", "Frente total, distinto de frente ao mar, que puede ser solo orientación."],
+      ["Italiano", "sulla spiaggia", "Sobre la playa."],
+      ["Italiano", "fronte mare", "Frente al mar. Suele ser honesto, pero residence fronte mare puede referirse al bloque y no al piso."],
+      ["Rumano", "prima linie la mare", "Primera línea al mar. En el Mar Negro suele ser exacto."],
+      ["Turco", "denize sıfır", "Cero al mar. La expresión más clara de esta lista."],
+      ["Griego", "epi tis thalassis", "Sobre el mar."],
+      ["Francés", "pieds dans l'eau", "Pies en el agua."],
+      ["Croata", "prvi red do mora", "Primera fila al mar."],
+      ["Alemán", "direkt am Strand", "Directamente en la playa."],
+    ];
+    const RE = [
+      ["Español", "a 5 minutos de la playa", "Cinco minutos de quién."],
+      ["Español", "vistas al mar", "Una vista no es un frente. Es el descarte más frecuente que hacemos."],
+      ["Español", "primera línea", "Sola, muchas veces se refiere a la promoción y no a la vivienda. Pregunte a cuál."],
+      ["Español", "segunda línea", "El vendedor le está diciendo que no es primera línea. Créale."],
+      ["Inglés", "beach access", "Acceso desde dónde. Toda casa del pueblo tiene acceso a la playa."],
+      ["Inglés", "steps from the beach", "Pasos contados por el vendedor, nunca por usted."],
+      ["Portugués", "a poucos passos da praia", "A pocos pasos de la playa."],
+      ["Italiano", "vista mare", "Vista al mar."],
+      ["Griego", "50 metra apo tin thalassa", "50 metros del mar. Una distancia declarada manda sobre cualquier etiqueta."],
+      ["Turco", "denize yakın", "Cerca del mar."],
+      ["Cualquiera", "complejo en primera línea", "El complejo, no su puerta. Pregunte qué hay entre su vivienda y la arena."],
+    ];
+    const row = r => `<tr><td data-l="Idioma">${esc(r[0])}</td><td data-l="Expresión"><strong>${esc(r[1])}</strong></td><td data-l="Qué significa">${esc(r[2])}</td></tr>`;
+    page("/es/glosario/", {
+      title: `Primera línea en 14 idiomas: las palabras que valen y las que no`,
+      desc: `Las expresiones exactas que sitúan un inmueble sobre la arena en español, inglés, portugués, italiano, griego, turco y más, y las que suenan igual y no lo son.`,
+      crumbs: [H, ["/es/glosario/", "Las palabras"]],
+      alt: [{ lang: "en", href: "/glossary/" }, { lang: "es", href: "/es/glosario/" }],
+      body: `<h1>Qué significan de verdad las palabras</h1>
+<p class="lead">Para construir este índice hemos leído anuncios en catorce idiomas, y lo más útil que hemos aprendido es que cada idioma tiene una expresión que significa que la parcela toca el agua y tres o cuatro que lo parecen y no lo son. Aquí están las dos listas. Nada de esto es opinión nuestra: cada expresión se ha leído en un anuncio real.</p>
+<h2 id="aceptamos">Expresiones que aceptamos</h2>
+<div class="tbl"><table class="resp"><caption>Sitúan el inmueble en el límite. Aun así leemos el resto de la descripción.</caption><thead><tr><th>Idioma</th><th>Expresión</th><th>Qué significa</th></tr></thead><tbody>${AC.map(row).join("")}</tbody></table></div>
+<h2 id="descartamos">Expresiones que descartamos</h2>
+<div class="tbl"><table class="resp"><caption>Describen cercanía, una vista o una promoción. Ninguna es un frente.</caption><thead><tr><th>Idioma</th><th>Expresión</th><th>Por qué falla</th></tr></thead><tbody>${RE.map(row).join("")}</tbody></table></div>
+<h2>La regla que hay debajo</h2>
+<p>Una expresión que describe <em>dónde está usted respecto a la playa</em> es cercanía. Una que describe <em>dónde termina la parcela</em> es un límite. Solo la segunda se puede comprobar, y solo la segunda sobrevive a un plano topográfico. Cuando un anuncio usa las dos, que es lo habitual, la de cercanía es la honesta y la del límite es el marketing.</p>
+<p>Y una cosa más: en varios de estos idiomas la expresión fuerte se aplica a la <strong>promoción</strong> y no a la vivienda que se vende. Un bloque búlgaro puede ser <em>parva liniya</em> mientras el piso que usted compra da al aparcamiento. Eso no es mentir, y es la razón por la que leemos la descripción entera y no una frase.</p>
+<p><a class="btn" href="/es/que-es-primera-linea/">El criterio que alimentan</a> <a class="btn ghost" href="/es/descartes/">Lo que descartamos</a> <a class="btn ghost" href="/es/como-comprobar-primera-linea/">Compruébelo usted en diez minutos</a></p>`,
+    });
+  }
+
+  /* ── la comprobación de diez minutos ── */
+  page("/es/como-comprobar-primera-linea/", {
+    title: `Cómo comprobar en diez minutos si algo es primera línea de verdad`,
+    desc: `Seis comprobaciones que cualquiera puede hacer desde un portátil antes de llamar a una agencia: la redacción, el satélite, las sombras, el plano, la ley de costas y las fotos.`,
+    crumbs: [H, ["/es/como-comprobar-primera-linea/", "Compruébelo usted"]],
+    alt: [{ lang: "en", href: "/how-to-check-a-beachfront-claim/" }, { lang: "es", href: "/es/como-comprobar-primera-linea/" }],
+    body: `<h1>Cómo comprobarlo usted en diez minutos</h1>
+<p class="lead">No nos necesita. Todo lo que le hacemos a una ficha se puede hacer desde un portátil en unos diez minutos, y si va a gastarse seis cifras merece la pena hacerlo usted. Este es el método entero, por orden de cuánto tiempo le ahorra.</p>
+
+<h2 id="uno">1. Lea la descripción, no la etiqueta</h2>
+<p>Busque la frase que sitúa el inmueble. Ignore los filtros, la categoría y el distintivo. Si la única afirmación de primera línea está en el título y la descripción dice algo más suave, la descripción es la que defenderá la agencia por teléfono. <a href="/es/glosario/">Las expresiones que valen, en catorce idiomas, están aquí.</a></p>
+<p class="note">Tiempo: 1 minuto. Caza: la mayor parte.</p>
+
+<h2 id="dos">2. Busque un número</h2>
+<p>Una distancia declarada gana a cualquier adjetivo de la página. "a 50 m del mar", "0,05 km a la playa", "Mar: 5 m" en una tabla de características. Si el número está, esa es la respuesta, y la palabra primera línea que hay encima es decoración. Descartamos por esto solo varias veces por semana.</p>
+<p class="note">Tiempo: 30 segundos. Caza: los falsos con aplomo.</p>
+
+<h2 id="tres">3. Ponga el pueblo en vista satélite</h2>
+<p>Abra un mapa, cambie a satélite y mire ese tramo de costa. Busca una sola cosa: una línea continua paralela al agua. Una carretera costera, un paseo marítimo, una vía de tren, un espigón, una reserva de dunas. En casi toda costa urbanizada hay una, y la única pregunta es si el inmueble está del lado de tierra.</p>
+<p class="note">Tiempo: 2 minutos. Caza: los bloques del Mediterráneo y del Mar Negro, y casi todo Japón.</p>
+
+<h2 id="cuatro">4. Lea las sombras de las fotos</h2>
+<p>Las fotos de agencia se hacen para favorecer, y lo que más favorecen es la distancia al agua. Un plano general desde una terraza con el mar arriba del encuadre suele significar que hay algo en medio. La foto tomada desde el agua mirando hacia la casa es la que zanja el asunto, y un vendedor de primera línea honesto casi siempre la tiene.</p>
+<p class="note">Tiempo: 2 minutos. Caza: los que pasan los pasos 1 a 3.</p>
+
+<h2 id="cinco">5. Pida el plano, no el folleto</h2>
+<p>El plano enseña dónde termina la parcela. Casi todos los países reservan una franja por encima de la línea de pleamar como dominio público, así que un inmueble puede estar genuinamente sobre la playa y aun así no poseer la arena de delante. Eso normalmente está bien. Lo que no está bien es enterarse después de la señal.</p>
+<p class="note">Tiempo: un correo. Caza: las sorpresas caras.</p>
+
+<h2 id="seis">6. Mire la norma de costas de ese país</h2>
+<p>La Ley de Costas española, el demanio marittimo italiano, el aigialos griego, el terreno de marinha brasileño, la zona federal mexicana. Todo país costero tiene una y no se parecen entre sí. Decide qué posee, qué puede reconstruir y a veces si lo construido está ahí legalmente. <a href="/es/propiedad-extranjera/">La situación país por país está aquí.</a></p>
+<p class="note">Tiempo: 3 minutos. Caza: lo que le costará dinero más adelante en vez de ahora.</p>
+
+<h2>Qué añadimos nosotros</h2>
+<p>Solo esto: lo hacemos con cada ficha antes de publicarla, citamos la frase en la que nos apoyamos y publicamos las que no pasaron. <a href="/es/descartes/">Esto último no lo hace nadie más.</a></p>
+<p><a class="btn" href="/es/">Buscar en el índice</a> <a class="btn ghost" href="/es/preguntas-al-agente/">Qué preguntar al agente</a></p>`,
+  });
+
+  /* ── las preguntas ── */
+  {
+    const sets = [
+      ["En cualquier país y para cualquier inmueble", [
+        "¿Qué frase de su propio anuncio sitúa este inmueble en el agua, y me la repite por escrito?",
+        "¿Me envía el plano topográfico o la nota simple con el límite de la parcela?",
+        "¿Hay carretera, camino, paseo, vía de tren o reserva entre la parcela y la arena? Si la hay, ¿de quién es?",
+        "¿Tiene una foto tomada desde el agua mirando hacia el inmueble?",
+        "¿Cuál es el coste total hasta escriturar, con todos los impuestos y gastos, en un número?",
+        "¿Ha cambiado el precio en los últimos doce meses? ¿Cuál era antes?",
+        "¿Por qué vende el propietario?",
+      ]],
+      ["Donde un extranjero toma el mismo título que un nacional", [
+        "¿Cuál es el impuesto anual y la cuota de comunidad, si la hay?",
+        "¿Está lo construido en el plano, y coincide con lo inscrito?",
+        "¿Tiene cargas el inmueble? En varios países siguen al bien y no al vendedor.",
+        "¿Quién es el notario, y puedo nombrar a mi propio abogado sin relación con usted?",
+      ]],
+      ["Donde hace falta un permiso, un mínimo o una autorización", [
+        "¿Qué autorización exacta necesito, quién la emite y cuánto se está tardando ahora?",
+        "¿La han obtenido sus tres últimos compradores extranjeros en este municipio? ¿Cuánto tardó cada uno?",
+        "¿Supera este inmueble el precio o el tamaño mínimo que se exige a un extranjero aquí?",
+        "¿Qué pasa con mi señal si deniegan la autorización? Póngalo en el contrato.",
+      ]],
+      ["Donde el suelo no puede ser de un extranjero", [
+        "¿Qué voy a tener exactamente: un arrendamiento, una sociedad, participaciones o un usufructo? Enséñeme el documento.",
+        "¿Cuántos años quedan, qué pasa en la renovación y quién decide?",
+        "Si es una sociedad, ¿quién más tiene participaciones y qué puede hacer sin mi acuerdo?",
+        "¿Qué dice de esta estructura un abogado local sin relación con usted?",
+        "¿Qué mercado de reventa tiene esta estructura? ¿Quién compró la última y por cuánto?",
+      ]],
+    ];
+    page("/es/preguntas-al-agente/", {
+      title: `Qué preguntar al agente antes de pagar nada`,
+      desc: `Veinte preguntas agrupadas según lo que un extranjero puede tener de verdad en ese país, desde el plano hasta qué pasa con su señal si deniegan una autorización.`,
+      crumbs: [H, ["/es/preguntas-al-agente/", "Qué preguntar"]],
+      alt: [{ lang: "en", href: "/questions-to-ask-an-agent/" }, { lang: "es", href: "/es/preguntas-al-agente/" }],
+      body: `<h1>Qué preguntar antes de que se mueva un euro</h1>
+<p class="lead">Ninguna de estas es ingeniosa. Son las preguntas cuya respuesta no encontramos en los anuncios que leímos, que es justo por lo que merece la pena hacerlas. Lleve siempre el primer grupo, y después el que corresponda a lo que puede tener legalmente en ese país, que cada ficha de aquí indica.</p>
+${sets.map(([h, qs], i) => `<h2 id="q${i + 1}">${esc(h)}</h2><div class="card">${qs.map(q => `<div class="ok-row"><b>→</b><span>${esc(q)}</span></div>`).join("")}</div>`).join("")}
+<h2>La que más importa</h2>
+<p>"¿Me lo repite por escrito?" Una agencia que pone la afirmación de primera línea en un correo le está diciendo algo real. Una que no, ya le ha contestado.</p>
+<p><a class="btn" href="/es/propiedad-extranjera/">Qué grupo le toca, país por país</a> <a class="btn ghost" href="/es/como-comprobar-primera-linea/">Compruebe primero la afirmación</a></p>`,
+    });
+  }
+
+  /* ── roca o arena ── */
+  {
+    const shoreOf = p => {
+      const t = `${p.evid || ""} ${p.note || ""} ${p.name || ""}`.toLowerCase();
+      if (/cliff|rock shore|rocky shore|on the rocks|\brock\b|\bcove\b|roca|acantilado/.test(t) && !/sand|arena|playa/.test(t)) return "roca";
+      if (/sand|beach|playa|praia|spiaggia|areia|arena|plage/.test(t)) return "arena";
+      return "sin decir";
+    };
+    const g = { arena: [], roca: [], "sin decir": [] };
+    inv.forEach(p => g[shoreOf(p)].push(p));
+    page("/es/roca-o-arena/", {
+      title: `Primera línea no siempre quiere decir arena`,
+      desc: `De ${inv.length} fichas, ${g.arena.length} hablan de arena, ${g.roca.length} son costa rocosa donde el límite es el agua y ${g["sin decir"].length} no lo dicen nunca.`,
+      crumbs: [H, ["/es/roca-o-arena/", "Roca o arena"]],
+      alt: [{ lang: "en", href: "/rock-shore-or-sand/" }, { lang: "es", href: "/es/roca-o-arena/" }],
+      body: `<h1>Primera línea no siempre quiere decir arena</h1>
+<p class="lead">Nuestro criterio acepta la costa rocosa: si el agua es el límite de la parcela, el inmueble está sobre la orilla haya o no playa en ella. Es la regla correcta, y también la que con más facilidad decepciona a quien no leyó con cuidado. Así que aquí está el reparto, sacado de las palabras de los propios vendedores.</p>
+<div class="stat">
+<div><div class="k">Hablan de arena o playa</div><div class="v">${g.arena.length}</div><div class="s">de ${inv.length} fichas</div></div>
+<div><div class="k">Costa rocosa o cala</div><div class="v">${g.roca.length}</div><div class="s">el agua es el límite, no hay playa</div></div>
+<div><div class="k">No lo dicen</div><div class="v">${g["sin decir"].length}</div><div class="s">pregunte antes de viajar</div></div>
+</div>
+${g.roca.length ? `<h2 id="roca">Las de roca</h2>
+<p>Todas cumplen el criterio, y ninguna tiene arena a la que salir andando desde el jardín. Si es lo que busca, empiece por aquí. Si no lo es, esta es la lista que conviene saltarse.</p>
+${gridEs(g.roca.slice(0, 12))}` : ""}
+<h2 id="porque">Por qué las aceptamos</h2>
+<p>Porque la alternativa es peor. Un criterio que exigiera arena tiraría fuera la costa de Liguria, casi toda Croacia, el Plemmirio siciliano y media Grecia insular, que están genuinamente sobre el agua, y a cambio dejaría dentro un bloque a cincuenta metros de una playa porque en su folleto aparece la palabra arena. El límite es la prueba honesta. Si ese límite es arena o roca es otra pregunta, y es del comprador.</p>
+<h2 id="pregunta">Qué preguntar</h2>
+<p>"¿Puedo salir del inmueble a una playa sin cruzar terreno que no es mío?" Es un sí o un no, no se puede contestar con un adjetivo, y ningún vendedor la ha entendido mal nunca.</p>
+<p class="note">Clasificamos por las palabras del vendedor, no por una visita. Cuando no lo dicen, lo contamos como no dicho en vez de suponerlo.</p>`,
+    });
+  }
+
+  /* ── precio por metro de playa ── */
+  {
+    const wf = inv.filter(p => p.frontage).sort((a, b) => (a.usd / a.frontage) - (b.usd / b.frontage));
+    page("/es/precio-por-metro-de-playa/", {
+      title: `Cuánto cuesta un metro de playa privada`,
+      desc: `La cifra que de verdad pone precio a una parcela en primera línea, publicada para cada ficha de este índice cuyo vendedor declara el frente de playa.`,
+      crumbs: [H, ["/es/precio-por-metro-de-playa/", "Precio por metro de playa"]],
+      alt: [{ lang: "en", href: "/price-per-metre-of-beach/" }, { lang: "es", href: "/es/precio-por-metro-de-playa/" }],
+      body: `<h1>Cuánto cuesta un metro de playa</h1>
+<p class="lead">El precio por metro cuadrado construido es la cifra que publican todos los portales. En una parcela de primera línea no significa casi nada: usted no compra el edificio, compra el frente, y el edificio es lo que hay encima. ${wf.length ? `Aquí está la otra cifra, para ${wf.length === 1 ? "la única ficha" : `las ${wf.length} fichas`} de este índice cuyo vendedor declara un frente.` : "Ninguna ficha declara hoy un frente de playa, así que esta página está vacía hasta que alguna lo haga."}</p>
+${wf.length ? `<div class="tbl"><table class="resp"><thead><tr><th>Inmueble</th><th>Frente</th><th>Precio</th><th>Por metro</th></tr></thead><tbody>
+${wf.map(p => `<tr><td data-l="Inmueble"><a href="${esListingPath(p)}">${esc(p.name)}</a><div class="note">${p.flag} ${esc(p.loc)}</div></td><td data-l="Frente">${p.frontage} m</td><td data-l="Precio">${usd(p.usd)}</td><td data-l="Por metro"><strong>${usd(Math.round(p.usd / p.frontage))}</strong></td></tr>`).join("")}
+</tbody></table></div>` : ""}
+<h2>Por qué tan pocas</h2>
+<p>Porque casi ningún vendedor lo declara. En todo el índice, ${wf.length} de ${inv.length} fichas dan una cifra de frente, y el resto describen la playa sin medirla. Esa ausencia ya es información: quien ha medido el frente suele tener un plano, y quien no lo ha medido suele tener una vista.</p>
+<h2>Cómo usarlo</h2>
+<p>Pida el frente en metros, por escrito, antes de mirar nada más. Y divida. Convierte una discusión sobre si algo es "de verdad" primera línea en un número comparable, y es la pregunta que mejor separa a un vendedor que conoce su límite de uno que no.</p>
+<p class="note">Las cifras de frente son del vendedor, no medidas por nosotros. Cuando da un rango, tomamos el extremo bajo.</p>
+<p><a class="btn ghost" href="/es/datos/">Todo esto en datos</a> <a class="btn ghost" href="/es/preguntas-al-agente/">El resto de las preguntas</a></p>`,
+    });
+  }
+
+  /* ── novedades ── */
+  {
+    const recent = inv.slice().sort((a, b) => String(b.added).localeCompare(String(a.added))).slice(0, 24);
+    const byDate = {};
+    recent.forEach(p => (byDate[p.added] = byDate[p.added] || []).push(p));
+    page("/es/novedades/", {
+      title: `Fichas añadidas recientemente`,
+      desc: `Los inmuebles en primera línea más recientes del índice, del más nuevo al más antiguo, con la fecha en que se comprobó cada uno.`,
+      crumbs: [H, ["/es/novedades/", "Novedades"]],
+      alt: [{ lang: "en", href: "/recently-added/" }, { lang: "es", href: "/es/novedades/" }],
+      body: `<h1>Lo último que ha entrado</h1>
+<p class="lead">De lo más nuevo a lo más antiguo. Cada ficha se leyó, se citó, se fotografió y se comprobó el enlace en la fecha indicada, y nada llega aquí sin pasar <a href="/es/que-es-primera-linea/">el criterio</a>.</p>
+${Object.keys(byDate).sort().reverse().map(d => `<h2>${esc(d)}</h2>${gridEs(byDate[d])}`).join("")}
+<p><a class="btn ghost" href="/feed.xml">Suscribirse al feed</a></p>`,
+    });
+  }
+
+  /* ── los descartes, que hasta hoy solo estaban en inglés ── */
+  page("/es/descartes/", {
+    title: `${REJECTED.length} inmuebles que decían ser primera línea y no lo eran`,
+    desc: `Descartes publicados: ${REJECTED.length} inmuebles anunciados como primera línea que no pasaron nuestra prueba, con las palabras del propio vendedor y el motivo.`,
+    crumbs: [H, ["/es/descartes/", "Lo que descartamos"]],
+    alt: [{ lang: "en", href: "/rejected/" }, { lang: "es", href: "/es/descartes/" }],
+    body: `<h1>${REJECTED.length} inmuebles que se llamaban primera línea</h1>
+<p class="lead">Ningún índice publica sus descartes. Nosotros sí, porque los descartes son el argumento. Cada uno de estos se anunciaba como primera línea o frente al mar, y cada uno falló con las palabras de su propio vendedor. El motivo va en el idioma en que lo leímos.</p>
+<div class="tbl"><table class="resp"><thead><tr><th>Inmueble</th><th>Precio</th><th>Por qué no está aquí</th></tr></thead><tbody>
+${REJECTED.map(r => `<tr><td data-l="Inmueble">${esc(r.p)}</td><td data-l="Precio">${esc(r.price)}</td><td data-l="Motivo">${esc(r.why)}</td></tr>`).join("")}
+</tbody></table></div>
+<p class="note" style="margin-top:18px">Nombramos el inmueble y el motivo, nunca al agente concreto. Varios de estos son buenos inmuebles a precios razonables. Sencillamente no están sobre la playa, y este índice solo hace una cosa.</p>
+<p><a href="/es/que-es-primera-linea/">El criterio que no pasaron</a> · <a href="/es/glosario/">Las palabras que los delatan</a></p>`,
+  });
+
+  /* ── datos abiertos ── */
+  page("/es/datos/", {
+    title: `Todas las fichas, costes y descartes como datos abiertos`,
+    desc: `JSON, CSV y RSS de todo el índice: fichas, costes de compra por país, reglas de propiedad extranjera y los descartes publicados.`,
+    crumbs: [H, ["/es/datos/", "Datos abiertos"]],
+    alt: [{ lang: "en", href: "/data/" }, { lang: "es", href: "/es/datos/" }],
+    body: `<h1>Llévese los datos</h1>
+<p class="lead">Todos, gratis, citando la fuente y con enlace. Si está construyendo algo y esto le sirve, úselo. Si necesita un corte que no publicamos, pídalo.</p>
+<div class="tbl"><table class="resp"><thead><tr><th>Fichero</th><th>Qué contiene</th><th>Filas</th></tr></thead><tbody>
+<tr><td data-l="Fichero"><a href="/listings.json">listings.json</a></td><td data-l="Contenido">Cada ficha con su cita de prueba, precio, tenencia, categoría de propiedad y coordenadas</td><td data-l="Filas">${inv.length}</td></tr>
+<tr><td data-l="Fichero"><a href="/listings.csv">listings.csv</a></td><td data-l="Contenido">Lo mismo, aplanado para una hoja de cálculo</td><td data-l="Filas">${inv.length}</td></tr>
+<tr><td data-l="Fichero"><a href="/buying-costs.csv">buying-costs.csv</a></td><td data-l="Contenido">Gastos de adquisición de un comprador extranjero, por país, con los componentes</td><td data-l="Filas">${Object.keys(COSTS).length}</td></tr>
+<tr><td data-l="Fichero"><a href="/foreign-ownership.csv">foreign-ownership.csv</a></td><td data-l="Contenido">Qué puede tener un extranjero, por país, en tres categorías</td><td data-l="Filas">${OWN_RULES.length}</td></tr>
+<tr><td data-l="Fichero"><a href="/rejected.csv">rejected.csv</a></td><td data-l="Contenido">Inmuebles anunciados como primera línea que no pasaron, con el motivo</td><td data-l="Filas">${REJECTED.length}</td></tr>
+<tr><td data-l="Fichero"><a href="/map.json">map.json</a></td><td data-l="Contenido">Coordenadas y precio para la capa del mapa</td><td data-l="Filas">${inv.length}</td></tr>
+</tbody></table></div>
+<h2>Lo único que hay que saber de los precios</h2>
+<p>Son precios de venta pedidos, convertidos a dólares a tipos medios con fecha, no precios de transacción. Nadie publica precios de transacción en este mercado, y quien le diga que los tiene está estimando. La cifra del vendedor en su moneda está en cada fila, así que puede rehacer cualquier conversión.</p>
+<h2>Licencia</h2>
+<p>El uso exige citar a ${BRAND} con enlace. Los precios y las descripciones son de los vendedores y van citados. La investigación, la estructura, la clasificación y los descartes son nuestros.</p>`,
+  });
+
+  /* ── mapa del sitio ── */
+  {
+    const sec = [
+      ["Para empezar", [["/es/", "Buscar"], ["/es/mapa/", "El mapa"], ["/es/paises/", "Todos los países"], ["/es/novedades/", "Novedades"]]],
+      ["Antes de comprar", [["/es/que-es-primera-linea/", "Qué cuenta como primera línea"], ["/es/como-comprobar-primera-linea/", "Compruébelo en diez minutos"], ["/es/glosario/", "El vocabulario, 14 idiomas"], ["/es/preguntas-al-agente/", "Qué preguntar al agente"], ["/es/costes/", "Costes de compra"], ["/es/propiedad-extranjera/", "Quién puede comprar"], ["/es/roca-o-arena/", "Roca o arena"], ["/es/precio-por-metro-de-playa/", "Precio por metro de playa"]]],
+      ["Transparencia", [["/es/descartes/", "Lo que descartamos"], ["/es/metodo/", "Cómo comprobamos"], ["/es/datos/", "Datos abiertos"], ["/es/preguntas/", "Preguntas"]]],
+    ];
+    page("/es/mapa-del-sitio/", {
+      title: `Todas las páginas en español`,
+      desc: `Un índice legible de toda la sección en español: las fichas, los países, las guías y los datos.`,
+      crumbs: [H, ["/es/mapa-del-sitio/", "Todas las páginas"]],
+      alt: [{ lang: "en", href: "/sitemap/" }, { lang: "es", href: "/es/mapa-del-sitio/" }],
+      body: `<h1>Todas las páginas en español</h1>
+<p class="lead">La versión para máquinas está en <a href="/sitemap.xml">/sitemap.xml</a>. Esta es la de las personas.</p>
+${sec.map(([h, ls]) => `<h2>${esc(h)}</h2><ul class="plain">${ls.map(([u, t]) => `<li><a href="${u}">${esc(t)}</a></li>`).join("")}</ul>`).join("")}
+<h2>Países</h2>
+<p>${countries.map(c => `<a href="${esCountryPath(c)}">${esc(esCountry(c))}</a>`).join(" · ")}</p>
+<p class="note" style="margin-top:20px">${inv.length} fichas, ${countries.length} países. Se genera en cada publicación, así que no puede desfasarse.</p>`,
+    });
+  }
 }

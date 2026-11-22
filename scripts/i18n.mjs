@@ -28,4 +28,13 @@ export const WRITTEN = {
   "/faq/": "/es/preguntas/",
   "/methodology/": "/es/metodo/",
   "/map/": "/es/mapa/",
+  "/glossary/": "/es/glosario/",
+  "/how-to-check-a-beachfront-claim/": "/es/como-comprobar-primera-linea/",
+  "/questions-to-ask-an-agent/": "/es/preguntas-al-agente/",
+  "/rock-shore-or-sand/": "/es/roca-o-arena/",
+  "/price-per-metre-of-beach/": "/es/precio-por-metro-de-playa/",
+  "/recently-added/": "/es/novedades/",
+  "/rejected/": "/es/descartes/",
+  "/data/": "/es/datos/",
+  "/sitemap/": "/es/mapa-del-sitio/",
 };

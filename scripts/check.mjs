@@ -134,9 +134,9 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
       if (/\$\{[a-zA-Z_.]/.test(h.replace(/<script[\s\S]*?<\/script>/g, ""))) fail2.push(`${where} has an unevaluated template expression in its markup`);
 
       /* structure */
-      /* The application at / is hand-built and puts its h1 in a hero band
-         above <main>, so it is checked as a whole document instead. */
-      const isApp = where === "/index.html";
+      /* The application at / used to put its h1 outside <main>; it does not
+         any more, so it is held to the same standard as every other page. */
+      const isApp = false;
       /* Markup inside a script is a string, not a heading or an image, so it
          is stripped before anything here looks at structure. */
       const noJs = x => x.replace(/<script[\s\S]*?<\/script>/g, "");

@@ -316,7 +316,7 @@ html[data-theme="dark"] .vbadge{color:#5fd45f}
 .agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:22px 0}
 .acard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--sh1)}
 .acard .n{font-size:26px;font-weight:790;letter-spacing:-.03em;color:var(--s1);line-height:1;margin-bottom:8px}
-.acard h4{font-size:15px;margin-bottom:6px;letter-spacing:-.015em}
+.acard h3{font-size:15px;margin-bottom:6px;letter-spacing:-.015em}
 .acard p{margin:0;font-size:13.5px;color:var(--ink2);line-height:1.5}
 .badgedemo{display:inline-flex;align-items:center;gap:9px;background:#0d366b;color:#fff;border-radius:10px;
   padding:11px 15px;font-size:13px;font-weight:700;letter-spacing:-.01em;box-shadow:var(--sh2)}
@@ -661,10 +661,12 @@ html[data-theme="dark"] .t-new{color:#68d268}
 </header>
 
 <!-- ══════════ BROWSE ══════════ -->
+<main id="main">
 <div class="view on" id="v-browse">
   <div class="hero"><div class="wrap">
     <h1>Beachfront homes, <em id="heroFrom">from $34,500</em></h1>
     <p><b id="heroN">127</b> listings in <b id="heroC">27</b> countries. Every one proves the sea is in front of it, quoted from the seller's own page — and says whether a foreigner can legally own it.</p>
+    <p class="herolinks" style="margin-top:14px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px"><a href="/beachfront-criteria/">What counts as beachfront</a><span aria-hidden="true">·</span><a href="/how-to-check-a-beachfront-claim/">Check a claim in ten minutes</a><span aria-hidden="true">·</span><a href="/glossary/">The words, in 14 languages</a><span aria-hidden="true">·</span><a href="/costs/">Buying costs by country</a><span aria-hidden="true">·</span><a href="/ownership/">Who can own what</a><span aria-hidden="true">·</span><a href="/rejected/">What we turned down</a></p>
     <div class="chips" id="quickChips"></div>
   </div></div>
 
@@ -717,10 +719,10 @@ html[data-theme="dark"] .t-new{color:#68d268}
       </div>
     </aside>
 
-    <main>
+    <div class="rescol">
       <div class="tbar">
         <button class="btno sm mobfilt" id="openRail">⚟ Filters</button>
-        <div class="n" id="resCount"></div>
+        <div class="n" id="resCount" role="status" aria-live="polite"></div>
         <select class="ctl" id="sort" style="height:32px" aria-label="Sort listings">
           <option value="usd">Price: low to high</option>
           <option value="-usd">Price: high to low</option>
@@ -740,7 +742,7 @@ html[data-theme="dark"] .t-new{color:#68d268}
           <th class="s num" data-k="fac">Facilities</th><th>Ownership</th><th>Source</th></tr></thead>
         <tbody id="tbody"></tbody></table></div>
       <div class="pag" id="pag"></div>
-    </main>
+    </div>
   </div></div>
 </div>
 
@@ -803,10 +805,10 @@ html[data-theme="dark"] .t-new{color:#68d268}
     <h2>List your beachfront properties here. Free, forever.</h2>
     <p class="sub">This marketplace does one thing: beachfront. Nothing else gets listed, which means every buyer arriving here already wants exactly what you are selling. There is no commission, no exclusivity and no contract — your listing links straight back to your own page.</p></div>
   <div class="agrid">
-    <div class="acard"><div class="n" id="agN">—</div><h4>Beachfront listings live</h4><p>Across <b id="agC">—</b> countries, every one checked against five published rules before it appears.</p></div>
-    <div class="acard"><div class="n">0%</div><h4>Commission</h4><p>We never touch the transaction. The buyer contacts you, on your page, with your branding.</p></div>
-    <div class="acard"><div class="n">100%</div><h4>Beachfront intent</h4><p>No apartments in town, no country houses. Every visitor is here for one thing, so your listing is never buried under stock that isn't competing with it.</p></div>
-    <div class="acard"><div class="n">24 h</div><h4>To go live</h4><p>A human checks your frontage evidence and your link, then publishes or writes back with the reason.</p></div>
+    <div class="acard"><div class="n" id="agN">—</div><h3>Beachfront listings live</h3><p>Across <b id="agC">—</b> countries, every one checked against five published rules before it appears.</p></div>
+    <div class="acard"><div class="n">0%</div><h3>Commission</h3><p>We never touch the transaction. The buyer contacts you, on your page, with your branding.</p></div>
+    <div class="acard"><div class="n">100%</div><h3>Beachfront intent</h3><p>No apartments in town, no country houses. Every visitor is here for one thing, so your listing is never buried under stock that isn't competing with it.</p></div>
+    <div class="acard"><div class="n">24 h</div><h3>To go live</h3><p>A human checks your frontage evidence and your link, then publishes or writes back with the reason.</p></div>
   </div>
   <div class="cols">
     <div class="stack">
@@ -829,6 +831,7 @@ html[data-theme="dark"] .t-new{color:#68d268}
   </div>
 </div></section></div>
 <div class="view" id="v-panel"><section><div class="wrap" id="panelWrap"></div></section></div>
+</main>
 
 <footer><div class="wrap">
   <div class="fgridx">
