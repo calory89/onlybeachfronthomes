@@ -54,6 +54,7 @@
   }
  },
  "byCountry": {
+  "Barbados": "atlantic_hurricane", "Antigua and Barbuda": "atlantic_hurricane", "Grenada": "atlantic_hurricane", "Saint Lucia": "atlantic_hurricane",
   "Belize": "atlantic_hurricane", "Dominican Republic": "atlantic_hurricane", "Honduras": "atlantic_hurricane",
   "Mexico": "atlantic_hurricane", "Nicaragua": "atlantic_hurricane", "United States": "atlantic_hurricane",
   "Cape Verde": "atlantic_hurricane",

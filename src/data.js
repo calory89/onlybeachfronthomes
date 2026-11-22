@@ -25,6 +25,12 @@ const FAC_OPTS = ["Private beach access", "Swimming pool", "Kids pool", "Jacuzzi
    for a resident-or-foreign individual buying a resale home in their own name.
    They move with region, property value, new-build vs resale, and residency status. */
 const COSTS = {
+"Barbados":{"lo":2,"hi":4,"items":["Property transfer tax and stamp duty are normally the seller's to pay","Buyer's attorney about 1 to 1.5% of the price, plus VAT","Registration of the purchase funds with the Central Bank under exchange control","Land registry and title search fees"],"annual":"Annual land tax on a sliding scale of the improved value"},
+"United Arab Emirates":{"lo":6,"hi":8,"items":["Dubai Land Department transfer fee 4% of the price","Registration trustee and title deed fees","Agency commission usually 2%, plus VAT","Mortgage registration 0.25% of the loan if you borrow"],"annual":"No annual property tax; service charges are billed per square foot"},
+"Antigua and Barbuda":{"lo":8,"hi":12,"items":["Alien Landholding Licence for a non-citizen, charged as a percentage of the value","Stamp duty on the transfer, the buyer's share","Legal fees 1 to 2%","Land registry fees"],"annual":"Annual property tax on the assessed value"},
+"Grenada":{"lo":11,"hi":14,"items":["Alien Landholding Licence for a non-national, about 10% of the value","Stamp duty and registration fees","Legal fees 1 to 2%"],"annual":"Annual property tax on the assessed value"},
+"Saint Lucia":{"lo":6,"hi":9,"items":["Alien Landholding Licence fee for a foreign buyer","Stamp duty on the transfer, the buyer's share","Legal fees 1 to 2%","Registration fees"],"annual":"Annual property tax on the assessed value"},
+"Germany":{"lo":9,"hi":12,"items":["Real estate transfer tax 5 to 6.5% depending on the state: 6.5% in Schleswig-Holstein, 6% in Mecklenburg-Western Pomerania","Notary and land register about 1.5 to 2%","Agent's commission where one is involved, commonly up to 3.57% for the buyer"],"annual":"Grundsteuer, a municipal property tax, usually modest"},
 "Vietnam":{"lo":3,"hi":5,"items":["Registration fee 0.5% of value, capped at VND 500m","VAT 10%, normally already inside the developer's price","Sinking fund 2% of the unit value, added on top","Notarisation and ownership-certificate issuance fees","Legal and due diligence 0.5 to 1%; no foreign-buyer surcharge"],"annual":"Non-agricultural land-use tax 0.03 to 0.15%; no annual house tax"},
 "Mozambique":{"lo":4,"hi":8,"items":["SISA transfer tax 2%, or 10% if the buyer sits in a tax haven","Stamp duty 0.2% of the transfer value","Notarial public deed plus Land Registry fees on the official scale","DUAT authorisation fee plus an annual land charge","Legal fees 1 to 2%; no separate foreign-buyer surcharge"],"annual":"IPRA municipal property tax 0.4% residential, 0.7% other uses"},
 "Mauritius":{"lo":11,"hi":13,"items":["Registration duty 10% on non-citizens in approved schemes since 1 July 2026","Notary fee 0.6 to 1.5% of the price, plus VAT","Economic Development Board processing fee MUR 25,000 flat","Land transfer tax 10% is paid by the seller, not the buyer","On a resale the buyer also pays about 2% agency plus VAT"],"annual":"No annual property tax; campement site tax MUR 2 to 6 per m2 on coastal plots"},
@@ -79,6 +85,12 @@ const COSTS = {
 };
 
 const OWN_RULES = [
+["🇧🇧","Barbados","direct","No restriction on foreigners owning property. The purchase money has to be registered with the Central Bank under exchange control so it can leave again on resale."],
+["🇦🇪","United Arab Emirates","conditional","Freehold for foreigners only inside the areas each emirate designates, which include Palm Jumeirah, Dubai Marina, Jumeirah and Al Marjan Island; elsewhere the answer is a lease."],
+["🇦🇬","Antigua and Barbuda","conditional","A non-citizen needs an Alien Landholding Licence, granted case by case and charged as a percentage of the value."],
+["🇬🇩","Grenada","conditional","Non-nationals buy freehold only with an Alien Landholding Licence, granted before completion and charged at about 10% of the value."],
+["🇱🇨","Saint Lucia","conditional","A foreign buyer needs an Alien Landholding Licence before the transfer can be registered."],
+["🇩🇪","Germany","direct","No restriction on foreign buyers. The sale goes through a notary and completes on entry in the land register."],
 ["🇨🇻","Cape Verde","direct","No restriction on foreign ownership. A non-resident buys freehold on the same terms as a citizen, with a fiscal number and a local bank account."],
 ["🇵🇦","Panama","conditional","Freehold on the same terms as a citizen, but a great deal of Panamanian coast is held as rights of possession rather than titled land, and islands and the border strip carry extra limits. Insist on a registered title."],
 ["🇧🇿","Belize","direct","No restriction on foreign ownership and no exchange controls on the purchase. A non-resident takes fee simple title exactly as a citizen does."],

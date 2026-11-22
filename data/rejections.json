@@ -73,5 +73,55 @@
   "p": "Land plot, Khlong Khong Beach, Ko Lanta, Krabi, Thailand",
   "price": "THB 46,570,830",
   "why": "“An intimate private access road connects you directly to the main coastal route”, which describes road access, not a shoreline boundary"
+ },
+ {
+  "p": "Seafront apartment, Lygia, Corinthia, Greece",
+  "price": "EUR 70,000",
+  "why": "The listing calls it a seafront apartment and then says it is “located directly on the beachfront road”. The road is between the flat and the sand"
+ },
+ {
+  "p": "Frontline heritage house, Rethymno, Crete, Greece",
+  "price": "EUR 420,000",
+  "why": "Sold as “Frontline” on the “Beach Promenade”, with the street name in the same heading. A promenade runs between the house and the beach"
+ },
+ {
+  "p": "First-line apartment in Muo, Bay of Kotor, Montenegro",
+  "price": "EUR 285,000",
+  "why": "Honest about it, which is why it is here: “building, terrace, the road, then the water”. That is the definition of what this index leaves out"
+ },
+ {
+  "p": "Beachfront apartment, İskele, North Cyprus",
+  "price": "GBP 150,000",
+  "why": "Advertised as a beachfront apartment that “is located on the İskele-Karpaz main road”"
+ },
+ {
+  "p": "Ground-floor apartment, Boğaz, North Cyprus",
+  "price": "GBP 299,950",
+  "why": "The text says the flat is “zero to the sea” and, two sentences later, “only 50 metres from the water's edge”. Both cannot be the boundary"
+ },
+ {
+  "p": "New-build villa, Ayia Triada, Cyprus",
+  "price": "EUR 790,000",
+  "why": "Marketed on its sea views, but the listing itself places it “less than 200m from the waters edge”"
+ },
+ {
+  "p": "Beach villa listed on Paros, Greece",
+  "price": "EUR 1,590,000",
+  "why": "The listing is filed under Paros and the description is for Villa 03 at Maleme Beach Villas, which is on Crete. We cannot verify a property whose own page cannot say which island it is on"
+ },
+ {
+  "p": "Riverside cottage, Blue Ridge, Georgia, United States",
+  "price": "USD 1,399,900",
+  "why": "Came up in a beachfront search because it is “approximately 30 feet from the water's edge”. The water is Lake Blue Ridge and the Toccoa River, not the sea"
+ },
+ {
+  "p": "Scandinavian-style villa, Fehmarn, Germany",
+  "price": "EUR 149,000",
+  "why": "Called a beachfront villa in the same sentence that puts it “directly behind the dunes and only a few steps from Fehmarnsund Beach”"
+ },
+ {
+  "p": "Water's-edge apartment share, Vilamoura, Portugal",
+  "price": "EUR 179,000",
+  "why": "The position is real, but what is for sale is a co-ownership share of the apartment, not the apartment. This index lists whole properties only"
  }
 ]

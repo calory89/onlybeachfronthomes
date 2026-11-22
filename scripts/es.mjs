@@ -175,7 +175,7 @@ ${(() => {
 ${cs.map(c => { const l = ctx.byCountry(c), ru = OWN_RULES.find(x => x[1] === c), k = ru ? ru[2] : "conditional";
         return `<tr><td><a href="${esCountryPath(c)}">${l[0].flag} ${esc(esCountry(c))}</a></td><td>${l.length}</td><td>${usd(Math.min(...l.map(p => p.usd)))}</td><td>${ownChip(k)}</td></tr>`; }).join("")}
 </tbody></table></div>
-<h2>Las ${list.length} fichas</h2>${gridEs(list)}`,
+${list.length > 60 ? `<h2>Las 60 más asequibles de ${list.length} fichas</h2><p>Cada país de la tabla tiene su propia página con todas sus fichas.</p>${gridEs([...list].sort((a, b) => a.usd - b.usd).slice(0, 60))}` : `<h2>Las ${list.length} fichas</h2>${gridEs(list)}`}`,
     });
   }
   for (const b of BANDS) {

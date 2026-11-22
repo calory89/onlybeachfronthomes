@@ -497,8 +497,10 @@ ${(() => {
 <div class="bars">${BANDS.map(b2 => `<div style="height:${Math.round(100 * band[b2.slug] / max)}%" title="${esc(b2.label)}: ${band[b2.slug]}"><b>${band[b2.slug]}</b></div>`).join("")}</div>
 <p class="note" style="margin-top:22px">${BANDS.map(b2 => esc(b2.label)).join(" · ")}</p>`;
 })()}
-<h2>All ${list.length} listings in ${esc(r)}</h2>
-${grid(list)}`,
+${list.length > 60 ? `<h2>The 60 most affordable of ${list.length} listings in ${esc(r)}</h2>
+<p>Every country above has its own page with all of its listings.</p>
+${grid([...list].sort((a, b) => a.usd - b.usd).slice(0, 60))}` : `<h2>All ${list.length} listings in ${esc(r)}</h2>
+${grid(list)}`}`,
       jsonld: [breadcrumbLD(crumbs)],
     }));
   }
