@@ -145,8 +145,13 @@ def complex_of(row):
 
 def town_of(row):
     places = row.get("places") or []
-    town = next((p["name"] for p in places if p["level"] in ("town", "city")), None)
-    county = next((p["name"] for p in places if p["level"] in ("county", "province", "region")), None)
+    # Each portal names its levels differently: storia gives county and town,
+    # imovirtual gives district, council, parish and sometimes neighborhood. The
+    # locality a buyer would say out loud is the smallest one published.
+    town = next((p["name"] for p in places
+                 if p["level"] in ("town", "city", "parish", "neighborhood")), None)
+    county = next((p["name"] for p in places
+                   if p["level"] in ("county", "province", "region", "district")), None)
     if not town:
         town = row.get("town_latin") or ""
     return town, county
