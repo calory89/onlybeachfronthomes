@@ -167,8 +167,9 @@ let app = tmpl.replace("/*__DATA__*/", () => dataOut);
       '\n<link rel="alternate" hreflang="es" href="https://onlybeachfronthomes.com/es/">' +
       '\n<link rel="alternate" hreflang="x-default" href="https://onlybeachfronthomes.com/">');
   }
-  const mapBtn = '<a class="btno sm" href="/map/" style="text-decoration:none">◉ Map</a>';
-  if (app.includes(mapBtn) && !app.includes('href="/es/" style')) {
+  const mapBtn = (app.match(/<a class="btno sm" href="\/map\/" style="text-decoration:none">[\s\S]*?Map<\/a>/) || [null])[0];
+  if (!mapBtn) throw new Error("build: the Map button in the template changed, so the ES link cannot be placed next to it");
+  if (!app.includes('href="/es/" style')) {
     app = app.replace(mapBtn, mapBtn +
       '\n    <a class="btno sm" href="/es/" style="text-decoration:none" hreflang="es" title="La version en espanol">ES</a>');
   }
