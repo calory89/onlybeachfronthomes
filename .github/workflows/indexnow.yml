@@ -1,0 +1,27 @@
+name: IndexNow
+
+# After a push to main, wait for Cloudflare to publish, then tell Bing and the
+# other IndexNow engines which listing pages changed today. Google does not
+# use IndexNow; it reads the sitemap.
+on:
+  push:
+    branches: [main]
+    paths: ["data/**", "src/data.js"]
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for the deploy
+        run: sleep 240
+      - name: Ping IndexNow with today's pages
+        run: |
+          today=$(date -u +%Y-%m-%d)
+          curl -s https://onlybeachfronthomes.com/sitemap-homes.xml -o homes.xml
+          urls=$(grep -o "<url><loc>[^<]*</loc><lastmod>$today" homes.xml | sed 's#<url><loc>##; s#</loc>.*##' | head -500 | jq -R . | jq -s .)
+          n=$(echo "$urls" | jq length)
+          echo "pages changed today: $n"
+          [ "$n" -gt 0 ] || exit 0
+          jq -n --argjson u "$urls" '{host:"onlybeachfronthomes.com",key:"obhc255adaa30d3461793d08337",keyLocation:"https://onlybeachfronthomes.com/obhc255adaa30d3461793d08337.txt",urlList:$u}' > body.json
+          curl -s -o /dev/null -w "IndexNow answered %{http_code}\n" -H "Content-Type: application/json" -d @body.json https://api.indexnow.org/indexnow

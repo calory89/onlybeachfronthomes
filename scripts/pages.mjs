@@ -110,8 +110,11 @@ document.addEventListener('click',function(e){
     if(act==='share'){ if(navigator.share){navigator.share({title:t,url:u}).catch(function(){})} else act='copy'; gtag('event','share',{method:'native'}); }
     if(act==='copy'){ (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast(document.documentElement.lang==='es'?'Enlace copiado':'Link copied')},function(){prompt('Copy this link',u)}); gtag('event','share',{method:'copy'}); }
     if(act==='print'){ window.print(); }
+    if(act==='save'){ var id=+b.getAttribute('data-id'); try{var o=JSON.parse(localStorage.getItem('obh.v2')||'{}'),f=o.fav||[],i=f.indexOf(id);if(i>-1)f.splice(i,1);else f.push(id);o.fav=f;localStorage.setItem('obh.v2',JSON.stringify(o));paintSave();toast(i>-1?(document.documentElement.lang==='es'?'Quitada de guardadas':'Removed from your shortlist'):(document.documentElement.lang==='es'?'Guardada: está en el buscador, en tu panel':'Saved: it is in your shortlist on the search page'));gtag('event','save_listing')}catch(e){} }
     if(act==='copyq'){ var q=b.getAttribute('data-q'); (navigator.clipboard?navigator.clipboard.writeText(q):Promise.reject()).then(function(){toast(document.documentElement.lang==='es'?'Preguntas copiadas':'Questions copied')},function(){prompt('Copy',q)}); }
   });
+  function paintSave(){try{var f=(JSON.parse(localStorage.getItem('obh.v2')||'{}').fav)||[];document.querySelectorAll('[data-act=save]').forEach(function(b){var on=f.indexOf(+b.getAttribute('data-id'))>-1;b.setAttribute('aria-pressed',String(on));b.textContent=(on?'★ ':'☆ ')+(document.documentElement.lang==='es'?(on?'Guardada':'Guardar'):(on?'Saved':'Save'))})}catch(e){}}
+  paintSave();
   document.querySelectorAll('.calc').forEach(function(c){
     var P=+c.dataset.price,mid=(+c.dataset.lo + +c.dataset.hi)/200,o=c.querySelector('.calcout');
     function f(n){return '$'+Math.round(n).toLocaleString('en-US')}
@@ -244,6 +247,8 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
   fs.writeFileSync(path.join(root, "public/site.css"), CSS);
   /* Security and caching headers for Cloudflare Pages. Photos keep their
      file name for the life of a listing, so a month of caching is safe. */
+  /* IndexNow: Bing, Yandex, Seznam and Naver read this key to accept pings */
+  fs.writeFileSync(path.join(root, "public/obhc255adaa30d3461793d08337.txt"), "obhc255adaa30d3461793d08337");
   fs.writeFileSync(path.join(root, "public/_headers"), `/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -343,7 +348,7 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
 <blockquote class="quote">${esc(p.evid)}<cite>The seller's own words, on ${esc(p.src)}. We quote, we do not paraphrase.</cite></blockquote>
 <p><a class="btn" href="${esc(p.url)}" rel="nofollow noopener" target="_blank">See this property on ${esc(p.src)}</a>
 <a class="btn ghost" href="/contact/?ref=${p.id}">Ask us about it</a></p>
-<div class="sharebar" data-share="${esc(p.name)}"><button type="button" data-act="share">Share</button><button type="button" data-act="copy">Copy link</button><a href="https://wa.me/?text=${encodeURIComponent(p.name + " " + SITE + url)}" rel="nofollow noopener" target="_blank">WhatsApp</a><a href="mailto:?subject=${encodeURIComponent(p.name)}&body=${encodeURIComponent(SITE + url)}">Email</a><button type="button" data-act="print">Print</button></div>
+<div class="sharebar" data-share="${esc(p.name)}"><button type="button" data-act="save" data-id="${p.id}" aria-pressed="false">☆ Save</button><button type="button" data-act="share">Share</button><button type="button" data-act="copy">Copy link</button><a href="https://wa.me/?text=${encodeURIComponent(p.name + " " + SITE + url)}" rel="nofollow noopener" target="_blank">WhatsApp</a><a href="mailto:?subject=${encodeURIComponent(p.name)}&body=${encodeURIComponent(SITE + url)}">Email</a><button type="button" data-act="print">Print</button></div>
 ${lc0 && lc0.last_live ? `<p class="lastchk">Seller's page last confirmed live on ${esc(lc0.last_live)}.</p>` : ""}
 </div>
 <div><img src="/${p.img}" alt="${esc(p.type + " on the beach at " + p.loc + ", " + p.country)}" width="760" height="507" fetchpriority="high" decoding="async">
@@ -483,6 +488,17 @@ ${similar.length ? `<h2>Similar</h2>${grid(similar)}` : ""}
     const body = `<h1>Beachfront property for sale in ${esc(c)}</h1>
 <p class="lead">${flag} ${list.length} ${list.length === 1 ? "property" : "properties"} on the shore in ${esc(c)}, from ${money(lo)} to ${money(hi)}. Every one of them quotes the seller's own words proving the sea is in front of it, and says what a foreigner can legally hold.</p>
 <p><a class="btn ghost" href="/?country=${encodeURIComponent(c)}">Filter these on the map and search</a></p>
+${(() => {
+  const G = {
+    "Barbados": "Three coasts, three markets. The West Coast, St James and St Peter, faces the calm Caribbean and carries the island's highest prices. The South Coast around Worthing, Maxwell and Oistins is livelier and has most of the affordable beachfront condos. The East Coast, Bath and Bathsheba, faces the Atlantic: dramatic, quieter, and not a swimming coast. Beaches in Barbados are public, so a listing's private beach means private access to a public beach, not sand that belongs to you.",
+    "United Arab Emirates": "Almost all beachfront here is an apartment in a tower or a villa inside a master community: Palm Jumeirah, Jumeirah Beach Residence, Emaar Beachfront and Dubai Harbour, La Mer, and Al Marjan Island in Ras Al Khaimah. A private beach means the building's or the community's beach, shared with the other owners. Check the service charge per square foot, which is where the running cost lives.",
+    "Antigua and Barbuda": "Antigua's beachfront clusters on the west and north coasts, around Jolly Harbour, Ffryes Bay, Hodges Bay and Dickenson Bay. Beaches are public, so beachfront here means access and outlook, not exclusive sand. The Alien Landholding Licence is the cost that surprises foreign buyers; price it before you offer.",
+    "Grenada": "Grenada's beachfront market is the south-west peninsula, Grand Anse, Lance aux Épines and Westerhall, plus Carriacou to the north. Beaches are public. Budget for the Alien Landholding Licence, which is a percentage of the price and is granted before completion.",
+    "Saint Lucia": "The coastal strip known as the Queen's Chain is reserved land along much of the Saint Lucian shore, so ask the lawyer exactly where the plot boundary stops. The market splits between the north, Rodney Bay and Cap Estate, and the south-west around Soufrière and the Pitons.",
+    "Germany": "Germany's beachfront is the Baltic and North Sea coast. Beaches are public, dunes are protected coastal defence, and new building close to the shore is tightly restricted, which is why genuine waterfront here is rare and mostly older stock or apartments.",
+  };
+  return G[c] ? `<h2>Before you look at ${esc(c)}</h2><p>${esc(G[c])}</p>` : "";
+})()}
 ${(() => {
   const v = list.map(p => p.usd).sort((x, y) => x - y), mid = v[Math.floor((v.length - 1) / 2)];
   const m2 = list.filter(p => p.built).map(p => p.usd / p.built).sort((x, y) => x - y);

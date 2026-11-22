@@ -27,6 +27,7 @@ export function generateExtras(ctx) {
       body: `<h1>Every listing on the map</h1>
 <p class="lead">All ${pins.length} properties, ${countries.length} countries. Switch to satellite and look at the shoreline yourself: whether a road, a seawall or a dune sits between the plot and the water is something you can see from here in ten seconds, and it is the single most useful check you can make before contacting anyone.</p>
 <p id="inview" class="note" aria-live="polite" style="min-height:1.5em"></p>
+<p class="fbar" style="margin:0 0 10px"><label for="mapmax" class="note">Show</label> <select id="mapmax" style="padding:8px;border:1px solid var(--line2);border-radius:9px;font:inherit;background:var(--surface);color:var(--ink)"><option value="">every price</option><option value="100000">under $100,000</option><option value="250000">under $250,000</option><option value="500000">under $500,000</option><option value="1000000">under $1,000,000</option><option value="-1000000">$1,000,000 and up</option></select></p>
 <div id="map" role="region" aria-label="Map of every listing; the table below lists what is in view" style="height:min(70vh,640px);border:1px solid var(--line);border-radius:var(--r);background:var(--sunk2)"></div>
 <div id="list" style="margin-top:14px"></div>
 <p class="note" style="margin-top:10px">Pins are placed at the locality the seller names, not at the plot boundary, because almost no seller publishes an exact address. Treat a pin as "this village, on this stretch of coast", and use the satellite layer plus the seller's own photos to place it precisely. Where we know the plot is separated from the water by a road, the listing page says so.</p>
@@ -49,12 +50,15 @@ export function generateExtras(ctx) {
   L.control.layers({"Map":street,"Satellite":sat},null,{collapsed:false}).addTo(map);
   map.on("click",function(){map.scrollWheelZoom.enable()});
   fetch("/map.json").then(function(r){return r.json()}).then(function(d){
-    var cluster=L.markerClusterGroup({maxClusterRadius:38});
+    var cluster=L.markerClusterGroup({maxClusterRadius:38}),all=d;
+    function draw(){cluster.clearLayers();var mx=+document.getElementById("mapmax").value||0;
+    d=all.filter(function(p){return !mx||(mx>0?p.u<mx:p.u>=-mx)});
     d.forEach(function(p){
       var m=L.marker([p.y,p.x],{title:p.n});
       m.bindPopup('<div style="min-width:190px"><img src="/'+p.g+'" alt="'+p.n.replace(/"/g,"").replace(/</g,"")+'" style="width:100%;border-radius:8px;display:block;margin-bottom:6px" loading="lazy"><strong>'+p.f+" "+p.n.replace(/</g,"")+'</strong><br><span style="color:#777">'+p.l.replace(/</g,"")+'</span><br><strong>$'+p.u.toLocaleString("en-US")+'</strong><br><a href="'+p.h+'">Open the listing</a></div>');
       cluster.addLayer(m);
-    });
+    });if(window._mapReady)refresh();}
+    draw();document.getElementById("mapmax").addEventListener("change",draw);
     map.addLayer(cluster);
     document.querySelectorAll(".leaflet-control-zoom-in").forEach(function(a){a.setAttribute("aria-label","Zoom in")});
     document.querySelectorAll(".leaflet-control-zoom-out").forEach(function(a){a.setAttribute("aria-label","Zoom out")});
@@ -71,7 +75,7 @@ export function generateExtras(ctx) {
         vis.slice(0,40).map(function(p){return '<tr><td><a href="'+p.h+'">'+esc(p.n)+'</a></td><td>'+p.f+' '+esc(p.l)+'</td><td>$'+p.u.toLocaleString("en-US")+'</td></tr>'}).join("")+
         '</tbody></table></div>'+(vis.length>40?'<p class="note">Showing the 40 cheapest of '+vis.length+'. Zoom in to narrow it.</p>':""):"";
     }
-    map.on("moveend zoomend",refresh);refresh();
+    map.on("moveend zoomend",refresh);window._mapReady=1;refresh();
   }).catch(function(){document.getElementById("map").innerHTML='<p style="padding:20px">The listings could not load. <a href="/countries/">Browse by country</a> instead.</p>'});
 })();
 </script>`,
