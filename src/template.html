@@ -28,7 +28,7 @@
   --ink:#111110; --ink2:#4d4c46; --muted:#87857c;
   --line:rgba(17,17,16,.09); --line2:rgba(17,17,16,.15);
   --grid:#e3e1d9;
-  --s1:#2a78d6; --s1d:#184f95; --s1l:#cde2fb; --s1m:#86b6ef;
+  --s1:#1e6bc9; --s1d:#184f95; --s1l:#cde2fb; --s1m:#86b6ef;
   --s2:#eb6834; --s2d:#b8471b;
   --good:#0ca30c; --warn:#fab219; --crit:#d03b3b;
   --nav1:#08213f; --nav2:#0d366b;
@@ -287,7 +287,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .md.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
 .mdh{position:sticky;top:0;background:var(--page);border-bottom:1px solid var(--line);padding:16px 22px;
   display:flex;align-items:center;gap:12px}
-.mdh h3{flex:1;font-size:17px}
+.mdh h3,.mdh h2{flex:1;font-size:17px}
 .mdb{padding:22px}
 
 /* ══ detail ══ */
@@ -621,6 +621,21 @@ html[data-theme="dark"] .t-new{color:#68d268}
 .relax button{border:1px solid var(--line2);background:var(--surface);color:var(--s1);border-radius:999px;
   padding:6px 13px;font-size:13px;font-weight:650;cursor:pointer}
 
+
+/* ── round 3, 22 Nov: flag no longer covers the photo credit; search gets
+   its own row on phones instead of being cut off; modal title is an h2 so
+   the heading order holds; links in the hero meet contrast. ── */
+.lc .tile.haspic .fl{font-size:20px;bottom:30px}
+.mdT{font-size:17px;margin:0}
+.herolinks a{color:#d6e9ff}
+.herolinks a:hover{color:#fff}
+@media(max-width:520px){
+  .top .wrap{flex-wrap:wrap;height:auto;min-height:56px;padding:8px 14px;row-gap:8px}
+  .gsearch{order:10;flex:1 1 100%;max-width:none}
+  .herolinks{font-size:13px!important}
+}
+.fav,.cmpbox{min-width:32px;min-height:32px}
+.cmpbox{display:inline-flex;align-items:center;gap:6px;padding:6px 0}
 </style>
 <script async defer src="https://www.googletagmanager.com/gtag/js?id=G-FJKJE77K4V"></script><script>window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config','G-FJKJE77K4V');</script><script type="application/ld+json">{"@context":"https://schema.org"}</script>
 </head>
@@ -665,7 +680,7 @@ html[data-theme="dark"] .t-new{color:#68d268}
 <div class="view on" id="v-browse">
   <div class="hero"><div class="wrap">
     <h1>Beachfront homes, <em id="heroFrom">from $34,500</em></h1>
-    <p><b id="heroN">127</b> listings in <b id="heroC">27</b> countries. Every one proves the sea is in front of it, quoted from the seller's own page — and says whether a foreigner can legally own it.</p>
+    <p><b id="heroN">127</b> listings in <b id="heroC">27</b> countries. Every one proves the sea is in front of it, quoted from the seller's own page, and says whether a foreigner can legally own it.</p>
     <p class="herolinks" style="margin-top:14px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px"><a href="/beachfront-criteria/">What counts as beachfront</a><span aria-hidden="true">·</span><a href="/how-to-check-a-beachfront-claim/">Check a claim in ten minutes</a><span aria-hidden="true">·</span><a href="/glossary/">The words, in 14 languages</a><span aria-hidden="true">·</span><a href="/costs/">Buying costs by country</a><span aria-hidden="true">·</span><a href="/ownership/">Who can own what</a><span aria-hidden="true">·</span><a href="/rejected/">What we turned down</a></p>
     <div class="chips" id="quickChips"></div>
   </div></div>
@@ -680,12 +695,12 @@ html[data-theme="dark"] .t-new{color:#68d268}
         </div>
         <div class="hint" id="priceHint"></div>
       </div>
-      <div class="fgrp"><div class="flab">Region</div><select id="fRegion"><option value="">Any region</option></select></div>
-      <div class="fgrp"><div class="flab">Country</div><select id="fCountry"><option value="">Any country</option></select></div>
-      <div class="fgrp"><div class="flab">Property type</div><select id="fType"><option value="">Any type</option></select></div>
+      <div class="fgrp"><div class="flab">Region</div><select id="fRegion" aria-label="Region"><option value="">Any region</option></select></div>
+      <div class="fgrp"><div class="flab">Country</div><select id="fCountry" aria-label="Country"><option value="">Any country</option></select></div>
+      <div class="fgrp"><div class="flab">Property type</div><select id="fType" aria-label="Property type"><option value="">Any type</option></select></div>
       <div class="fgrp">
         <div class="flab">Bedrooms (min)</div>
-        <select id="fBeds"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option></select>
+        <select id="fBeds" aria-label="Minimum bedrooms"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option></select>
       </div>
       <div class="fgrp">
         <div class="flab">Can a foreigner own it?</div>
@@ -697,7 +712,7 @@ html[data-theme="dark"] .t-new{color:#68d268}
       </div>
       <div class="fgrp">
         <div class="flab">Distance to the water</div>
-        <select id="fDist"><option value="">Any</option><option value="25">25 m or less</option>
+        <select id="fDist" aria-label="Maximum distance to the water"><option value="">Any</option><option value="25">25 m or less</option>
           <option value="50">50 m or less</option><option value="1">Distance published</option></select>
         <div class="hint">Only counted when the listing states it in its own words.</div>
       </div>
@@ -707,7 +722,7 @@ html[data-theme="dark"] .t-new{color:#68d268}
       </div>
       <div class="fgrp">
         <div class="flab">Facilities on site (min)</div>
-        <select id="fFac"><option value="0">Any</option><option value="5">5+</option><option value="8">8+</option><option value="12">12+</option><option value="20">20+</option></select>
+        <select id="fFac" aria-label="Minimum number of facilities"><option value="0">Any</option><option value="5">5+</option><option value="8">8+</option><option value="12">12+</option><option value="20">20+</option></select>
       </div>
       <div class="fgrp">
         <div class="flab">Must have</div>
@@ -735,7 +750,7 @@ html[data-theme="dark"] .t-new{color:#68d268}
         <div class="seg"><button id="vGrid" class="on">Grid</button><button id="vTbl">Table</button></div>
       </div>
       <div class="pillrow" id="activeF"></div>
-      <div class="grid" id="results" role="list" aria-busy="false"></div>
+      <div class="grid" id="results" aria-busy="false"></div>
       <div class="tw" id="resultsTbl" style="display:none"><table>
         <thead><tr><th class="s" data-k="usd">Price</th><th>Property</th><th>Country</th><th>Type</th>
           <th class="num">Beds</th><th class="s num" data-k="built">Size</th><th class="s num" data-k="ppm">Per m²</th>
@@ -859,7 +874,7 @@ html[data-theme="dark"] .t-new{color:#68d268}
 <div class="ovl" id="ovl"></div>
 <aside class="dr" id="drawer"><div class="drh"><button class="x" id="drX">✕</button><div class="t" id="drT"></div>
   <button class="btno sm" id="drShare">Share</button></div><div class="drb" id="drB"></div></aside>
-<div class="md" id="modal"><div class="mdh"><h3 id="mdT"></h3><button class="x" id="mdX">✕</button></div><div class="mdb" id="mdB"></div></div>
+<div class="md" id="modal" role="dialog" aria-modal="true" aria-labelledby="mdT"><div class="mdh"><h2 id="mdT" class="mdT">Details</h2><button class="x" id="mdX" aria-label="Close">✕</button></div><div class="mdb" id="mdB"></div></div>
 <div class="cbar" id="cbar"><div class="wrap">
   <span class="lbl">Compare</span><div class="cmini" id="cmini"></div>
   <button class="btno sm" id="cClear">Clear</button><button class="btnp sm" id="cGo">Compare side by side</button>
@@ -982,7 +997,7 @@ function card(p){
     </div>
     <div class="lcb">
       <div class="lcp"><span class="p">${money(p.usd)}</span><span class="pl">${esc(p.local)}</span></div>
-      ${p.noCosts?`<div style="font-size:11.5px;color:var(--s2);margin-top:-4px;font-weight:650">All taxes and fees included</div>`:COSTS[p.country]?`<div style="font-size:11.5px;color:var(--muted);margin-top:-4px">≈ ${money(Math.round(p.usd*(1+(COSTS[p.country].lo+COSTS[p.country].hi)/200)))} all-in, incl. ${COSTS[p.country].lo}–${COSTS[p.country].hi}% purchase costs</div>`:""}
+      ${p.noCosts?`<div style="font-size:11.5px;color:#b2461a;margin-top:-4px;font-weight:650">All taxes and fees included</div>`:COSTS[p.country]?`<div style="font-size:11.5px;color:var(--muted);margin-top:-4px">≈ ${money(Math.round(p.usd*(1+(COSTS[p.country].lo+COSTS[p.country].hi)/200)))} all-in, incl. ${COSTS[p.country].lo}–${COSTS[p.country].hi}% purchase costs</div>`:""}
       <div class="lct">${esc(p.name)}</div>
       <div class="lcl">${esc(p.loc)}, ${esc(p.country)}</div>
       ${bits.length?`<div class="meta">${bits.map(b=>`<span>${b}</span>`).join('<i>·</i>')}</div>`:""}
@@ -1164,7 +1179,7 @@ function openDetail(id){
   })();
   document.getElementById("repBtn").onclick=()=>{closeAll();openModal("Report a problem",`
     <div class="f"><div><label class="fl2">What's wrong with this listing?</label>
-      <select id="repWhy"><option>The link is dead</option><option>It is not actually beachfront</option>
+      <select id="repWhy" aria-label="What is wrong with this listing"><option>The link is dead</option><option>It is not actually beachfront</option>
       <option>It has already been sold</option><option>The price is wrong</option><option>It looks like a scam</option><option>Something else</option></select></div>
     <div><label class="fl2">Anything else we should know? <em>optional</em></label><textarea id="repMore" placeholder="A sentence is plenty."></textarea></div>
     <button class="btnp" onclick="closeAll();toast('Thanks — flagged for review')">Send report</button>
@@ -1237,14 +1252,14 @@ function submitHTML(){
         <textarea id="sEvid" placeholder="e.g. “pé na areia, de frente para o mar” — feet in the sand, facing the sea"></textarea>
         <div class="err" id="eEvid"></div>
         <div class="hint">This is the rule the whole marketplace runs on. Paste the seller's own words — in any language — that say the sea is in front of the property. "Five minutes from the beach" will be rejected.</div></div>
-      <div class="frow"><div><label class="fl2">Country</label><select id="sCountry"></select></div>
+      <div class="frow"><div><label class="fl2">Country</label><select id="sCountry" aria-label="Country"></select></div>
         <div><label class="fl2">Beach, town or area</label><input id="sLoc" placeholder="Praia de Zumbi, Rio do Fogo"><div class="err" id="eLoc"></div></div></div>
       <button class="btnp" id="sNext" style="height:42px">Continue</button></div>`;
   if(SF.step===2)return `<div class="steps"><div class="st on"></div><div class="st on"></div><div class="st"></div></div>
     <div class="f">
       <div class="frow"><div><label class="fl2">Asking price</label><input id="sPrice" inputmode="numeric" placeholder="220000"><div class="err" id="ePrice"></div></div>
-        <div><label class="fl2">Currency</label><select id="sCcy"><option>USD</option><option>EUR</option><option>GBP</option><option>BRL</option><option>PHP</option><option>IDR</option><option>THB</option><option>TRY</option><option>MYR</option><option>MXN</option></select></div></div>
-      <div class="frow"><div><label class="fl2">Property type</label><select id="sType"><option>House</option><option>Villa</option><option>Apartment</option><option>Studio apartment</option><option>Bungalow</option><option>Townhouse</option><option>Condominium</option><option>Residence in a beachfront estate</option></select></div>
+        <div><label class="fl2">Currency</label><select id="sCcy" aria-label="Currency"><option>USD</option><option>EUR</option><option>GBP</option><option>BRL</option><option>PHP</option><option>IDR</option><option>THB</option><option>TRY</option><option>MYR</option><option>MXN</option></select></div></div>
+      <div class="frow"><div><label class="fl2">Property type</label><select id="sType" aria-label="Property type"><option>House</option><option>Villa</option><option>Apartment</option><option>Studio apartment</option><option>Bungalow</option><option>Townhouse</option><option>Condominium</option><option>Residence in a beachfront estate</option></select></div>
         <div><label class="fl2">Who is selling?</label><select id="sSeller"><option value="agent">Owner or agent</option><option value="developer">Developer / new build</option></select></div></div>
       <div class="frow"><div><label class="fl2">Bedrooms <em>0 for studio</em></label><input id="sBd" inputmode="numeric" placeholder="3"></div>
         <div><label class="fl2">Bathrooms</label><input id="sBa" inputmode="numeric" placeholder="2"></div></div>
@@ -1965,7 +1980,6 @@ window.renderResults=function(){
   document.querySelectorAll("#results .lc").forEach((el,i)=>{
     const p=INVENTORY.find(x=>x.id===+el.dataset.id);if(!p)return;
     el.setAttribute("tabindex","0");
-    el.setAttribute("role","link");
     el.setAttribute("aria-label",`${p.name}, ${p.loc}, ${p.country}, ${money(p.usd)}`);
     const img=el.querySelector("img.tp");
     if(img){

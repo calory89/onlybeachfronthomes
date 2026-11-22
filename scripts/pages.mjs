@@ -96,6 +96,28 @@ document.addEventListener('click',function(e){
     gtag('event','lead_intent',{page_path:location.pathname});
   }
 },true);
+/* share, copy, print on listing pages; click-to-sort on tables marked sortable */
+(function(){
+  function toast(t){var d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);requestAnimationFrame(function(){d.classList.add('on')});setTimeout(function(){d.classList.remove('on');setTimeout(function(){d.remove()},300)},1800)}
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;
+    var act=b.getAttribute('data-act'),u=location.href.split('#')[0],t=document.title;
+    if(act==='share'){ if(navigator.share){navigator.share({title:t,url:u}).catch(function(){})} else act='copy'; gtag('event','share',{method:'native'}); }
+    if(act==='copy'){ (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast(document.documentElement.lang==='es'?'Enlace copiado':'Link copied')},function(){prompt('Copy this link',u)}); gtag('event','share',{method:'copy'}); }
+    if(act==='print'){ window.print(); }
+  });
+  document.querySelectorAll('table.sortable').forEach(function(tb){
+    tb.querySelectorAll('th').forEach(function(th,i){
+      th.tabIndex=0;th.setAttribute('role','columnheader');
+      function go(){var asc=th.getAttribute('aria-sort')!=='ascending';tb.querySelectorAll('th').forEach(function(x){x.removeAttribute('aria-sort')});th.setAttribute('aria-sort',asc?'ascending':'descending');
+        var body=tb.tBodies[0],rows=[].slice.call(body.rows);
+        rows.sort(function(a,b){var x=a.cells[i].getAttribute('data-v')||a.cells[i].textContent,y=b.cells[i].getAttribute('data-v')||b.cells[i].textContent;var nx=parseFloat(String(x).replace(/[^\d.-]/g,'')),ny=parseFloat(String(y).replace(/[^\d.-]/g,''));var c=(!isNaN(nx)&&!isNaN(ny))?nx-ny:String(x).localeCompare(String(y));return asc?c:-c});
+        rows.forEach(function(r){body.appendChild(r)})}
+      th.addEventListener('click',go);th.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+    });
+  });
+  document.querySelectorAll('a[target="_blank"]').forEach(function(a){if(!a.querySelector('.vh')){var s=document.createElement('span');s.className='vh';s.textContent=document.documentElement.lang==='es'?' (se abre en otra pestaña)':' (opens in a new tab)';a.appendChild(s)}});
+})();
 </script>
 </body>
 </html>`;
@@ -113,9 +135,10 @@ const tile = p => `<article class="tile">
 <a href="${listingPath(p)}" tabindex="-1" aria-hidden="true"><picture>
 <source type="image/avif" srcset="/${small(p.img)}.avif 480w, /${p.img} 1200w" sizes="(max-width:760px) 100vw, 300px">
 <source type="image/webp" srcset="/${small(p.img)}.webp 480w, /${p.img} 1200w" sizes="(max-width:760px) 100vw, 300px">
-<img src="/${small(p.img)}.webp" alt="${esc(p.type + " on the beach at " + p.loc)}" width="380" height="253" loading="lazy" decoding="async">
+<img src="/${small(p.img)}.webp" alt="${esc(p.type + " on the beach at " + p.loc + ", " + p.country)}" width="380" height="253" loading="lazy" decoding="async">
 </picture></a>
 <div class="tb">
+${(Date.now() - Date.parse(p.added || "2000-01-01")) < 14 * 864e5 ? '<span class="badge-new">New</span>' : ""}
 <h3 class="tn"><a href="${listingPath(p)}">${esc(p.name)}</a></h3>
 ${p.featured ? '<p><span class="chip warn">Featured placement, paid for</span></p>' : ""}
 <p class="tl">${p.flag} ${esc(p.loc)}</p>
@@ -192,6 +215,26 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
 
   /* one stylesheet for the whole static side */
   fs.writeFileSync(path.join(root, "public/site.css"), CSS);
+  /* Security and caching headers for Cloudflare Pages. Photos keep their
+     file name for the life of a listing, so a month of caching is safe. */
+  fs.writeFileSync(path.join(root, "public/_headers"), `/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  X-Frame-Options: SAMEORIGIN
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+/img/*
+  Cache-Control: public, max-age=2592000
+/site.css
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/listings.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=900
+/feed.xml
+  Content-Type: application/rss+xml; charset=utf-8
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+`);
 
   /* ── 1. a page per listing ── */
   for (const p of inv) {
@@ -240,11 +283,16 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
                   "Who the other shareholders or the lessor are, and what they can do without you",
                   "What a local lawyer with no relationship to the seller says about the structure"],
     }[p.own] || [];
-    const title = `${p.name} — ${money(p.usd)} | ${BRAND}`;
-    const desc = `${p.name}: ${p.type} on the beach at ${p.loc}, ${p.country}, ${money(p.usd)}. ${p.evid.slice(0, 80)}`;
+    const title = `${p.name}, ${money(p.usd)} | ${BRAND}`;
+    const evShort = (() => { const e = p.evid.replace(/[“”"]/g, ""); if (e.length <= 110) return e; const cut = e.slice(0, 110); return cut.slice(0, cut.lastIndexOf(" ")) + "…"; })();
+    const desc = `${p.name}. ${p.type} on the beach at ${p.loc}, ${p.country}, ${money(p.usd)}${p.bd ? `, ${p.bd} bed` : ""}. The seller says: ${evShort}`;
+    const cc = coordOf(p);
+    const geoQ = cc ? `${cc.lat},${cc.lon}` : `${p.loc}, ${p.country}`;
+    const lc0 = (LINK.results || {})[p.id];
 
     const facts = [
-      ["Price", `${money(p.usd)}${p.local ? ` · ${p.local}` : ""}`],
+      ["Price", money(p.usd)],
+      p.local && !/^USD /.test(p.local) ? ["Price as listed", p.local] : null,
       ["Type", p.type],
       p.bd ? ["Bedrooms", p.bd] : null,
       p.ba ? ["Bathrooms", p.ba] : null,
@@ -262,11 +310,14 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
 <div>
 <h1>${esc(p.name)}</h1>
 <p class="lead">${p.flag} ${esc(p.loc)}, ${esc(p.country)}</p>
+<p class="pricehead"><strong>${money(p.usd)}</strong>${p.local && !/^USD /.test(p.local) ? ` <span class="note">${esc(p.local)}</span>` : ""}${p.bd ? ` · ${p.bd} bed` : ""}${p.built ? ` · ${p.built} m²` : ""}</p>
 <p>${p.featured ? '<span class="chip warn">Featured placement, paid for</span>' : ""}<span class="chip ${p.own === "direct" ? "ok" : p.own === "conditional" ? "warn" : "crit"}">${icon} ${esc(ownLabel)}</span>${p.verified ? '<span class="chip ok">✓ Link checked</span>' : ""}<span class="chip">${esc(band.label)}</span></p>
 <h2 style="margin-top:18px">Why this one counts as beachfront</h2>
 <blockquote class="quote">${esc(p.evid)}<cite>The seller's own words, on ${esc(p.src)}. We quote, we do not paraphrase.</cite></blockquote>
 <p><a class="btn" href="${esc(p.url)}" rel="nofollow noopener" target="_blank">See this property on ${esc(p.src)}</a>
 <a class="btn ghost" href="/contact/?ref=${p.id}">Ask us about it</a></p>
+<div class="sharebar" data-share="${esc(p.name)}"><button type="button" data-act="share">Share</button><button type="button" data-act="copy">Copy link</button><a href="https://wa.me/?text=${encodeURIComponent(p.name + " " + SITE + url)}" rel="nofollow noopener" target="_blank">WhatsApp</a><a href="mailto:?subject=${encodeURIComponent(p.name)}&body=${encodeURIComponent(SITE + url)}">Email</a><button type="button" data-act="print">Print</button></div>
+${lc0 && lc0.last_live ? `<p class="lastchk">Seller's page last confirmed live on ${esc(lc0.last_live)}.</p>` : ""}
 </div>
 <div><img src="/${p.img}" alt="${esc(p.type + " on the beach at " + p.loc + ", " + p.country)}" width="760" height="507" fetchpriority="high" decoding="async">
 <p class="note" style="margin-top:8px">Photo published by ${esc(p.src)}${p.note ? "" : "."}</p></div>
@@ -313,7 +364,7 @@ ${(() => {
   if (hist.length > 1) {
     const first = hist[0], last = hist[hist.length - 1];
     const dir = last.usd > first.usd ? "up" : "down";
-    bits.push(`<h2>Price history</h2><p>We have published this property at ${hist.length} different prices since ${esc(first.on)}, and it has gone ${dir} ${money(Math.abs(last.usd - first.usd))} in that time.</p><div class="tbl"><table><thead><tr><th>Recorded</th><th>Asking</th></tr></thead><tbody>${hist.slice().reverse().map(h => `<tr><td>${esc(h.on)}</td><td>${money(h.usd)}${h.local ? ` <span class="note">${esc(h.local)}</span>` : ""}</td></tr>`).join("")}</tbody></table></div>`);
+    bits.push(`<h2>Price history</h2><p>We have published this property at ${hist.length} different prices since ${esc(first.on)}, and it has gone ${dir} ${money(Math.abs(last.usd - first.usd))} in that time.</p><div class="tbl"><table class="sortable"><thead><tr><th>Recorded</th><th>Asking</th></tr></thead><tbody>${hist.slice().reverse().map(h => `<tr><td>${esc(h.on)}</td><td>${money(h.usd)}${h.local ? ` <span class="note">${esc(h.local)}</span>` : ""}</td></tr>`).join("")}</tbody></table></div>`);
   }
   return bits.join("\n");
 })()}
@@ -337,14 +388,17 @@ ${(() => {
 <h2 id="shoreline">Check the shoreline yourself</h2>
 <p>Before you contact anyone, look at the satellite image. Whether a public road, a seawall or a dune reserve sits between the plot and the water is visible in seconds, and it is the single thing most likely to change your mind.</p>
 <p><a class="btn ghost" href="/map/">Open the map</a>
-<a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.loc + ", " + p.country)}" rel="nofollow noopener" target="_blank">Satellite view of ${esc(p.loc.split(",")[0])}</a>
-<a class="btn ghost" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${encodeURIComponent(p.loc + ", " + p.country)}" rel="nofollow noopener" target="_blank">Street view, where it exists</a></p>
+<a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(geoQ)}" rel="nofollow noopener" target="_blank">Satellite view of ${esc(p.loc.split(",")[0])}</a>
+${cc ? `<a class="btn ghost" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${encodeURIComponent(geoQ)}" rel="nofollow noopener" target="_blank">Street view, where it exists</a>
+<a class="btn ghost" href="https://www.openstreetmap.org/?mlat=${cc.lat}&mlon=${cc.lon}#map=16/${cc.lat}/${cc.lon}" rel="nofollow noopener" target="_blank">OpenStreetMap</a>` : ""}</p>
+${cc ? `<p class="note">The pin is at ${cc.lat.toFixed(4)}, ${cc.lon.toFixed(4)}. Where the portal only gives an area, the pin is the area and not the plot.</p>` : ""}
 
 <h2 id="next">Where to look next</h2>
 <p><a href="${countryPath(p.country)}">All beachfront property in ${esc(p.country)}</a> · <a href="${regionPath(p.region)}">${esc(p.region)}</a> · <a href="${bandPath(band)}">Beachfront ${esc(band.label)}</a>${ty && liveTypes.has(ty.slug) ? ` · <a href="${typePath(ty)}">${esc(ty.label)}</a>` : ""}</p>
 ${prev || next ? `<p class="note">By price in ${esc(p.country)}: ${prev ? `<a href="${listingPath(prev)}">← ${esc(prev.name)} at ${money(prev.usd)}</a>` : "nothing cheaper here"}${prev && next ? " · " : ""}${next ? `<a href="${listingPath(next)}">${esc(next.name)} at ${money(next.usd)} →</a>` : "nothing dearer here"}</p>` : ""}
 ${near.length ? `<h3>Nearest others we have verified</h3><ul class="plain">${near.map(([x, d]) => `<li><a href="${listingPath(x)}">${esc(x.name)}</a> <span class="note">${esc(x.loc)} · about ${d} km away · ${money(x.usd)}</span></li>`).join("")}</ul><p class="note">Straight-line distance between the two towns, not a drive.</p>` : ""}
 ${similar.length ? `<h2>Similar</h2>${grid(similar)}` : ""}
+<div class="actionbar" aria-label="Quick actions"><span class="ab-price">${money(p.usd)}</span><a class="btn" href="${esc(p.url)}" rel="nofollow noopener" target="_blank">Seller's listing</a><a class="btn ghost" href="/contact/?ref=${p.id}">Ask</a></div>
 <p class="note" style="margin-top:22px">Listing ${p.id}. Researched by ${esc(p.by || "editorial research")}, link last checked ${esc(p.added)}. If anything here is out of date, <a href="/contact/?ref=${p.id}">tell us</a> and we will fix or remove it.</p>`;
 
     write(url, layout({
@@ -473,7 +527,7 @@ ${grid(l2)}
       body: `<h1>Beachfront property for sale in ${esc(r)}</h1>
 <p class="lead">${list.length} properties on the shore across ${cs.length} ${cs.length === 1 ? "country" : "countries"}, from ${money(Math.min(...list.map(p => p.usd)))}.</p>
 <h2>By country</h2>
-<div class="tbl"><table><thead><tr><th>Country</th><th>Listings</th><th>From</th><th>Can a foreigner own?</th></tr></thead><tbody>
+<div class="tbl"><table class="sortable"><thead><tr><th>Country</th><th>Listings</th><th>From</th><th>Can a foreigner own?</th></tr></thead><tbody>
 ${cs.map(c => {
         const l = byCountry(c), rule = OWN_RULES.find(x => x[1] === c);
         const k = rule ? rule[2] : "conditional";

@@ -512,7 +512,7 @@ else{m.innerHTML='That did not go through, and nothing you typed has been lost. 
       `<h1>Where beachfront still costs under $250,000</h1>
 <p class="lead">${cheap.length} of our ${inv.length} listings are on the shore and priced at $250,000 or less, spread across ${order.length} countries. This is the whole of that set, generated from the index rather than curated, so it changes when the inventory does.</p>
 <h2>The countries, by how much of this there is</h2>
-<div class="tbl"><table><thead><tr><th>Country</th><th>Under $250k</th><th>Cheapest</th><th>Median of these</th><th>Closing costs</th><th>Foreign ownership</th></tr></thead><tbody>
+<div class="tbl"><table class="sortable"><thead><tr><th>Country</th><th>Under $250k</th><th>Cheapest</th><th>Median of these</th><th>Closing costs</th><th>Foreign ownership</th></tr></thead><tbody>
 ${order.map(c => {
         const l = byC[c], co = COSTS[c], r = OWN_RULES.find(x => x[1] === c), k = r ? r[2] : "conditional";
         return `<tr><td><a href="${countryPath(c)}">${l[0].flag} ${esc(c)}</a></td><td>${l.length}</td><td>${money(l[0].usd)}</td><td>${money(median(l))}</td><td>${co ? `${co.lo}–${co.hi}%` : "—"}</td><td><span class="chip ${k === "direct" ? "ok" : k === "conditional" ? "warn" : "crit"}">${esc(OWN[k][1])}</span></td></tr>`;

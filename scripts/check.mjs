@@ -46,6 +46,25 @@ else {
   if (badUrl.length) fail.push(`${badUrl.length} listing(s) without a real external link`);
   const dupes = Object.entries(inv.reduce((a, p) => ((a[p.url] = (a[p.url] || 0) + 1), a), {})).filter(([, n]) => n > 1);
   if (dupes.length) warn.push(`${dupes.length} duplicate source URL(s)`);
+  /* 4c — data sanity on every listing, added 22 November 2026 after a batch of
+        150 went in at once: a price typo, an evidence field left empty or a
+        pin in the ocean at 0,0 would otherwise publish silently. */
+  const insane = inv.filter(p => !(p.usd >= 10000 && p.usd <= 100000000));
+  if (insane.length) fail.push(`${insane.length} listing(s) priced outside $10k to $100m: ${insane.slice(0, 3).map(p => p.id + " " + p.usd).join(", ")}`);
+  const noEvid = inv.filter(p => !p.evid || p.evid.replace(/[“”"\s]/g, "").length < 12);
+  if (noEvid.length) fail.push(`${noEvid.length} listing(s) without a usable evidence quote: ${noEvid.slice(0, 3).map(p => p.id).join(", ")}`);
+  const noCountry = inv.filter(p => !p.country || !p.flag || !p.region || !p.loc);
+  if (noCountry.length) fail.push(`${noCountry.length} listing(s) missing country, flag, region or location`);
+  const future = inv.filter(p => p.added && Date.parse(p.added) > Date.now() + 864e5);
+  if (future.length) fail.push(`${future.length} listing(s) dated in the future: ${future.slice(0, 3).map(p => p.id + " " + p.added).join(", ")}`);
+  const badDate = inv.filter(p => p.added && !/^\d{4}-\d{2}-\d{2}$/.test(p.added));
+  if (badDate.length) fail.push(`${badDate.length} listing(s) with an added date that is not YYYY-MM-DD`);
+  const ids = inv.map(p => p.id), dupId = ids.filter((x, i) => ids.indexOf(x) !== i);
+  if (dupId.length) fail.push(`duplicate listing ids: ${[...new Set(dupId)].slice(0, 5).join(", ")}`);
+  const dash = inv.filter(p => p.id >= 300 && /—/.test(p.name + p.loc + (p.note || "")));
+  if (dash.length) fail.push(`${dash.length} new listing(s) with an em dash in the copy: ${dash.slice(0, 3).map(p => p.id).join(", ")}`);
+  const longName = inv.filter(p => p.name.length > 110);
+  if (longName.length) warn.push(`${longName.length} listing name(s) longer than 110 characters`);
   console.log(`inventory: ${inv.length} listings · ${new Set(inv.map(p => p.country)).size} countries · from $${cheapest.toLocaleString("en-US")}`);
 }
 

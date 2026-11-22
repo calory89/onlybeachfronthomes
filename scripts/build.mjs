@@ -183,7 +183,6 @@ app = app
    change its URL. A dash standing in for a missing value also stays, since
    it is a marker in a table cell and not prose. */
 const NO_DASH = [
-  ["own page — and says whether", "own page, and says whether"],
   ["counts are literal — every amenity a listing names, counted — so they", "counts are literal, every amenity a listing names counted, so they"],
   ["country we list — and each card carries", "country we list, and each card carries"],
   ["a beachfront plot — which is why", "a beachfront plot, which is why"],

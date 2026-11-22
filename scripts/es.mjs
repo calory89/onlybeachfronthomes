@@ -95,7 +95,7 @@ ${gridEs(inv.slice(0, 6))}
 <p><a class="btn ghost" href="/es/precio/under-100k/">Todas las de menos de 100.000</a></p>
 
 <h2>Por región</h2>
-<div class="tbl"><table><thead><tr><th>Región</th><th>Fichas</th><th>Países</th><th>Desde</th></tr></thead><tbody>
+<div class="tbl"><table class="sortable"><thead><tr><th>Región</th><th>Fichas</th><th>Países</th><th>Desde</th></tr></thead><tbody>
 ${regions.map(r => {
       const l = ctx.byRegion(r);
       return `<tr><td><a href="${esRegionPath(r)}">${esc(esRegion(r))}</a></td><td>${l.length}</td><td>${new Set(l.map(p => p.country)).size}</td><td>${usd(Math.min(...l.map(p => p.usd)))}</td></tr>`;
@@ -114,7 +114,7 @@ ${regions.map(r => {
 <p class="lead">${countries.length} países y ${inv.length} fichas. De cada país publicamos qué puede tener legalmente un extranjero y cuánto cuesta cerrar, porque esas dos cosas deciden más compras en la costa que el precio.</p>
 ${regions.map(r => {
       const cs = [...new Set(ctx.byRegion(r).map(p => p.country))].sort((a, b) => esCountry(a).localeCompare(esCountry(b), "es"));
-      return `<h2>${esc(esRegion(r))}</h2><div class="tbl"><table><thead><tr><th>País</th><th>Fichas</th><th>Desde</th><th>Coste de compra</th><th>Propiedad extranjera</th></tr></thead><tbody>${cs.map(c => {
+      return `<h2>${esc(esRegion(r))}</h2><div class="tbl"><table class="sortable"><thead><tr><th>País</th><th>Fichas</th><th>Desde</th><th>Coste de compra</th><th>Propiedad extranjera</th></tr></thead><tbody>${cs.map(c => {
         const l = ctx.byCountry(c), co = COSTS[c], rule = OWN_RULES.find(x => x[1] === c), k = rule ? rule[2] : "conditional";
         return `<tr><td><a href="${esCountryPath(c)}">${l[0].flag} ${esc(esCountry(c))}</a></td><td>${l.length}</td><td>${usd(Math.min(...l.map(p => p.usd)))}</td><td>${co ? `${co.lo}–${co.hi}%` : "—"}</td><td>${ownChip(k)}</td></tr>`;
       }).join("")}</tbody></table></div>`;
@@ -171,7 +171,7 @@ ${(() => {
       body: `<h1>Primera línea de playa en ${esc(esRegion(r))}</h1>
 <p class="lead">${list.length} inmuebles sobre la orilla en ${cs.length} ${cs.length === 1 ? "país" : "países"}, desde ${usd(Math.min(...list.map(p => p.usd)))}.</p>
 <h2>Por país</h2>
-<div class="tbl"><table><thead><tr><th>País</th><th>Fichas</th><th>Desde</th><th>Propiedad extranjera</th></tr></thead><tbody>
+<div class="tbl"><table class="sortable"><thead><tr><th>País</th><th>Fichas</th><th>Desde</th><th>Propiedad extranjera</th></tr></thead><tbody>
 ${cs.map(c => { const l = ctx.byCountry(c), ru = OWN_RULES.find(x => x[1] === c), k = ru ? ru[2] : "conditional";
         return `<tr><td><a href="${esCountryPath(c)}">${l[0].flag} ${esc(esCountry(c))}</a></td><td>${l.length}</td><td>${usd(Math.min(...l.map(p => p.usd)))}</td><td>${ownChip(k)}</td></tr>`; }).join("")}
 </tbody></table></div>
@@ -257,11 +257,13 @@ ${gridEs(list)}`,
 <div>
 <h1>${esc(p.name)}</h1>
 <p class="lead">${p.flag} ${esc(p.loc)}, ${esc(esCountry(p.country))}</p>
+<p class="pricehead"><strong>${usd(p.usd)}</strong>${p.local && !/^USD /.test(p.local) ? ` <span class="note">${esc(p.local)}</span>` : ""}${p.bd ? ` · ${p.bd} dorm.` : ""}${p.built ? ` · ${p.built} m²` : ""}</p>
 <p>${ownChip(p.own)}${p.verified ? '<span class="chip ok">✓ Enlace comprobado</span>' : ""}<span class="chip">${esc(ES.bands[band.slug])}</span></p>
 <h2 style="margin-top:18px">Por qué esta cuenta como primera línea</h2>
 <blockquote class="quote">${esc(p.evid)}<cite>Palabras del propio vendedor, en ${esc(p.src)}, en su idioma original. Citamos, no parafraseamos.</cite></blockquote>
 <p><a class="btn" href="${esc(p.url)}" rel="nofollow noopener" target="_blank">Ver el inmueble en ${esc(p.src)}</a>
 <a class="btn ghost" href="/contact/?ref=${p.id}">Pregúntenos por ella</a></p>
+<div class="sharebar"><button type="button" data-act="share">Compartir</button><button type="button" data-act="copy">Copiar enlace</button><a href="https://wa.me/?text=${encodeURIComponent(p.name + " https://onlybeachfronthomes.com" + url)}" rel="nofollow noopener" target="_blank">WhatsApp</a><a href="mailto:?subject=${encodeURIComponent(p.name)}&body=${encodeURIComponent("https://onlybeachfronthomes.com" + url)}">Email</a><button type="button" data-act="print">Imprimir</button></div>
 </div>
 <div><img src="/${p.img}" alt="${esc(p.type)} sobre la playa en ${esc(p.loc)}, ${esc(esCountry(p.country))}" width="760" height="507" fetchpriority="high" decoding="async">
 <p class="note" style="margin-top:8px">Foto publicada por ${esc(p.src)}.</p></div>
@@ -291,7 +293,7 @@ ${p.note ? `<div class="card"><h3 style="margin-top:0">Lo que no hemos podido co
 ${co && cesc ? `<h2 id="gastos">Lo que se paga por encima del precio</h2><p>En ${esc(esCountry(p.country))} un comprador extranjero debe contar con un <strong>${co.lo}% a ${co.hi}%</strong> del precio en gastos, que sobre ${usd(p.usd)} son entre ${usd(Math.round(p.usd * co.lo / 100))} y ${usd(Math.round(p.usd * co.hi / 100))}.</p><ul class="plain">${cesc.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul><p class="note">Recurrente: ${esc(cesc.annual)}</p>` : ""}
 ${(p.fac || []).length ? `<h2>Lo que menciona el anuncio</h2><ul class="cols">${p.fac.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
 ${lc && (lc.state === "gone" || lc.state === "error") ? `<div class="card"><h3 style="margin-top:0">Este anuncio ya no está</h3><p style="margin:0">Nuestra comprobación diaria no encontró el anuncio del vendedor el ${esc(lc.at)}. La última vez que se confirmó vivo fue el ${esc(lc.last_live || p.added)}. <a href="${esCountryPath(p.country)}">Vea qué más hay en esa costa.</a></p></div>` : (lc && lc.last_live ? `<p class="note">Página del vendedor confirmada viva el ${esc(lc.last_live)} por una comprobación automática que corre cada mañana.</p>` : "")}
-${hist.length > 1 ? `<h2>Historial de precio</h2><div class="tbl"><table><thead><tr><th>Registrado</th><th>Precio</th></tr></thead><tbody>${hist.slice().reverse().map(h => `<tr><td>${esc(h.on)}</td><td>${usd(h.usd)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+${hist.length > 1 ? `<h2>Historial de precio</h2><div class="tbl"><table class="sortable"><thead><tr><th>Registrado</th><th>Precio</th></tr></thead><tbody>${hist.slice().reverse().map(h => `<tr><td>${esc(h.on)}</td><td>${usd(h.usd)}</td></tr>`).join("")}</tbody></table></div>` : ""}
 ${(() => {
   const k = RISK.byCountry[p.country], pr = k && RISK.profiles[k];
   return pr ? `<h2>Qué hace esta costa</h2><p>${esc(pr.es)}</p>` : "";
@@ -300,7 +302,9 @@ ${(() => {
 <h2 id="orilla">Compruebe usted mismo la orilla</h2>
 <p>Antes de contactar con nadie, mire la imagen de satélite. Si hay una carretera pública, un dique o una reserva de dunas entre la parcela y el agua se ve en segundos, y es lo que con más probabilidad le hará cambiar de opinión.</p>
 <p><a class="btn ghost" href="/es/mapa/">Abrir el mapa</a>
-<a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.loc + ", " + p.country)}" rel="nofollow noopener" target="_blank">Vista satélite de ${esc(p.loc.split(",")[0])}</a></p>
+<a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coordEs(p) ? coordEs(p).lat + "," + coordEs(p).lon : p.loc + ", " + p.country)}" rel="nofollow noopener" target="_blank">Vista satélite de ${esc(p.loc.split(",")[0])}</a>
+${coordEs(p) ? `<a class="btn ghost" href="https://www.openstreetmap.org/?mlat=${coordEs(p).lat}&mlon=${coordEs(p).lon}#map=16/${coordEs(p).lat}/${coordEs(p).lon}" rel="nofollow noopener" target="_blank">OpenStreetMap</a>` : ""}</p>
+<div class="actionbar" aria-label="Acciones rápidas"><span class="ab-price">${usd(p.usd)}</span><a class="btn" href="${esc(p.url)}" rel="nofollow noopener" target="_blank">Ver anuncio</a><a class="btn ghost" href="/contact/?ref=${p.id}">Preguntar</a></div>
 
 <h2 id="seguir">Dónde seguir mirando</h2>
 <p><a href="${esCountryPath(p.country)}">Todo en ${esc(esCountry(p.country))}</a> · <a href="${esRegionPath(p.region)}">${esc(esRegion(p.region))}</a> · <a href="${esBandPath(band)}">Primera línea ${esc(ES.bands[band.slug])}</a> · <a href="${listingPath(p)}">This listing in English</a></p>
@@ -321,7 +325,7 @@ ${sim.length ? `<h2>Parecidas</h2>${gridEs(sim)}` : ""}
       alt: [{ lang: "en", href: "/costs/" }, { lang: "es", href: "/es/costes/" }],
       body: `<h1>Lo que se paga por encima del precio</h1>
 <p class="lead">El precio de venta no es lo que sale de su cuenta. En los ${rows.length} países de este índice, los gastos de compra de un extranjero van de aproximadamente el 1% al 21% del precio. En una casa de 300.000 dólares eso es la diferencia entre 3.000 y 63.000, y casi nunca aparece en el folleto.</p>
-<div class="tbl"><table><thead><tr><th>País</th><th>Coste de compra</th><th>Sobre 300.000</th><th>Recurrente</th></tr></thead><tbody>
+<div class="tbl"><table class="sortable"><thead><tr><th>País</th><th>Coste de compra</th><th>Sobre 300.000</th><th>Recurrente</th></tr></thead><tbody>
 ${rows.map(c => { const x = COSTS[c], e = ES.costs[c], l = ctx.byCountry(c);
         return `<tr><td><a href="${esCountryPath(c)}">${l[0].flag} ${esc(esCountry(c))}</a></td><td><strong>${x.lo}–${x.hi}%</strong></td><td>${usd(Math.round(300000 * x.lo / 100))} a ${usd(Math.round(300000 * x.hi / 100))}</td><td class="note">${esc(e.annual)}</td></tr>`; }).join("")}
 </tbody></table></div>

@@ -203,4 +203,59 @@ mark{background:#fdf2b8;color:inherit;padding:0 2px;border-radius:3px}
   :root:not([data-theme="light"]) .meter{background:#2b2a20}
 }
 footer.ft .fh{margin:0 0 8px}
+
+/* ── round 3, 22 November 2026 ──
+   Contrast measured with axe on the built pages: footer notes were 2.97:1 on
+   the navy, the primary button 4.41:1. Touch targets under 24px on every
+   page. A sticky action bar and share control on listings, image first on
+   phones, nav that scrolls instead of wrapping into three rows. */
+.btn{background:#1d64b8;border-color:#174f92}
+.btn:hover{background:#174f92}
+footer.ft .note,footer.ft p{color:#c4d0de}
+footer.ft a{display:inline-block;padding:4px 0;min-height:28px}
+main p a,main li a,main td a{text-decoration:underline}
+.crumbs a{display:inline-block;padding:6px 0}
+.navlinks a{display:inline-flex;align-items:center;min-height:40px;padding:0 2px}
+.jump a{min-height:36px;display:inline-flex;align-items:center}
+@media(max-width:760px){
+  .navrow{flex-wrap:nowrap;gap:12px}
+  .navlinks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:24px}
+  .navlinks::-webkit-scrollbar{display:none}
+  .logo{flex:0 0 auto;font-size:16px}
+  .hero{display:flex;flex-direction:column}
+  .hero>div:last-child{order:-1;margin:0 -16px}
+  .hero>div:last-child img{border-radius:0;border-left:0;border-right:0}
+  .hero>div:last-child .note{padding:0 16px}
+  .kv .v{word-break:break-word}
+}
+.price-local{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+.actionbar{position:sticky;bottom:0;z-index:5;display:none;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line2);box-shadow:0 -6px 18px rgba(17,17,16,.08)}
+.actionbar .btn{flex:1;padding:10px 12px;font-size:15px;white-space:nowrap}
+.pricehead{font-size:22px;margin:0 0 10px}.pricehead .note{font-size:14px}
+.actionbar .ab-price{flex:0 0 auto;align-self:center;font-weight:700;font-size:15px}
+@media(max-width:760px){.actionbar{display:flex}}
+.sharebar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.sharebar button,.sharebar a{font:inherit;font-size:14px;background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:999px;padding:7px 14px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.sharebar button:hover,.sharebar a:hover{background:var(--sunk)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--page);padding:9px 16px;border-radius:999px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.tile .tp .note{display:block;font-weight:500}
+.tile img{transition:transform .25s}
+.tile:hover img{transform:scale(1.02)}
+.tile picture{display:block;overflow:hidden}
+.tile .badge-new{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#eafaea;color:#136a13;border:1px solid #bfe8bf;border-radius:6px;padding:1px 6px;margin:0 0 6px}
+.lastchk{font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.factsrc{font-size:12px;color:var(--muted)}
+.empty{padding:28px;text-align:center;background:var(--sunk);border-radius:var(--r)}
+table.sortable th{cursor:pointer;user-select:none}
+table.sortable th[aria-sort="ascending"]::after{content:" ▲";font-size:9px}
+table.sortable th[aria-sort="descending"]::after{content:" ▼";font-size:9px}
+img{max-width:100%;height:auto}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:root{color-scheme:light dark}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .tile .badge-new{background:#12301a;border-color:#2a5a34;color:#9fe0ae}
+  :root:not([data-theme="light"]) .actionbar{box-shadow:0 -6px 18px rgba(0,0,0,.4)}
+}
+@media print{.actionbar,.sharebar,.toast{display:none!important}}
 `.trim();
