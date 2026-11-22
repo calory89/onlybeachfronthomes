@@ -25,6 +25,33 @@ const NAV = [
 ];
 
 let STAMP = "";
+const COASTS = [
+    ["Costa del Sol", "Spain", /estepona|marbella|mijas|benalm|fuengirola|manilva|casares|duquesa|san pedro de alc|sotogrande|torreguadiaro|calahonda|riviera del sol|elviria|torrequebrada|cancelada|monteros/i],
+    ["Costa Blanca", "Spain", /torrevieja|orihuela|la mata|villajoyosa|benidorm|denia|j[aá]vea|altea|calpe|guardamar|pilar de la horadada|alicante/i],
+    ["Mallorca", "Spain", /mallorca|majorca/i],
+    ["Corfu", "Greece", /corfu/i],
+    ["Crete", "Greece", /crete|kriti/i],
+    ["The Cyclades", "Greece", /paros|santorini|syros|mykonos|naxos|cyclades/i],
+    ["Sardinia", "Italy", /sardinia|sardegna/i],
+    ["Sicily", "Italy", /sicily|sicilia/i],
+    ["The Algarve", "Portugal", /algarve|faro|vilamoura|quarteira|lagos|albufeira|loul[eé]|dunas douradas/i],
+    ["Bay of Kotor", "Montenegro", /kotor|tivat|lepetane|dobrota|herceg novi|đenovi|djenovi|lu[sš]tica|kostanjica/i],
+    ["Budva Riviera", "Montenegro", /budva|be[cč]i[cć]i|rafailovi/i],
+    ["Paphos coast", "Cyprus", /paphos|peyia|coral bay|kissonerga|chlorakas|polis/i],
+    ["Ayia Napa and Protaras", "Cyprus", /ayia napa|agia napa|protaras|ayia triada|agia triada|ayia thekla/i],
+    ["Limassol", "Cyprus", /limassol|agios tychonas|parekklisia/i],
+    ["Koh Samui", "Thailand", /samui/i],
+    ["Phuket and Phang Nga", "Thailand", /phuket|phang ?nga|natai|panwa/i],
+    ["Sal", "Cape Verde", /\bsal\b|santa maria/i],
+    ["Barbados West Coast", "Barbados", /st james|st peter|paynes bay|holetown|speightstown|carlton|weston|westmoreland|prospect|fitts|mount standfast/i],
+    ["Barbados South Coast", "Barbados", /christ ?church|worthing|oistins|maxwell|dover|st lawrence/i],
+    ["Hurghada", "Egypt", /hurghada/i],
+    ["Sunny Beach and Nessebar", "Bulgaria", /sunny beach|nessebar|nesebar|sveti vlas|ravda|elenite|aheloy/i],
+    ["Cabarete", "Dominican Republic", /cabarete/i],
+    ["Punta Cana and Cap Cana", "Dominican Republic", /punta cana|cap cana|b[aá]varo|juanillo|los corales/i],
+  ];
+const coastPath = n => `/coast/${slug(n)}/`;
+const coastsFor = (inv, country) => COASTS.filter(([n, c, rx]) => c === country && inv.filter(p => p.country === c && rx.test(p.loc + " " + p.name)).length >= 3).map(x => x[0]);
 function layout({ title, desc, canonical, body, jsonld = [], crumbs = [], image, noindex = false, alt = [], lang = "en", nav = NAV, footer, preload }) {
   const og = image ? (image.startsWith("http") ? image : SITE + image) : SITE + "/img/social.jpg";
   const alternates = alt.length
@@ -76,7 +103,7 @@ ${body}
 ${footer || `<footer class="ft"><div class="wrap">
 <div class="ftgrid">
 <div><h2 class="fh">${BRAND}</h2><p class="note">A marketplace for beachfront property only. Every listing quotes the seller's own words proving the sea is in front of it.</p></div>
-<div><h2 class="fh">Browse</h2><div><a href="/countries/">All countries</a></div><div><a href="/map/">The map</a></div><div><a href="/recently-added/">Recently added</a></div><div><a href="/price/under-100k/">Under $100,000</a></div><div><a href="/type/villas/">Villas</a></div><div><a href="/type/land/">Land</a></div><div><a href="/sitemap/">Every page</a></div></div>
+<div><h2 class="fh">Browse</h2><div><a href="/countries/">All countries</a></div><div><a href="/coast/">By stretch of coast</a></div><div><a href="/map/">The map</a></div><div><a href="/recently-added/">Recently added</a></div><div><a href="/price/under-100k/">Under $100,000</a></div><div><a href="/type/villas/">Villas</a></div><div><a href="/type/land/">Land</a></div><div><a href="/sitemap/">Every page</a></div></div>
 <div><h2 class="fh">Know before you buy</h2><div><a href="/how-to-check-a-beachfront-claim/">Check a claim in ten minutes</a></div><div><a href="/glossary/">The vocabulary, 14 languages</a></div><div><a href="/questions-to-ask-an-agent/">What to ask the agent</a></div><div><a href="/costs/">Buying costs by country</a></div><div><a href="/ownership/">Who can own what</a></div><div><a href="/rock-shore-or-sand/">Rock shore or sand</a></div><div><a href="/rejected/">What we turned down</a></div><div><a href="/faq/">Questions</a></div></div>
 <div><h2 class="fh">En español</h2><div><a href="/es/" hreflang="es">El índice en español</a></div><div><a href="/es/costes/" hreflang="es">Costes de compra por país</a></div><div><a href="/es/propiedad-extranjera/" hreflang="es">Qué puede tener un extranjero</a></div><div><a href="/es/que-es-primera-linea/" hreflang="es">Nuestro criterio</a></div></div>
 <div><h2 class="fh">About</h2><div><a href="/about/">Who runs this</a></div><div><a href="/methodology/">How we check</a></div><div><a href="/how-we-make-money/">How we make money</a></div><div><a href="/for-agencies/">For agencies</a></div><div><a href="/submit/">Submit a property</a></div><div><a href="/contact/">Contact</a></div></div>
@@ -430,7 +457,7 @@ ${cc ? `<a class="btn ghost" href="https://www.google.com/maps/@?api=1&map_actio
 ${cc ? `<p class="note">The pin is at ${cc.lat.toFixed(4)}, ${cc.lon.toFixed(4)}. Where the portal only gives an area, the pin is the area and not the plot.</p>` : ""}
 
 <h2 id="next">Where to look next</h2>
-<p><a href="${countryPath(p.country)}">All beachfront property in ${esc(p.country)}</a> · <a href="${regionPath(p.region)}">${esc(p.region)}</a> · <a href="${bandPath(band)}">Beachfront ${esc(band.label)}</a>${ty && liveTypes.has(ty.slug) ? ` · <a href="${typePath(ty)}">${esc(ty.label)}</a>` : ""}</p>
+<p>${COASTS.filter(([n, c, rx]) => c === p.country && rx.test(p.loc + " " + p.name) && coastsFor(inv, c).includes(n)).map(([n]) => `<a href="${coastPath(n)}">Beachfront on ${esc(n)}</a> · `).join("")}<a href="${countryPath(p.country)}">All beachfront property in ${esc(p.country)}</a> · <a href="${regionPath(p.region)}">${esc(p.region)}</a> · <a href="${bandPath(band)}">Beachfront ${esc(band.label)}</a>${ty && liveTypes.has(ty.slug) ? ` · <a href="${typePath(ty)}">${esc(ty.label)}</a>` : ""}</p>
 ${prev || next ? `<p class="note">By price in ${esc(p.country)}: ${prev ? `<a href="${listingPath(prev)}">← ${esc(prev.name)} at ${money(prev.usd)}</a>` : "nothing cheaper here"}${prev && next ? " · " : ""}${next ? `<a href="${listingPath(next)}">${esc(next.name)} at ${money(next.usd)} →</a>` : "nothing dearer here"}</p>` : ""}
 ${near.length ? `<h3>Nearest others we have verified</h3><ul class="plain">${near.map(([x, d]) => `<li><a href="${listingPath(x)}">${esc(x.name)}</a> <span class="note">${esc(x.loc)} · about ${d} km away · ${money(x.usd)}</span></li>`).join("")}</ul><p class="note">Straight-line distance between the two towns, not a drive.</p>` : ""}
 ${(() => { const same = inv.filter(x => x.id !== p.id && (x.seller || x.src) === (p.seller || p.src) && (p.seller || "").length > 3 && !/^(agent|developer|owner)$/i.test(p.seller || "")).slice(0, 4); return same.length ? `<h3>Also listed by ${esc(p.seller)}</h3><ul class="plain">${same.map(x => `<li><a href="${listingPath(x)}">${esc(x.name)}</a> <span class="note">${x.flag} ${esc(x.loc)} · ${money(x.usd)}</span></li>`).join("")}</ul>` : ""; })()}
@@ -532,6 +559,7 @@ ${perFront ? `<div><div class="k">Average per metre of beach front</div><div cla
 
 <h2>Where on the coast</h2>
 <p>${places.map(x => esc(x)).join(" · ")}</p>
+${coastsFor(inv, c).length ? `<p><strong>By stretch of coast:</strong> ${coastsFor(inv, c).map(n => `<a href="${coastPath(n)}">${esc(n)}</a>`).join(" · ")}</p>` : ""}
 <h2>The ${list.length === 1 ? "listing" : "listings"}</h2>
 ${list.length >= 6 ? (() => { const ts = TYPES.filter(t => list.some(p => (typeOf(p) || {}).slug === t.slug)); const caps = [250000, 500000, 1000000].filter(m => list.some(p => p.usd <= m) && list.some(p => p.usd > m)); return `<div class="fbar" data-filter-grid="cgrid" role="group" aria-label="Filter these listings"><button type="button" aria-pressed="true">All</button>${ts.length > 1 ? ts.map(t => `<button type="button" data-t="${t.slug}" aria-pressed="false">${esc(t.label)}</button>`).join("") : ""}${caps.map(m => `<button type="button" data-max="${m}" aria-pressed="false">Under ${money(m)}</button>`).join("")}<span class="fcount" aria-live="polite"></span></div>`; })() : ""}
 <div id="cgrid">${grid(list.slice().sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.usd - b.usd))}</div>
@@ -624,6 +652,47 @@ ${list.length > 60 ? `<h2>The 60 most affordable of ${list.length} listings in $
 ${grid([...list].sort((a, b) => a.usd - b.usd).slice(0, 60))}` : `<h2>All ${list.length} listings in ${esc(r)}</h2>
 ${grid(list)}`}`,
       jsonld: [breadcrumbLD(crumbs)],
+    }));
+  }
+
+  /* ── 3b. a page per stretch of coast, where we hold at least three ──
+     People search "frontline villa Costa del Sol", not "Spain". The coast is
+     matched on the seller's own location text, so a listing only lands on a
+     coast page when its address names a town on that coast. */
+  const coastOf = {};
+  for (const [name, country, rx] of COASTS) {
+    const list = inv.filter(p => p.country === country && rx.test(p.loc + " " + p.name)).sort((a, b) => a.usd - b.usd);
+    if (list.length < 3) continue;
+    list.forEach(p => { (coastOf[p.id] = coastOf[p.id] || []).push(name) });
+    const url = coastPath(name);
+    const crumbs = [["/", "Home"], [countryPath(country), country], [url, name]];
+    const v = list.map(p => p.usd), mid = v[Math.floor((v.length - 1) / 2)];
+    write(url, layout({
+      title: `Beachfront property for sale on ${name} (${list.length}) | ${BRAND}`,
+      desc: `${list.length} beachfront homes on ${name}, ${country}, from ${money(v[0])}. Each one quotes the seller's own words putting it on the shore.`,
+      canonical: url, crumbs, image: "/" + list[0].img,
+      body: `<h1>Beachfront property on ${esc(name)}</h1>
+<p class="lead">${list[0].flag} ${list.length} homes we have verified on ${esc(name)}, from ${money(v[0])} to ${money(v[v.length - 1])}, median ${money(mid)}. Every one quotes the seller's own sentence that puts it on the beach.</p>
+<p><a href="${countryPath(country)}">Everything in ${esc(country)}</a> · <a href="/map/">The map</a> · <a href="/costs/">What you pay on top</a></p>
+<h2>The ${list.length} homes, cheapest first</h2>
+${grid(list)}
+<p class="note">A listing appears here when the seller's own address names a town on ${esc(name)}. The coast is our grouping, not the seller's.</p>`,
+      jsonld: [breadcrumbLD(crumbs), { "@context": "https://schema.org", "@type": "ItemList", numberOfItems: list.length, itemListElement: list.slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + listingPath(p), name: p.name })) }],
+    }));
+  }
+
+  {
+    const live = COASTS.map(([n, c, rx]) => [n, c, inv.filter(p => p.country === c && rx.test(p.loc + " " + p.name))]).filter(x => x[2].length >= 3);
+    write("/coast/", layout({
+      title: `Beachfront property by stretch of coast | ${BRAND}`,
+      desc: `${live.length} stretches of coast where we hold at least three verified beachfront homes, from the Costa del Sol to Koh Samui.`,
+      canonical: "/coast/", crumbs: [["/", "Home"], ["/coast/", "Coasts"]],
+      body: `<h1>Beachfront property by stretch of coast</h1>
+<p class="lead">Where we hold at least three verified homes on the same coast. Countries are on <a href="/countries/">their own page</a>.</p>
+<div class="tbl"><table class="sortable"><thead><tr><th>Coast</th><th>Country</th><th>Homes</th><th>From</th></tr></thead><tbody>
+${live.sort((a, b) => b[2].length - a[2].length).map(([n, c, l]) => `<tr><td><a href="${coastPath(n)}">${esc(n)}</a></td><td>${l[0].flag} ${esc(c)}</td><td>${l.length}</td><td data-v="${Math.min(...l.map(p => p.usd))}">${money(Math.min(...l.map(p => p.usd)))}</td></tr>`).join("")}
+</tbody></table></div>`,
+      jsonld: [breadcrumbLD([["/", "Home"], ["/coast/", "Coasts"]])],
     }));
   }
 
