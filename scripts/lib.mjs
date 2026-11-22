@@ -231,6 +231,7 @@ main p a,main li a,main td a{text-decoration:underline}
 .price-local{display:block;font-size:13px;font-weight:500;color:var(--muted)}
 .actionbar{position:sticky;bottom:0;z-index:5;display:none;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line2);box-shadow:0 -6px 18px rgba(17,17,16,.08)}
 .actionbar .btn{flex:1;padding:10px 12px;font-size:15px;white-space:nowrap}
+.langsw{flex:0 0 auto;font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 9px;min-height:36px;display:inline-flex;align-items:center}
 .pricehead{font-size:22px;margin:0 0 10px}.pricehead .note{font-size:14px}
 .actionbar .ab-price{flex:0 0 auto;align-self:center;font-weight:700;font-size:15px}
 @media(max-width:760px){.actionbar{display:flex}}

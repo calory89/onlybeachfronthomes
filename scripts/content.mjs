@@ -407,7 +407,8 @@ ${row("Foreign ownership", `<span class="chip ${ra[2] === "direct" ? "ok" : ra[2
 <p class="note">Prefer email? ${MAIL}. We do not publish a phone number and we never pass your details to an agency without asking you first.</p>
 <script>
 (function(){var f=document.getElementById("leadform"),m=document.getElementById("leadmsg");
-var r=new URLSearchParams(location.search).get("ref");if(r)document.getElementById("leadref").value=r;
+var qs=new URLSearchParams(location.search),r=qs.get("ref");if(r){document.getElementById("leadref").value=r;var ta=document.getElementById("cf-msg");if(ta&&!ta.value){ta.value=qs.get("issue")==="report"?"Problem with listing "+r+": ":"About listing "+r+": ";}}
+try{var sv=JSON.parse(localStorage.getItem("obh_contact")||"{}");["cf-name","cf-email"].forEach(function(id){var el=document.getElementById(id);if(el&&sv[id]&&!el.value)el.value=sv[id]});f.addEventListener("input",function(){try{localStorage.setItem("obh_contact",JSON.stringify({"cf-name":document.getElementById("cf-name").value,"cf-email":document.getElementById("cf-email").value}))}catch(e){}})}catch(e){}
 f.addEventListener("submit",function(e){e.preventDefault();
 var btn=f.querySelector("button[type=submit]");if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent="Sending..."}
 m.textContent="Sending...";

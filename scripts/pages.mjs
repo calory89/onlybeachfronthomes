@@ -24,6 +24,7 @@ const NAV = [
   ["/glossary/", "The words"],
 ];
 
+let STAMP = "";
 function layout({ title, desc, canonical, body, jsonld = [], crumbs = [], image, noindex = false, alt = [], lang = "en", nav = NAV, footer, preload }) {
   const og = image ? (image.startsWith("http") ? image : SITE + image) : SITE + "/img/social.jpg";
   const alternates = alt.length
@@ -54,6 +55,8 @@ ${noindex ? '<meta name="robots" content="noindex,follow">\n' : '<meta name="rob
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${esc(og)}">
+<link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
+<link rel="dns-prefetch" href="https://www.clarity.ms">
 <link rel="stylesheet" href="/site.css">
 ${preload ? `<link rel="preload" as="image" href="${esc(preload)}" fetchpriority="high">\n` : ""}<link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="New beachfront listings" href="/feed.xml">
@@ -63,7 +66,7 @@ ${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j)}</scri
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav"><div class="wrap"><div class="navrow">
 <a class="logo" href="/">Only<span>Beachfront</span>Homes</a>
-<nav class="navlinks" aria-label="Main">${nav.map(([h, t]) => `<a href="${h}"${h === canonical ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
+<nav class="navlinks" aria-label="Main">${nav.map(([h, t]) => `<a href="${h}"${h === canonical ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>${(() => { const o = alt.find(x => x.lang !== lang && (x.lang === "es" || x.lang === "en")); return o ? `<a class="langsw" href="${esc(o.href)}" hreflang="${o.lang}" lang="${o.lang}">${o.lang === "es" ? "ES" : "EN"}</a>` : ""; })()}
 </div></div></header>
 <main id="main"><div class="wrap">
 ${crumbs.length ? `<nav class="crumbs" aria-label="Breadcrumb">${crumbs.map((c, i) => i === crumbs.length - 1 ? esc(c[1]) : `<a href="${c[0]}">${esc(c[1])}</a>`).join(" › ")}</nav>` : ""}
@@ -78,12 +81,14 @@ ${footer || `<footer class="ft"><div class="wrap">
 <div><h2 class="fh">En español</h2><div><a href="/es/" hreflang="es">El índice en español</a></div><div><a href="/es/costes/" hreflang="es">Costes de compra por país</a></div><div><a href="/es/propiedad-extranjera/" hreflang="es">Qué puede tener un extranjero</a></div><div><a href="/es/que-es-primera-linea/" hreflang="es">Nuestro criterio</a></div></div>
 <div><h2 class="fh">About</h2><div><a href="/about/">Who runs this</a></div><div><a href="/methodology/">How we check</a></div><div><a href="/how-we-make-money/">How we make money</a></div><div><a href="/for-agencies/">For agencies</a></div><div><a href="/submit/">Submit a property</a></div><div><a href="/contact/">Contact</a></div></div>
 </div>
+${STAMP ? `<p class="note" style="margin-top:22px">${STAMP}</p>` : ""}
 <p class="note" style="margin-top:22px">We are not an estate agency. We do not represent sellers and we take no commission from buyers. Every price and every claim on a listing page is the seller's, quoted and dated, with a link to where we read it.</p>
 </div></footer>`}
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-FJKJE77K4V"></script>
 <script>
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 gtag('js',new Date());gtag('config','G-FJKJE77K4V');
+(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","z4eqcmaic7");
 /* Which listing sends someone to a seller, and which page makes them ask us a
    question. Without these two events there is no way to tell which of the 165
    listings is doing any work. */
@@ -170,6 +175,7 @@ function ownBlock(country, OWN_RULES) {
 /* ─────────── the generator ─────────── */
 
 export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = { results: {} }, PRICES = {}, RISK = { profiles: {}, byCountry: {} }, COORDS = { byId: {} } }) {
+  STAMP = `Index rebuilt ${new Date().toISOString().slice(0, 10)}: ${INVENTORY.length} listings in ${new Set(INVENTORY.map(p => p.country)).size} countries, every one quoting the seller.`;
   const out = [];              /* every path written, for the sitemap */
   const write = (urlPath, html, { inSitemap = true, lastmod } = {}) => {
     const file = urlPath.endsWith("/") ? path.join(root, "public", urlPath, "index.html") : path.join(root, "public", urlPath);
@@ -399,6 +405,8 @@ ${prev || next ? `<p class="note">By price in ${esc(p.country)}: ${prev ? `<a hr
 ${near.length ? `<h3>Nearest others we have verified</h3><ul class="plain">${near.map(([x, d]) => `<li><a href="${listingPath(x)}">${esc(x.name)}</a> <span class="note">${esc(x.loc)} · about ${d} km away · ${money(x.usd)}</span></li>`).join("")}</ul><p class="note">Straight-line distance between the two towns, not a drive.</p>` : ""}
 ${similar.length ? `<h2>Similar</h2>${grid(similar)}` : ""}
 <div class="actionbar" aria-label="Quick actions"><span class="ab-price">${money(p.usd)}</span><a class="btn" href="${esc(p.url)}" rel="nofollow noopener" target="_blank">Seller's listing</a><a class="btn ghost" href="/contact/?ref=${p.id}">Ask</a></div>
+<p class="note">In other currencies, at the reference rates of 19 November 2026: about €${Math.round(p.usd / 1.0992).toLocaleString("en-US")} or £${Math.round(p.usd / 1.31).toLocaleString("en-US")}. The seller's own figure is the one that counts.</p>
+<p class="note"><a href="/contact/?ref=${p.id}&issue=report">Report a problem with this listing</a>: sold, wrong price, not on the beach, broken link.</p>
 <p class="note" style="margin-top:22px">Listing ${p.id}. Researched by ${esc(p.by || "editorial research")}, link last checked ${esc(p.added)}. If anything here is out of date, <a href="/contact/?ref=${p.id}">tell us</a> and we will fix or remove it.</p>`;
 
     write(url, layout({
@@ -414,6 +422,12 @@ ${similar.length ? `<h2>Similar</h2>${grid(similar)}` : ""}
           ...(p.built ? { floorSize: { "@type": "QuantitativeValue", value: p.built, unitCode: "MTK" } } : {}),
           ...(p.bd ? { numberOfRooms: p.bd } : {}),
           offers: { "@type": "Offer", price: p.usd, priceCurrency: "USD", availability: "https://schema.org/InStock", url: p.url, priceValidUntil: today, seller: { "@type": "Organization", name: p.seller || p.src } },
+        },
+        {
+          "@context": "https://schema.org", "@type": "RealEstateListing",
+          name: p.name, url: SITE + url, image: SITE + "/" + p.img, datePosted: p.added || today,
+          description: p.evid, inLanguage: "en",
+          offers: { "@type": "Offer", price: p.usd, priceCurrency: "USD", url: SITE + url },
         },
       ],
     }), { lastmod: lastmodOf(p) });
@@ -434,7 +448,7 @@ ${similar.length ? `<h2>Similar</h2>${grid(similar)}` : ""}
       const r = OWN_RULES.find(x => x[1] === c), co = COSTS[c];
       const qs = [
         [`Can a foreigner buy beachfront property in ${c}?`, r ? r[3] : `See the ${c} page for what a foreign buyer can hold.`],
-        [`What is the cheapest beachfront property in ${c}?`, `${money(lo)}. That is the cheapest we have verified, not the cheapest in the country, and it is ${esc(list[0].type.toLowerCase())} at ${esc(list[0].loc)}.`],
+        [`What is the cheapest beachfront property in ${c}?`, `${money(lo)}. That is the cheapest we have verified, not the cheapest in the country, and it is ${esc(list.reduce((m, x) => x.usd < m.usd ? x : m).type.toLowerCase())} at ${esc(list.reduce((m, x) => x.usd < m.usd ? x : m).loc)}.`],
         co ? [`What does it cost to buy in ${c} on top of the price?`, `Between ${co.lo}% and ${co.hi}% of the price in acquisition costs. On the cheapest listing here that is ${money(Math.round(lo * co.lo / 100))} to ${money(Math.round(lo * co.hi / 100))}. Recurring: ${co.annual}`] : null,
         [`How do you know these are really beachfront?`, `Each listing quotes the sentence from the seller's own page that places the property on the shore. A portal's beachfront tag is never used as evidence, and properties that failed the test are published at /rejected/.`],
       ].filter(Boolean);
@@ -443,6 +457,17 @@ ${similar.length ? `<h2>Similar</h2>${grid(similar)}` : ""}
     const body = `<h1>Beachfront property for sale in ${esc(c)}</h1>
 <p class="lead">${flag} ${list.length} ${list.length === 1 ? "property" : "properties"} on the shore in ${esc(c)}, from ${money(lo)} to ${money(hi)}. Every one of them quotes the seller's own words proving the sea is in front of it, and says what a foreigner can legally hold.</p>
 <p><a class="btn ghost" href="/?country=${encodeURIComponent(c)}">Filter these on the map and search</a></p>
+${(() => {
+  const v = list.map(p => p.usd).sort((x, y) => x - y), mid = v[Math.floor((v.length - 1) / 2)];
+  const m2 = list.filter(p => p.built).map(p => p.usd / p.built).sort((x, y) => x - y);
+  const newest = list.slice().sort((x, y) => (y.added || "").localeCompare(x.added || ""))[0];
+  return `<div class="stat">
+<div><div class="k">Cheapest</div><div class="v">${money(v[0])}</div></div>
+<div><div class="k">Median</div><div class="v">${money(mid)}</div><div class="s">half are below this</div></div>
+${m2.length >= 3 ? `<div><div class="k">Median per m² built</div><div class="v">${money(Math.round(m2[Math.floor((m2.length - 1) / 2)]))}</div><div class="s">across ${m2.length} with a stated size</div></div>` : ""}
+<div><div class="k">Newest here</div><div class="v" style="font-size:15px"><a href="${listingPath(newest)}">${esc(newest.name.length > 48 ? newest.name.slice(0, 46) + "…" : newest.name)}</a></div><div class="s">added ${esc(newest.added || "")}</div></div>
+</div>`;
+})()}
 ${ownBlock(c, OWN_RULES)}
 ${costBlock(c, COSTS)}
 <h2>What it costs here, in numbers</h2>
