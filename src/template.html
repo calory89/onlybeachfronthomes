@@ -882,7 +882,7 @@ html[data-theme="dark"] .t-new{color:#68d268}
 
 <div class="scrim" id="scrim"></div>
 <div class="ovl" id="ovl"></div>
-<div class="dr" id="drawer" role="dialog" aria-modal="true" aria-label="Listing details"><div class="drh"><button class="x" id="drX" aria-label="Close">✕</button><h2 class="t" id="drT" style="margin:0;font-size:inherit;font-weight:inherit;line-height:inherit"></h2>
+<div class="dr" id="drawer" role="dialog" aria-modal="true" aria-label="Listing details"><div class="drh"><button class="x" id="drX" aria-label="Close">✕</button><h2 class="t" id="drT" style="margin:0;font-size:inherit;font-weight:inherit;line-height:inherit">Listing</h2>
   <button class="btno sm" id="drShare">Share</button></div><div class="drb" id="drB"></div></div>
 <div class="md" id="modal" role="dialog" aria-modal="true" aria-labelledby="mdT"><div class="mdh"><h2 id="mdT" class="mdT">Details</h2><button class="x" id="mdX" aria-label="Close">✕</button></div><div class="mdb" id="mdB"></div></div>
 <div class="cbar" id="cbar"><div class="wrap">
@@ -1042,7 +1042,8 @@ function renderResults(){
   const slice=all.slice((S.page-1)*S.per,S.page*S.per);
   document.getElementById("results").innerHTML=slice.map(card).join("")||
     `<div class="empty" style="grid-column:1/-1"><h3>No beachfront homes match that</h3>
-      <p>Widen the price band or clear a filter. If you know of one that fits, add it — the marketplace only grows from contributions.</p>
+      <p>Widen the price band or clear a filter. If you know of one that fits, add it: the marketplace only grows from contributions.</p>
+      ${(()=>{const c={};INVENTORY.filter(p=>(!S.f.max||p.usd<=+S.f.max)&&(!S.f.min||p.usd>=+S.f.min)).forEach(p=>c[p.country]=(c[p.country]||0)+1);const top=Object.entries(c).sort((x,y)=>y[1]-x[1]).slice(0,5);return top.length&&(S.f.country||S.f.q||S.f.type||S.f.region)?`<p>At this price there are homes in ${top.map(([k,n])=>`<a href="#" onclick="event.preventDefault();S.f.country=${esc(JSON.stringify(k))};S.f.q='';S.f.type='';S.f.region='';document.getElementById('q').value='';document.getElementById('fCountry').value=S.f.country;document.getElementById('fType').value='';document.getElementById('fRegion').value='';renderResults()">${esc(k)} (${n})</a>`).join(", ")}.</p>`:"";})()}
       <button class="btnp" onclick="openSubmit()">＋ Add a listing</button></div>`;
   document.getElementById("tbody").innerHTML=slice.map(trow).join("");
   const nc=new Set(all.map(p=>p.country)).size;
@@ -1383,7 +1384,7 @@ function renderPanel(){
     ["mine","My listings",S.mine.length],["recent","Recently viewed",S.recent.length],["profile","Profile",null]];
   let body="";
   if(S.panelTab==="saved")body=S.fav.size
-    ? `<div class="grid">${[...S.fav].map(i=>INVENTORY.find(p=>p.id===i)).filter(Boolean).map(card).join("")}</div>`
+    ? `<p><button class="btno sm" type="button" onclick="exportFav()">Download the shortlist (CSV)</button> <button class="btno sm" type="button" onclick="S.cmp=new Set([...S.fav].slice(0,4));renderCmp();showCompare()">Compare ${Math.min(4,S.fav.size)} of them</button></p><div class="grid">${[...S.fav].map(i=>INVENTORY.find(p=>p.id===i)).filter(Boolean).map(card).join("")}</div>`
     : empty("Nothing saved yet","Tap the star on any listing to keep it here. Saved homes survive filter changes so you can compare across countries.","Browse listings","nav('browse')");
   if(S.panelTab==="searches")body=S.searches.length
     ? S.searches.map((s,i)=>`<div class="srow"><span style="font-size:20px"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-.15em"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><div class="m"><b>${esc(s.label)}</b>
@@ -1416,6 +1417,11 @@ function renderPanel(){
   const so=document.getElementById("signOut");
   if(so)so.onclick=()=>{S.user=null;renderAuth();renderPanel();toast("Signed out")};
 }
+function exportFav(){const ps=[...S.fav].map(i=>INVENTORY.find(p=>p.id===i)).filter(Boolean);
+  const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  const rows=[["Name","Country","Location","Price USD","Type","Beds","Seller","Seller's proof","Seller's page","Our page"]].concat(ps.map(p=>[p.name,p.country,p.loc,p.usd,p.type,p.bd,p.seller||p.src,p.evid,p.url,location.origin+pagePath(p)]));
+  const b=new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="beachfront-shortlist.csv";document.body.appendChild(a);a.click();a.remove();
+  if(window.gtag)gtag("event","export_shortlist",{n:ps.length})}
 function empty(h,p,btn,fn){return `<div class="empty"><h3>${h}</h3><p>${p}</p><button class="btnp" onclick="${fn}">${btn}</button></div>`}
 
 /* ══════════ compare ══════════ */
@@ -1654,9 +1660,9 @@ document.getElementById("fBounty").onclick=e=>{e.preventDefault();openSubmit()};
 document.getElementById("openRail").onclick=()=>{document.getElementById("rail").classList.add("open");
   document.getElementById("scrim").classList.add("on")};
 const vg=document.getElementById("vGrid"),vt=document.getElementById("vTbl");
-vg.onclick=()=>{vg.classList.add("on");vt.classList.remove("on");S.gridView=true;
+vg.onclick=()=>{vg.classList.add("on");vt.classList.remove("on");S.gridView=true;try{persist()}catch(e){}
   document.getElementById("results").style.display="grid";document.getElementById("resultsTbl").style.display="none"};
-vt.onclick=()=>{vt.classList.add("on");vg.classList.remove("on");S.gridView=false;
+vt.onclick=()=>{vt.classList.add("on");vg.classList.remove("on");S.gridView=false;try{persist()}catch(e){}
   document.getElementById("results").style.display="none";document.getElementById("resultsTbl").style.display="block"};
 document.querySelectorAll("th.s").forEach(th=>th.onclick=()=>{const k=th.dataset.k;
   S.sort=S.sort===k?"-"+k:k;document.getElementById("sort").value=S.sort;renderResults()});
@@ -1677,6 +1683,7 @@ tt.onclick=()=>{document.documentElement.dataset.theme=document.documentElement.
 syncT();
 addEventListener("keydown",e=>{
   if(e.key==="/"&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){e.preventDefault();document.getElementById("q").focus()}
+  if(e.key==="?"&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){e.preventDefault();openModal("Keyboard shortcuts",`<div class="tw"><table><tbody><tr><td><kbd>/</kbd></td><td>Jump to the search box</td></tr><tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous or next listing, with one open (or swipe on a phone)</td></tr><tr><td><kbd>Enter</kbd></td><td>Open the listing in focus, in the table view</td></tr><tr><td><kbd>Esc</kbd></td><td>Close the listing or this window</td></tr><tr><td><kbd>?</kbd></td><td>This list</td></tr></tbody></table></div>`)}
   if(document.getElementById("lb").classList.contains("on")){
     if(e.key==="ArrowRight")lbStep(1); if(e.key==="ArrowLeft")lbStep(-1);
     if(e.key==="Escape"){document.getElementById("lb").classList.remove("on");return}}
@@ -1714,6 +1721,7 @@ if(saved.cur&&RATES[saved.cur]){S.cur=saved.cur;const e=document.getElementById(
 if(saved.units){S.units=saved.units;const e=document.getElementById("units");if(e)e.textContent=S.units==="m2"?"m²":"ft²"}
 if(saved.sort){S.sort=saved.sort;const e=document.getElementById("sort");if(e)e.value=saved.sort}
 if(saved.per)S.per=saved.per;
+if(saved.gridView===false)setTimeout(()=>{const t=document.getElementById("vTbl");if(t)t.click()},0);
 if(saved.theme){document.documentElement.dataset.theme=saved.theme;
   const t=document.getElementById("tt");if(t)t.textContent=saved.theme==="dark"?"Light":"Dark"}
 

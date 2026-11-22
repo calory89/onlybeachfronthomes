@@ -206,7 +206,6 @@ const NO_DASH = [
   ["listings appear here — the shortlist to contact first", "listings appear here, the shortlist to contact first"],
   ["Add a listing — free", "Add a listing, free"],
   ["or investment advice — coastal-zone rules", "or investment advice. Coastal-zone rules"],
-  ["that fits, add it — the marketplace only grows", "that fits, add it. The marketplace only grows"],
   ["${esc(p.name)} — ${esc(p.loc)}", "${esc(p.name)}, ${esc(p.loc)}"],
   ["published by ${esc(p.src)} — the original listing has the full gallery", "published by ${esc(p.src)}. The original listing has the full gallery"],
   ["Illustration, not a photograph — the seller has published no image", "Illustration, not a photograph. The seller has published no image"],

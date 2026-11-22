@@ -42,7 +42,8 @@
   "metres": null,
   "frontage": null,
   "lat": 36.7047,
-  "lon": 15.0159
+  "lon": 15.0159,
+  "name_es": "Villa Granelli, con cancela a su propio tramo de arena"
  },
  {
   "id": 202,
@@ -85,7 +86,8 @@
   "metres": null,
   "frontage": null,
   "lat": 37.0228,
-  "lon": 15.2799
+  "lon": 15.2799,
+  "name_es": "Villa ecológica sobre la costa rocosa de Fanusa"
  },
  {
   "id": 203,
@@ -128,7 +130,8 @@
   "metres": null,
   "frontage": null,
   "lat": 43.8862,
-  "lon": 8.0286
+  "lon": 8.0286,
+  "name_es": "Villa junto al agua, cuatro escalones sobre el mar, Imperia"
  },
  {
   "id": 207,
@@ -169,7 +172,8 @@
   "metres": null,
   "frontage": null,
   "lat": 37.0891,
-  "lon": -8.2503
+  "lon": -8.2503,
+  "name_es": "Villa frente al océano con acceso propio a la playa, Albufeira"
  },
  {
   "id": 208,
@@ -210,7 +214,8 @@
   "metres": null,
   "frontage": null,
   "lat": 36.5444,
-  "lon": 31.9956
+  "lon": 31.9956,
+  "name_es": "Ático con playa privada de arena y embarcadero, Alanya"
  },
  {
   "id": 209,
@@ -251,7 +256,8 @@
   "metres": null,
   "frontage": null,
   "lat": 12.7633,
-  "lon": 100.9094
+  "lon": 100.9094,
+  "name_es": "Del Mare, torre en primera línea en Bang Saray"
  },
  {
   "id": 301,
@@ -973,7 +979,8 @@
   "metres": null,
   "frontage": null,
   "lat": 36.4545,
-  "lon": -5.0355
+  "lon": -5.0355,
+  "name_es": "Apartamento en primera línea de playa, Cancelada, Estepona"
  },
  {
   "id": 317,
@@ -1659,7 +1666,8 @@
   "metres": null,
   "frontage": null,
   "lat": 39.42787,
-  "lon": 19.94906
+  "lon": 19.94906,
+  "name_es": "Casa con puerta del jardín a la playa, Agios Georgios Argyrades, Corfú"
  },
  {
   "id": 332,
@@ -1704,7 +1712,8 @@
   "metres": null,
   "frontage": null,
   "lat": 39.78302,
-  "lon": 19.9235
+  "lon": 19.9235,
+  "name_es": "Villa con puerta a la playa y amarre, Kassiopi, Corfú"
  },
  {
   "id": 333,
@@ -1745,7 +1754,8 @@
   "metres": null,
   "frontage": null,
   "lat": 39.79588,
-  "lon": 19.8887
+  "lon": 19.8887,
+  "name_es": "Villa con puerta del jardín a la playa de Kalamaki, Corfú"
  },
  {
   "id": 334,
@@ -1790,7 +1800,8 @@
   "metres": null,
   "frontage": null,
   "lat": 35.3307,
-  "lon": 25.2563
+  "lon": 25.2563,
+  "name_es": "Azure Sands, villa en primera línea en Kokkini Hani, Creta"
  },
  {
   "id": 335,
@@ -1879,7 +1890,8 @@
   "metres": null,
   "frontage": null,
   "lat": 36.33548,
-  "lon": 25.44061
+  "lon": 25.44061,
+  "name_es": "Residencia sobre la playa de Exomytis, Santorini"
  },
  {
   "id": 337,
@@ -1924,7 +1936,8 @@
   "metres": null,
   "frontage": null,
   "lat": 37.0046,
-  "lon": 22.15499
+  "lon": 22.15499,
+  "name_es": "Villa en la orilla en Verga, Kalamata"
  },
  {
   "id": 338,
@@ -1969,7 +1982,8 @@
   "metres": null,
   "frontage": null,
   "lat": 35.17685,
-  "lon": 25.93917
+  "lon": 25.93917,
+  "name_es": "Solmare, villa en primera línea cerca de Sitia, Creta"
  },
  {
   "id": 339,
@@ -2011,7 +2025,8 @@
   "metres": null,
   "frontage": null,
   "lat": 39.81532,
-  "lon": 19.86703
+  "lon": 19.86703,
+  "name_es": "Villa con acceso directo a la playa, bahía de St Spiridon, Corfú"
  },
  {
   "id": 340,
@@ -2052,7 +2067,8 @@
   "metres": null,
   "frontage": null,
   "lat": 39.47242,
-  "lon": 19.86583
+  "lon": 19.86583,
+  "name_es": "Villa nueva con acceso privado a una playa recogida, Prasoudi, Corfú"
  },
  {
   "id": 341,
@@ -2141,7 +2157,8 @@
   "metres": null,
   "frontage": null,
   "lat": 37.08565,
-  "lon": 25.15124
+  "lon": 25.15124,
+  "name_es": "Villa con jardín sobre la arena, Krios, Paros"
  },
  {
   "id": 343,
@@ -2186,7 +2203,8 @@
   "metres": null,
   "frontage": null,
   "lat": 37.34469,
-  "lon": 23.20044
+  "lon": 23.20044,
+  "name_es": "Lila, en primera línea en Petrothalassa, Porto Heli"
  },
  {
   "id": 344,
@@ -2231,7 +2249,8 @@
   "metres": null,
   "frontage": null,
   "lat": 39.16684,
-  "lon": 23.48911
+  "lon": 23.48911,
+  "name_es": "Dos villas en primera línea, Agia Paraskevi, Skiathos"
  },
  {
   "id": 345,
@@ -2273,7 +2292,8 @@
   "metres": null,
   "frontage": null,
   "lat": 39.8017,
-  "lon": 19.87081
+  "lon": 19.87081,
+  "name_es": "Villa Sylvan, puerta del jardín a la playa de Agios Spyridon, Corfú"
  },
  {
   "id": 346,
@@ -2454,7 +2474,8 @@
   "metres": null,
   "frontage": null,
   "lat": 37.0096,
-  "lon": -7.99671
+  "lon": -7.99671,
+  "name_es": "Villa sobre la playa, isla de Faro"
  },
  {
   "id": 350,
@@ -2729,7 +2750,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.13321,
-  "lon": 9.03483
+  "lon": 9.03483,
+  "name_es": "Casa de piedra en primera fila de mar, Aglientu, Cerdeña"
  },
  {
   "id": 356,
@@ -2774,7 +2796,8 @@
   "metres": null,
   "frontage": null,
   "lat": 38.93063,
-  "lon": 8.92142
+  "lon": 8.92142,
+  "name_es": "Villa en primera fila con acceso privado a la playa, Santa Margherita di Pula"
  },
  {
   "id": 357,
@@ -2815,7 +2838,8 @@
   "metres": null,
   "frontage": null,
   "lat": 40.85303,
-  "lon": 9.66978
+  "lon": 9.66978,
+  "name_es": "Villa directamente en primera línea, Aldia Bianca, San Teodoro"
  },
  {
   "id": 358,
@@ -2860,7 +2884,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.15206,
-  "lon": 9.51784
+  "lon": 9.51784,
+  "name_es": "Casa en plena primera línea, Cala del Faro, Costa Esmeralda"
  },
  {
   "id": 359,
@@ -2904,7 +2929,8 @@
   "metres": null,
   "frontage": null,
   "lat": 39.16822,
-  "lon": 9.37723
+  "lon": 9.37723,
+  "name_es": "Villa Anna, sobre la playa de Geremeas, Cerdeña"
  },
  {
   "id": 360,
@@ -2944,7 +2970,8 @@
   "metres": null,
   "frontage": null,
   "lat": 40.89381,
-  "lon": 9.61481
+  "lon": 9.61481,
+  "name_es": "Villa con acceso directo al mar, Porto Istana, Cerdeña"
  },
  {
   "id": 361,
@@ -3346,7 +3373,8 @@
   "metres": null,
   "frontage": null,
   "lat": 43.70779,
-  "lon": 15.86757
+  "lon": 15.86757,
+  "name_es": "Villa con acceso directo al mar cerca de Šibenik"
  },
  {
   "id": 370,
@@ -4029,7 +4057,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.27987,
-  "lon": 18.88571
+  "lon": 18.88571,
+  "name_es": "Apartamento en una residencia de marca en primera línea, Bečići"
  },
  {
   "id": 385,
@@ -4117,7 +4146,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.43179,
-  "lon": 18.69898
+  "lon": 18.69898,
+  "name_es": "Villa con playa propia, Đurasevići, Luštica"
  },
  {
   "id": 387,
@@ -4162,7 +4192,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.43694,
-  "lon": 18.60222
+  "lon": 18.60222,
+  "name_es": "Villa en la orilla sin carretera de por medio, Đenovići"
  },
  {
   "id": 388,
@@ -4204,7 +4235,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.4621,
-  "lon": 18.76467
+  "lon": 18.76467,
+  "name_es": "Villa de capitán en piedra al borde del agua, Dobrota, Kotor"
  },
  {
   "id": 389,
@@ -4339,7 +4371,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.46766,
-  "lon": 18.686
+  "lon": 18.686,
+  "name_es": "Villa de piedra en primera línea de mar, Lepetane"
  },
  {
   "id": 392,
@@ -4476,7 +4509,8 @@
   "metres": null,
   "frontage": null,
   "lat": 13.18329,
-  "lon": -59.50658
+  "lon": -59.50658,
+  "name_es": "Seascape, casa de cinco dormitorios en Bath Beach, St John"
  },
  {
   "id": 395,
@@ -4968,7 +5002,8 @@
   "metres": null,
   "frontage": null,
   "lat": 18.68562,
-  "lon": -68.41584
+  "lon": -68.41584,
+  "name_es": "Ático directamente sobre la playa, Los Corales, Bávaro"
  },
  {
   "id": 406,
@@ -5105,7 +5140,8 @@
   "metres": null,
   "frontage": null,
   "lat": 18.5003,
-  "lon": -68.38003
+  "lon": -68.38003,
+  "name_es": "Apartamento en primera línea en Cap Cana"
  },
  {
   "id": 409,
@@ -5196,7 +5232,8 @@
   "metres": null,
   "frontage": null,
   "lat": 12.63139,
-  "lon": 101.56229
+  "lon": 101.56229,
+  "name_es": "Apartamento en un edificio en primera línea dentro del parque nacional de Wangkaew, Rayong"
  },
  {
   "id": 411,
@@ -5281,7 +5318,8 @@
   "metres": null,
   "frontage": null,
   "lat": 9.56102,
-  "lon": 100.03944
+  "lon": 100.03944,
+  "name_es": "Villa directamente sobre la playa de Bophut, Koh Samui"
  },
  {
   "id": 413,
@@ -5322,7 +5360,8 @@
   "metres": null,
   "frontage": null,
   "lat": 8.2725,
-  "lon": 98.2795
+  "lon": 98.2795,
+  "name_es": "Villa sobre la arena, Natai, Phang Nga"
  },
  {
   "id": 414,
@@ -5363,7 +5402,8 @@
   "metres": null,
   "frontage": 30,
   "lat": 8.27172,
-  "lon": 98.28015
+  "lon": 98.28015,
+  "name_es": "Finca de estilo colonial con 30 m de playa, Natai, Phang Nga"
  },
  {
   "id": 415,
@@ -5404,7 +5444,8 @@
   "metres": null,
   "frontage": null,
   "lat": 7.96468,
-  "lon": 98.34574
+  "lon": 98.34574,
+  "name_es": "Villa con acceso directo a la playa, cabo Panwa, Phuket"
  },
  {
   "id": 416,
@@ -5445,7 +5486,8 @@
   "metres": null,
   "frontage": 28,
   "lat": 9.41723,
-  "lon": 99.93442
+  "lon": 99.93442,
+  "name_es": "Villa de playa con 28 m de frente, Thong Tanod, Koh Samui"
  },
  {
   "id": 417,
@@ -5490,7 +5532,8 @@
   "metres": null,
   "frontage": null,
   "lat": 25.12694,
-  "lon": 55.15354
+  "lon": 55.15354,
+  "name_es": "Estudio con playa privada, Azizi Mina, Palm Jumeirah"
  },
  {
   "id": 418,
@@ -5534,7 +5577,8 @@
   "metres": null,
   "frontage": null,
   "lat": 25.04766,
-  "lon": 55.18174
+  "lon": 55.18174,
+  "name_es": "Apartamento de un dormitorio, Emaar Beachfront, Dubai Harbour"
  },
  {
   "id": 419,
@@ -5578,7 +5622,8 @@
   "metres": null,
   "frontage": null,
   "lat": 25.09545,
-  "lon": 55.16689
+  "lon": 55.16689,
+  "name_es": "Residencia en primera línea en Balqis Residence, Palm Jumeirah"
  },
  {
   "id": 420,
@@ -5623,7 +5668,8 @@
   "metres": null,
   "frontage": null,
   "lat": 25.18391,
-  "lon": 55.23301
+  "lon": 55.23301,
+  "name_es": "Residencia de dos dormitorios en FIVE LUXE, JBR"
  },
  {
   "id": 421,
@@ -5666,7 +5712,8 @@
   "metres": null,
   "frontage": null,
   "lat": 25.04766,
-  "lon": 55.18174
+  "lon": 55.18174,
+  "name_es": "Apartamento en primera línea en La Mer, Jumeirah 1"
  },
  {
   "id": 422,
@@ -5711,7 +5758,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.63787,
-  "lon": 27.65443
+  "lon": 27.65443,
+  "name_es": "Estudio en un complejo en primera línea, Marina Cape, Aheloy"
  },
  {
   "id": 423,
@@ -5756,7 +5804,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.70945,
-  "lon": 27.74648
+  "lon": 27.74648,
+  "name_es": "Apartamento en el Grand Hotel Sveti Vlas, directamente sobre la playa"
  },
  {
   "id": 424,
@@ -5801,7 +5850,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.649,
-  "lon": 27.68767
+  "lon": 27.68767,
+  "name_es": "Dúplex de dos dormitorios en primera línea, Oasis, Ravda"
  },
  {
   "id": 425,
@@ -6109,7 +6159,8 @@
   "metres": null,
   "frontage": null,
   "lat": 17.16983,
-  "lon": -61.80342
+  "lon": -61.80342,
+  "name_es": "Ático en primera línea en Hodges Bay Resort, Antigua"
  },
  {
   "id": 432,
@@ -6465,7 +6516,8 @@
   "metres": null,
   "frontage": null,
   "lat": 14.08839,
-  "lon": -60.95642
+  "lon": -60.95642,
+  "name_es": "Apartamento de dos dormitorios en The Landings, Rodney Bay"
  },
  {
   "id": 440,
@@ -6510,7 +6562,8 @@
   "metres": null,
   "frontage": null,
   "lat": 13.84845,
-  "lon": -61.0627
+  "lon": -61.0627,
+  "name_es": "Colibri Cottage, sobre la playa de Malgretoute, Soufrière"
  },
  {
   "id": 441,
@@ -6644,7 +6697,8 @@
   "metres": null,
   "frontage": 46,
   "lat": 11.98846,
-  "lon": -61.76091
+  "lon": -61.76091,
+  "name_es": "Villa sobre 45 m de playa, Lance aux Épines, Granada"
  },
  {
   "id": 444,
@@ -6735,7 +6789,8 @@
   "metres": null,
   "frontage": null,
   "lat": 5.96083,
-  "lon": 80.39996
+  "lon": 80.39996,
+  "name_es": "Villa de resort con acceso a la playa en primera línea, costa sur cerca de Weligama"
  },
  {
   "id": 446,
@@ -6913,7 +6968,8 @@
   "metres": null,
   "frontage": null,
   "lat": -4.79663,
-  "lon": 55.50861
+  "lon": 55.50861,
+  "name_es": "Finca en primera línea en Anse Takamaka, Mahé"
  },
  {
   "id": 450,
@@ -6958,6 +7014,7 @@
   "metres": null,
   "frontage": null,
   "lat": 37.35984,
-  "lon": 27.46413
+  "lon": 27.46413,
+  "name_es": "Dúplex con acceso directo a una playa privada, Bozbük"
  }
 ]
