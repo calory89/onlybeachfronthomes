@@ -7,7 +7,7 @@ import path from "node:path";
 import {
   esc, slug, money, OWN, TYPES, BANDS, bandOf, typeOf,
   listingPath, countryPath, regionPath, bandPath, typePath,
-  SITE, BRAND, CSS,
+  SITE, BRAND, CSS, airportsNear,
 } from "./lib.mjs";
 import { esCountryPath, esRegionPath, esBandPath, esTypePath, esListingPath } from "./i18n.mjs";
 
@@ -285,6 +285,8 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   X-Frame-Options: SAMEORIGIN
   Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self' https:; upgrade-insecure-requests
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.clarity.ms https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.clarity.ms https://api.indexnow.org; font-src 'self' data:; frame-src https://www.google.com
 /img/*
   Cache-Control: public, max-age=2592000
 /site.css
@@ -364,6 +366,7 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
       p.metres != null ? ["To the water", `${p.metres} m, the seller's figure`] : null,
       p.built ? ["Per m² built", money(Math.round(p.usd / p.built))] : null,
       p.frontage ? ["Per m² of beach front", money(Math.round(p.usd / p.frontage))] : null,
+      (() => { const ap = airportsNear(cc); if (!ap) return null; const f = x => `${x.city || x.name} (${x.iata}), ${x.km} km`; return ["Nearest airport", `${f(ap.near)}${ap.hub ? `; nearest large airport ${f(ap.hub)}` : ""}, in a straight line`]; })(),
       ["Listed by", p.seller || p.src],
       ["Added", p.added],
       allIn ? ["All in, with costs", `≈ ${money(allIn)}`] : null,
@@ -465,7 +468,7 @@ ${cc ? `<p class="note">The pin is at ${cc.lat.toFixed(4)}, ${cc.lon.toFixed(4)}
 ${prev || next ? `<p class="note">By price in ${esc(p.country)}: ${prev ? `<a href="${listingPath(prev)}">← ${esc(prev.name)} at ${money(prev.usd)}</a>` : "nothing cheaper here"}${prev && next ? " · " : ""}${next ? `<a href="${listingPath(next)}">${esc(next.name)} at ${money(next.usd)} →</a>` : "nothing dearer here"}</p>` : ""}
 ${near.length ? `<h3>Nearest others we have verified</h3><ul class="plain">${near.map(([x, d]) => `<li><a href="${listingPath(x)}">${esc(x.name)}</a> <span class="note">${esc(x.loc)} · about ${d} km away · ${money(x.usd)}</span></li>`).join("")}</ul><p class="note">Straight-line distance between the two towns, not a drive.</p>` : ""}
 ${(() => { const same = inv.filter(x => x.id !== p.id && (x.seller || x.src) === (p.seller || p.src) && (p.seller || "").length > 3 && !/^(agent|developer|owner)$/i.test(p.seller || "")).slice(0, 4); return same.length ? `<h3>Also listed by ${esc(p.seller)}</h3><ul class="plain">${same.map(x => `<li><a href="${listingPath(x)}">${esc(x.name)}</a> <span class="note">${x.flag} ${esc(x.loc)} · ${money(x.usd)}</span></li>`).join("")}</ul>` : ""; })()}
-${similar.length ? `<h2>Similar</h2>${grid(similar)}` : ""}
+${similar.length ? `<div class="noprint"><h2>Similar</h2>${grid(similar)}</div>` : ""}
 <div class="actionbar" aria-label="Quick actions"><span class="ab-price">${money(p.usd)}</span><a class="btn" href="${esc(p.url)}" rel="nofollow noopener" target="_blank">Seller's listing</a><a class="btn ghost" href="/contact/?ref=${p.id}">Ask</a></div>
 <p class="note">In other currencies, at the reference rates of 19 November 2026: about €${Math.round(p.usd / 1.0992).toLocaleString("en-US")} or £${Math.round(p.usd / 1.31).toLocaleString("en-US")}. The seller's own figure is the one that counts.</p>
 <p class="note"><a href="/contact/?ref=${p.id}&issue=report">Report a problem with this listing</a>: sold, wrong price, not on the beach, broken link.</p>

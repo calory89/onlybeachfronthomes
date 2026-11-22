@@ -882,7 +882,7 @@ html[data-theme="dark"] .t-new{color:#68d268}
 
 <div class="scrim" id="scrim"></div>
 <div class="ovl" id="ovl"></div>
-<div class="dr" id="drawer" role="dialog" aria-modal="true" aria-label="Listing details"><div class="drh"><button class="x" id="drX" aria-label="Close">✕</button><div class="t" id="drT"></div>
+<div class="dr" id="drawer" role="dialog" aria-modal="true" aria-label="Listing details"><div class="drh"><button class="x" id="drX" aria-label="Close">✕</button><h2 class="t" id="drT" style="margin:0;font-size:inherit;font-weight:inherit;line-height:inherit"></h2>
   <button class="btno sm" id="drShare">Share</button></div><div class="drb" id="drB"></div></div>
 <div class="md" id="modal" role="dialog" aria-modal="true" aria-labelledby="mdT"><div class="mdh"><h2 id="mdT" class="mdT">Details</h2><button class="x" id="mdX" aria-label="Close">✕</button></div><div class="mdb" id="mdB"></div></div>
 <div class="cbar" id="cbar"><div class="wrap">
@@ -1134,9 +1134,9 @@ function openDetail(id){
       <div class="src">${esc(p.roi.src)} — not verified by this marketplace, and not a guarantee. Ask for the assumptions behind it in writing.</div></div>`:""}
     <div class="calc"><h4>Work out the yield yourself</h4>
       <div class="calcrow">
-        <div><label>Nightly rate (${SYM[S.cur]})</label><input type="number" id="cN" value="90"></div>
-        <div><label>Occupancy %</label><input type="number" id="cO" value="55"></div>
-        <div><label>Costs &amp; fees %</label><input type="number" id="cC" value="30"></div>
+        <div><label for="cN">Nightly rate (${SYM[S.cur]})</label><input type="number" id="cN" value="90"></div>
+        <div><label for="cO">Occupancy %</label><input type="number" id="cO" value="55"></div>
+        <div><label for="cC">Costs &amp; fees %</label><input type="number" id="cC" value="30"></div>
       </div>
       <div class="calcout">
         <div><span>Gross yield</span><b id="cG">—</b></div>
@@ -1660,6 +1660,12 @@ vt.onclick=()=>{vt.classList.add("on");vg.classList.remove("on");S.gridView=fals
   document.getElementById("results").style.display="none";document.getElementById("resultsTbl").style.display="block"};
 document.querySelectorAll("th.s").forEach(th=>th.onclick=()=>{const k=th.dataset.k;
   S.sort=S.sort===k?"-"+k:k;document.getElementById("sort").value=S.sort;renderResults()});
+/* sortable headers work from the keyboard too, and say which way they sort */
+document.querySelectorAll("th.s").forEach(th=>{th.tabIndex=0;th.setAttribute("aria-sort","none");
+  th.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();th.click()}});
+  th.addEventListener("click",()=>setTimeout(()=>document.querySelectorAll("th.s").forEach(h=>{const k=h.dataset.k;h.setAttribute("aria-sort",S.sort===k?"ascending":S.sort==="-"+k?"descending":"none")}),0))});
+[vg,vt].forEach(x=>x.addEventListener("click",()=>{vg.setAttribute("aria-pressed",vg.classList.contains("on"));vt.setAttribute("aria-pressed",vt.classList.contains("on"))}));
+vg.setAttribute("aria-pressed","true");vt.setAttribute("aria-pressed","false");
 document.getElementById("cur").onchange=e=>{S.cur=e.target.value;renderResults();drawAux();drawCharts();
   if(S.view==="panel")renderPanel()};
 document.getElementById("units").onclick=e=>{S.units=S.units==="m2"?"ft2":"m2";

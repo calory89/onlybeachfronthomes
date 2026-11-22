@@ -1,7 +1,7 @@
 /* La versión en español del índice. No es una traducción automática de la
    versión inglesa: la frase del vendedor se queda en su idioma original,
    porque es la prueba, y todo lo demás está escrito en español. */
-import { esc, slug, OWN, TYPES, BANDS, bandOf, typeOf, countryPath, listingPath, regionPath, bandPath, typePath, SITE, BRAND } from "./lib.mjs";
+import { esc, slug, OWN, TYPES, BANDS, bandOf, typeOf, countryPath, listingPath, regionPath, bandPath, typePath, SITE, BRAND, airportsNear } from "./lib.mjs";
 import { layout, breadcrumbLD, COASTS, coastPath, COAST_ES } from "./pages.mjs";
 import { ES, esCountry, esRegion, esCountryPath, esRegionPath, esBandPath, esTypePath, esListingPath, WRITTEN } from "./i18n.mjs";
 
@@ -274,6 +274,7 @@ ${gridEs(list)}`,
       p.frontage ? ["Frente de playa", `${p.frontage} m`] : null,
       p.built ? ["Por m² construido", usd(Math.round(p.usd / p.built))] : null,
       p.frontage ? ["Por metro de frente de playa", usd(Math.round(p.usd / p.frontage))] : null,
+      (() => { const ap = airportsNear(coordEs(p)); if (!ap) return null; const f = x => `${x.city || x.name} (${x.iata}), ${x.km} km`; return ["Aeropuerto más cercano", `${f(ap.near)}${ap.hub ? `; gran aeropuerto más cercano ${f(ap.hub)}` : ""}, en línea recta`]; })(),
       ["Lo vende", p.seller || p.src],
       ["Añadida", p.added],
       allIn ? ["Todo incluido, con gastos", `≈ ${usd(allIn)}`] : null,
@@ -345,7 +346,7 @@ ${coordEs(p) ? `<a class="btn ghost" href="https://www.openstreetmap.org/?mlat=$
 <p><a href="${esCountryPath(p.country)}">Todo en ${esc(esCountry(p.country))}</a> · <a href="${esRegionPath(p.region)}">${esc(esRegion(p.region))}</a> · <a href="${esBandPath(band)}">Primera línea ${esc(ES.bands[band.slug])}</a> · <a href="${listingPath(p)}">This listing in English</a></p>
 ${antes || despues ? `<p class="note">Por precio en ${esc(esCountry(p.country))}: ${antes ? `<a href="${esListingPath(antes)}">← ${esc(antes.name)}, ${usd(antes.usd)}</a>` : "nada más barato aquí"}${antes && despues ? " · " : ""}${despues ? `<a href="${esListingPath(despues)}">${esc(despues.name)}, ${usd(despues.usd)} →</a>` : "nada más caro aquí"}</p>` : ""}
 ${cerca.length ? `<h3>Las más cercanas que hemos verificado</h3><ul class="plain">${cerca.map(([x, d]) => `<li><a href="${esListingPath(x)}">${esc(x.name)}</a> <span class="note">${esc(x.loc)} · a unos ${d} km · ${usd(x.usd)}</span></li>`).join("")}</ul><p class="note">Distancia en línea recta entre los dos pueblos, no por carretera.</p>` : ""}
-${sim.length ? `<h2>Parecidas</h2>${gridEs(sim)}` : ""}
+${sim.length ? `<div class="noprint"><h2>Parecidas</h2>${gridEs(sim)}</div>` : ""}
 <p class="note" style="margin-top:22px">Ficha ${p.id}. Si algo de aquí está desfasado, <a href="/contact/?ref=${p.id}">dígalo</a> y lo corregimos o la retiramos.</p>`,
     });
   }

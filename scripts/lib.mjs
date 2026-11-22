@@ -1,3 +1,4 @@
+import fs from "node:fs";
 /* Shared helpers for the static page generator. */
 export const esc = s => String(s == null ? "" : s)
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -235,7 +236,7 @@ main p a,main li a,main td a{text-decoration:underline}
 .calcrow{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 10px}.calcrow label{font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:4px}.calcrow input{width:110px;padding:9px;border:1px solid var(--line2);border-radius:9px;font:inherit;background:var(--surface);color:var(--ink)}
 .fbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0 0 12px}.fbar button{font:inherit;font-size:13px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}.fbar button[aria-pressed=true]{background:var(--ink);color:var(--page)}.fbar .fcount{font-size:13px;color:var(--muted);margin-left:4px}
 .chero{margin:0 0 14px}.chero img{width:100%;height:clamp(160px,30vw,320px);object-fit:cover;border-radius:var(--r);display:block;background:var(--sunk2)}.chero figcaption{margin-top:6px}
-.printonly{display:none}@media print{.printonly{display:block;font-size:9pt;color:#555}.chero img{height:180px}}
+.printonly{display:none}@media print{.printonly{display:block;font-size:9pt;color:#555}.chero img{height:180px}.noprint,.calc,.sharebar,.actionbar,.fbar,.langsw,.lastchk+.btn{display:none!important}.lphoto{max-height:9cm}h2,h3{break-after:avoid}.kv>div,.stat>div,li{break-inside:avoid}a[href^="http"]:after{content:""}}
 .pricehead{font-size:22px;margin:0 0 10px}.pricehead .note{font-size:14px}
 .actionbar .ab-price{flex:0 0 auto;align-self:center;font-weight:700;font-size:15px}
 @media(max-width:760px){.actionbar{display:flex}}
@@ -265,3 +266,20 @@ img{max-width:100%;height:auto}
 @media print{.actionbar,.sharebar,.toast{display:none!important}}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) a.btn:not(.ghost){color:#fff}:root:not([data-theme="light"]) a.btn.ghost{color:var(--ink)}}
 `.trim();
+
+/* Nearest airport with scheduled flights, and the nearest large one, measured
+   in a straight line from the listing's pin. OurAirports, public domain. The
+   road distance is longer; we say so wherever this is shown. */
+const AIRPORTS = (() => { try { return JSON.parse(fs.readFileSync(new URL("../src/airports.json", import.meta.url), "utf8")).a; } catch { return []; } })();
+const hav = (a, b, c, d) => { const R = 6371, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+export function airportsNear(cc) {
+  if (!cc || !AIRPORTS.length) return null;
+  let near = null, hub = null;
+  for (const [iata, name, city, lat, lon, big] of AIRPORTS) {
+    const km = hav(cc.lat, cc.lon, lat, lon);
+    if (!near || km < near.km) near = { iata, name, city, km };
+    if (big && (!hub || km < hub.km)) hub = { iata, name, city, km };
+  }
+  if (near) near.km = Math.round(near.km); if (hub) hub.km = Math.round(hub.km);
+  return { near, hub: hub && near && hub.iata !== near.iata ? hub : null };
+}
