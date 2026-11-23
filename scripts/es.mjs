@@ -175,6 +175,21 @@ ${(() => {
         body: `<h1>Primera línea de playa en ${esc(nm)}</h1>
 <p class="lead">${list[0].flag} ${list.length} casas verificadas en ${esc(nm)}, de ${usd(list[0].usd)} a ${usd(list[list.length - 1].usd)}.</p>
 <p><a href="${esCountryPath(c)}">Todo ${esc(esCountry(c))}</a> · <a href="/es/costa/">Todas las costas</a></p>
+${(() => {
+  /* las mismas cifras que la versión inglesa, calculadas de las fichas */
+  const v = list.map(p => p.usd), mid = v.length % 2 ? v[(v.length - 1) / 2] : Math.round((v[v.length / 2 - 1] + v[v.length / 2]) / 2);
+  const m2 = list.filter(p => p.built).map(p => p.usd / p.built).sort((x, y) => x - y);
+  const m2mid = m2.length ? Math.round(m2.length % 2 ? m2[(m2.length - 1) / 2] : (m2[m2.length / 2 - 1] + m2[m2.length / 2]) / 2) : null;
+  const ready = list.filter(p => !p.np).length;
+  const towns = Object.entries(list.reduce((o, p) => { const t = String(p.loc || "").split(",")[0].replace(/\s*\(.*?\)\s*/g, " ").replace(/^near\s+/i, "").trim(); if (t) o[t] = (o[t] || 0) + 1; return o; }, {})).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
+  return `<div class="stat">
+<div><div class="k">La más barata</div><div class="v">${usd(v[0])}</div></div>
+<div><div class="k">Mediana</div><div class="v">${usd(mid)}</div><div class="s">la mitad cuesta menos</div></div>
+${m2mid ? `<div><div class="k">Mediana por m² construido</div><div class="v">${usd(m2mid)}</div><div class="s">de ${m2.length} con superficie publicada</div></div>` : ""}
+<div><div class="k">Listas para entrar</div><div class="v">${ready} de ${list.length}</div></div>
+</div>
+<p class="note"><strong>Localidades:</strong> ${towns.map(([t, n]) => `${esc(t)} (${n})`).join(" · ")}</p>`;
+})()}
 <h2>Las ${list.length}, de la más barata a la más cara</h2>
 ${gridEs(list)}`,
         jsonld: [breadcrumbLD([H, [esCountryPath(c), esCountry(c)], [url, nm]])],

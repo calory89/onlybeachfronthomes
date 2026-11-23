@@ -50,8 +50,28 @@ const COASTS = [
     ["Sunny Beach and Nessebar", "Bulgaria", /sunny beach|nessebar|nesebar|sveti vlas|ravda|elenite|aheloy/i],
     ["Cabarete", "Dominican Republic", /cabarete/i],
     ["Punta Cana and Cap Cana", "Dominican Republic", /punta cana|cap cana|b[aá]varo|juanillo|los corales/i],
+    /* added 23 Nov (round 4): every one of these already holds at least three
+       verified homes whose own address names a town on it */
+    ["Obzor and Byala", "Bulgaria", /obzor|byala|shkorpilovtsi|irakli/i],
+    ["Pomorie", "Bulgaria", /pomorie/i],
+    ["Sozopol and the south coast", "Bulgaria", /sozopol|primorsko|tsarevo|kiten|lozenets|chernomorets|sinemorets|ahtopol/i],
+    ["Balchik and Kavarna", "Bulgaria", /balchik|kavarna|albena|kranevo|tyulenovo/i],
+    ["Varna and Golden Sands", "Bulgaria", /\bvarna|golden sands|zlatni|sveti konstantin|st\.? constantine/i],
+    ["Mamaia and Navodari", "Romania", /mamaia|n[aă]vodari/i],
+    ["Costinesti", "Romania", /costine[sș]ti/i],
+    ["West Pomeranian coast", "Poland", /zachodniopomorskie/i],
+    ["Gdansk Pomerania coast", "Poland", /(^|[^o])pomorskie/i],
+    ["Calabria", "Italy", /calabria/i],
+    ["Abruzzo", "Italy", /abruzzo/i],
+    ["The Peloponnese", "Greece", /peloponnese|argolis|corinthia|messinia/i],
+    ["Madeira", "Portugal", /madeira/i],
+    ["Palawan", "Philippines", /palawan/i],
+    ["Pattaya and Rayong", "Thailand", /pattaya|jomtien|sattahip|bang saray|rayong/i],
+    ["Hua Hin and Cha-am", "Thailand", /hua hin|cha-am/i],
+    ["Coronado and Rio Hato", "Panama", /coronado|r[ií]o hato|gorgona|chame|farall[oó]n/i],
+    ["The French Riviera", "France", /\bvar\b|alpes-maritimes/i],
   ];
-const COAST_ES = { "Costa del Sol": "Costa del Sol", "Costa Blanca": "Costa Blanca", "Mallorca": "Mallorca", "Corfu": "Corfú", "Crete": "Creta", "The Cyclades": "Las Cícladas", "Sardinia": "Cerdeña", "Sicily": "Sicilia", "The Algarve": "El Algarve", "Bay of Kotor": "Bahía de Kotor", "Budva Riviera": "Riviera de Budva", "Paphos coast": "Costa de Pafos", "Ayia Napa and Protaras": "Ayia Napa y Protaras", "Limassol": "Limasol", "Koh Samui": "Koh Samui", "Phuket and Phang Nga": "Phuket y Phang Nga", "Sal": "Isla de Sal", "Barbados West Coast": "Costa oeste de Barbados", "Barbados South Coast": "Costa sur de Barbados", "Hurghada": "Hurgada", "Sunny Beach and Nessebar": "Sunny Beach y Nesebar", "Cabarete": "Cabarete", "Punta Cana and Cap Cana": "Punta Cana y Cap Cana" };
+const COAST_ES = { "Costa del Sol": "Costa del Sol", "Costa Blanca": "Costa Blanca", "Mallorca": "Mallorca", "Corfu": "Corfú", "Crete": "Creta", "The Cyclades": "Las Cícladas", "Sardinia": "Cerdeña", "Sicily": "Sicilia", "The Algarve": "El Algarve", "Bay of Kotor": "Bahía de Kotor", "Budva Riviera": "Riviera de Budva", "Paphos coast": "Costa de Pafos", "Ayia Napa and Protaras": "Ayia Napa y Protaras", "Limassol": "Limasol", "Koh Samui": "Koh Samui", "Phuket and Phang Nga": "Phuket y Phang Nga", "Sal": "Isla de Sal", "Barbados West Coast": "Costa oeste de Barbados", "Barbados South Coast": "Costa sur de Barbados", "Hurghada": "Hurgada", "Sunny Beach and Nessebar": "Sunny Beach y Nesebar", "Cabarete": "Cabarete", "Punta Cana and Cap Cana": "Punta Cana y Cap Cana", "Obzor and Byala": "Obzor y Byala", "Pomorie": "Pomorie", "Sozopol and the south coast": "Sozopol y la costa sur", "Balchik and Kavarna": "Balchik y Kavarna", "Varna and Golden Sands": "Varna y Golden Sands", "Mamaia and Navodari": "Mamaia y Navodari", "Costinesti": "Costinesti", "West Pomeranian coast": "Costa de Pomerania Occidental", "Gdansk Pomerania coast": "Costa de Pomerania (Gdansk)", "Calabria": "Calabria", "Abruzzo": "Abruzos", "The Peloponnese": "Peloponeso", "Madeira": "Madeira", "Palawan": "Palawan", "Pattaya and Rayong": "Pattaya y Rayong", "Hua Hin and Cha-am": "Hua Hin y Cha-am", "Coronado and Rio Hato": "Coronado y Río Hato", "The French Riviera": "Costa Azul" };
 const coastPath = n => `/coast/${slug(n)}/`;
 const coastPathEs = n => `/es/costa/${slug(COAST_ES[n] || n)}/`;
 const coastsFor = (inv, country) => COASTS.filter(([n, c, rx]) => c === country && inv.filter(p => p.country === c && rx.test(p.loc + " " + p.name)).length >= 3).map(x => x[0]);
@@ -699,19 +719,51 @@ ${grid(list)}`}`,
     list.forEach(p => { (coastOf[p.id] = coastOf[p.id] || []).push(name) });
     const url = coastPath(name);
     const crumbs = [["/", "Home"], [countryPath(country), country], [url, name]];
-    const v = list.map(p => p.usd), mid = v[Math.floor((v.length - 1) / 2)];
+    /* "on the Costa del Sol", "on Madeira", but "in Pomorie" and "in Calabria" */
+    const IN = /^(Obzor and Byala|Pomorie|Balchik and Kavarna|Varna and Golden Sands|Mamaia and Navodari|Costinesti|Calabria|Abruzzo|The Peloponnese|Pattaya and Rayong|Hua Hin and Cha-am|Coronado and Rio Hato|Limassol|Hurghada|Cabarete|Punta Cana and Cap Cana|Sunny Beach and Nessebar|Ayia Napa and Protaras|Phuket and Phang Nga|Sardinia|Sicily|The Algarve|The Cyclades|Bay of Kotor)$/.test(name);
+    const onN = (IN ? "in " : "on ") + (/^The /.test(name) ? "the " + name.slice(4) : /^(Costa|Bay of)/.test(name) || / coast$/i.test(name) ? "the " + name : name);
+    const v = list.map(p => p.usd), mid = v.length % 2 ? v[(v.length - 1) / 2] : Math.round((v[v.length / 2 - 1] + v[v.length / 2]) / 2);
+    /* Everything below is computed from the listings on this coast and the
+       country tables already on the site: no copy written per coast. */
+    const m2 = list.filter(p => p.built).map(p => p.usd / p.built).sort((x, y) => x - y);
+    const m2mid = m2.length ? Math.round(m2.length % 2 ? m2[(m2.length - 1) / 2] : (m2[m2.length / 2 - 1] + m2[m2.length / 2]) / 2) : null;
+    const ready = list.filter(p => !p.np).length, down = list.filter(p => p.down).length;
+    const sandN = list.filter(p => shoreOf(p) === "sand").length, rockN = list.filter(p => shoreOf(p) === "rock").length;
+    const townOf = p => String(p.loc || "").split(",")[0].replace(/\s*\(.*?\)\s*/g, " ").replace(/^near\s+/i, "").trim();
+    const towns = Object.entries(list.reduce((o, p) => { const t = townOf(p); if (t) o[t] = (o[t] || 0) + 1; return o; }, {})).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
+    const bandsHere = BANDS.map(b2 => [b2, list.filter(p => bandOf(p).slug === b2.slug).length]).filter(([, n]) => n);
+    const co = COSTS[country], rule = OWN_RULES.find(x => x[1] === country);
+    const faq = [
+      [`What is the cheapest beachfront home for sale ${onN}?`, `${list[0].name}, at ${money(v[0])}. It is the cheapest of the ${list.length} homes we have verified ${onN}; the median is ${money(mid)}.`],
+      rule ? [`Can a foreigner buy beachfront property ${onN}?`, `${OWN[rule[2]][1]}. ${rule[3]}`] : null,
+      co ? [`What does buying ${onN} cost on top of the price?`, `Expect ${co.lo}% to ${co.hi}% of the price in acquisition costs in ${country}: ${co.items.join("; ")}.`] : null,
+      [`Which towns ${onN} have beachfront homes for sale?`, towns.map(([t, n]) => `${t} (${n})`).join(", ") + "."],
+    ].filter(Boolean);
+    const desc0 = `${list.length} verified beachfront homes ${onN}, ${country}: from ${money(v[0])}, median ${money(mid)}${m2mid ? `, ${money(m2mid)} per m²` : ""}. The seller's own words put each one on the shore.`;
     write(url, layout({
-      title: `Beachfront property for sale on ${name} (${list.length}) | ${BRAND}`,
-      desc: `${list.length} beachfront homes on ${name}, ${country}, from ${money(v[0])}. Each one quotes the seller's own words putting it on the shore.`,
+      title: `Beachfront property for sale ${onN} (${list.length}) | ${BRAND}`,
+      desc: desc0.length > 160 ? `${list.length} verified beachfront homes ${onN}, ${country}, from ${money(v[0])}, median ${money(mid)}. Seller's own proof for each.` : desc0,
       canonical: url, crumbs, image: "/" + list[0].img,
       alt: [{ lang: "en", href: url }, { lang: "es", href: coastPathEs(name) }],
-      body: `<h1>Beachfront property on ${esc(name)}</h1>
-<p class="lead">${list[0].flag} ${list.length} homes we have verified on ${esc(name)}, from ${money(v[0])} to ${money(v[v.length - 1])}, median ${money(mid)}. Every one quotes the seller's own sentence that puts it on the beach.</p>
-<p><a href="${countryPath(country)}">Everything in ${esc(country)}</a> · <a href="/map/?c=${encodeURIComponent(country)}">On the map</a> · <a href="/costs/">What you pay on top</a></p>
+      body: `<h1>Beachfront property ${esc(onN)}</h1>
+<p class="lead">${list[0].flag} ${list.length} homes we have verified ${esc(onN)}, from ${money(v[0])} to ${money(v[v.length - 1])}, median ${money(mid)}. Every one quotes the seller's own sentence that puts it on the beach.</p>
+<p><a href="${countryPath(country)}">Everything in ${esc(country)}</a> · <a href="/map/?c=${encodeURIComponent(country)}">On the map</a> · <a href="/costs/">What you pay on top</a> · <a href="/coast/">Other coasts</a></p>
+<div class="stat">
+<div><div class="k">Cheapest</div><div class="v">${money(v[0])}</div></div>
+<div><div class="k">Median</div><div class="v">${money(mid)}</div><div class="s">half are below this</div></div>
+${m2mid ? `<div><div class="k">Median per m² built</div><div class="v">${money(m2mid)}</div><div class="s">across ${m2.length} with a stated size</div></div>` : ""}
+<div><div class="k">Ready to move in</div><div class="v">${ready} of ${list.length}</div><div class="s">${[list.length - ready ? `${list.length - ready} off-plan or new build` : "none sold off-plan", down ? `${down} advert${down === 1 ? "" : "s"} gone on the last daily check` : ""].filter(Boolean).join(", ")}</div></div>
+<div><div class="k">Shore</div><div class="v">${sandN} sand</div><div class="s">${rockN ? `${rockN} rock, ` : ""}${list.length - sandN - rockN} not stated by the seller</div></div>
+</div>
+<p class="note"><strong>Towns:</strong> ${towns.map(([t, n]) => `${esc(t)} (${n})`).join(" · ")}${bandsHere.length > 1 ? `<br><strong>By price:</strong> ${bandsHere.map(([b2, n]) => `${esc(b2.label)} (${n})`).join(" · ")}` : ""}</p>
 <h2>The ${list.length} homes, cheapest first</h2>
 ${grid(list)}
-<p class="note">A listing appears here when the seller's own address names a town on ${esc(name)}. The coast is our grouping, not the seller's.</p>`,
-      jsonld: [breadcrumbLD(crumbs), { "@context": "https://schema.org", "@type": "ItemList", numberOfItems: list.length, itemListElement: list.slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + listingPath(p), name: p.name })) }],
+<h2>Questions about buying ${esc(onN)}</h2>
+${faq.map(([q, a2]) => `<h3>${esc(q)}</h3>\n<p>${esc(a2)}</p>`).join("\n")}
+<p class="note">A listing appears here when the seller's own address names a town ${esc(onN)}. The coast is our grouping, not the seller's. Ownership and cost figures are the ${esc(country)} rows of <a href="/ownership/">who can own</a> and <a href="/costs/">buying costs</a>.</p>`,
+      jsonld: [breadcrumbLD(crumbs),
+        { "@context": "https://schema.org", "@type": "ItemList", numberOfItems: list.length, itemListElement: list.slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + listingPath(p), name: p.name })) },
+        { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a2]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a2 } })) }],
     }));
   }
 
@@ -745,7 +797,7 @@ ${live.sort((a, b) => b[2].length - a[2].length).map(([n, c, l]) => `<tr><td><a 
       alt: [{ lang: "en", href: url }, { lang: "es", href: esBandPath(b) }],
       body: `<h1>Beachfront property ${esc(b.label)}</h1>
 <p class="lead">${list.length} properties on the shore ${esc(b.label)}, spread across ${cs.length} countries. The cheapest beachfront we can prove anywhere is ${money(cheapest)}.</p>
-<p><a class="btn ghost" href="/?min=${b.lo}${b.hi === Infinity ? "" : "&max=" + b.hi}">Filter this band in the search</a></p>
+<p><a class="btn ghost" href="/?min=${b.lo}${b.hi === Infinity ? "" : "&max=" + b.hi}">Filter this band in the search</a>${({ "under-100k": ["/reports/beachfront-under-100k/", "Where beachfront still costs under $100,000"], "100k-250k": ["/reports/beachfront-under-250k/", "Where you can buy beachfront under $250,000"], "over-1m": ["/reports/beachfront-over-1m/", "What the premium buys over $1,000,000"] })[b.slug] ? ` <a class="btn ghost" href="${({ "under-100k": "/reports/beachfront-under-100k/", "100k-250k": "/reports/beachfront-under-250k/", "over-1m": "/reports/beachfront-over-1m/" })[b.slug]}">Read the report</a>` : ""} <a class="btn ghost" href="/cheapest-beachfront-by-country/">The cheapest in each country</a></p>
 ${(() => {
   const v = list.map(p => p.usd).sort((a, b2) => a - b2);
   const med = v.length % 2 ? v[(v.length - 1) / 2] : Math.round((v[v.length / 2 - 1] + v[v.length / 2]) / 2);

@@ -338,7 +338,7 @@ console.log(`head: ${n} listings · ${c} countries · from ${price}`);
    The generated tree is wiped first. A listing that comes out of the inventory
    has to stop having a page, and a stale page left behind from an earlier build
    is exactly how an index starts lying. public/img is the source and stays. */
-for (const d of ["home", "country", "region", "price", "type", "compare", "es", "admin", "countries", "costs", "ownership", "faq", "beachfront-criteria", "rejected", "press", "about", "methodology", "changelog", "for-agencies", "submit", "contact", "how-we-make-money", "map", "coverage", "reports", "glossary", "how-to-check-a-beachfront-claim", "claim-check", "questions-to-ask-an-agent", "price-per-metre-of-beach", "rock-shore-or-sand", "recently-added", "data", "sitemap", "cheapest-beachfront-by-country", "price-watch", "beachfront-index", "budget", "de", "fr", ".well-known"]) {
+for (const d of ["home", "country", "region", "price", "type", "compare", "es", "admin", "countries", "costs", "ownership", "faq", "beachfront-criteria", "rejected", "press", "about", "methodology", "changelog", "for-agencies", "submit", "contact", "how-we-make-money", "map", "coverage", "reports", "coast", "glossary", "how-to-check-a-beachfront-claim", "claim-check", "questions-to-ask-an-agent", "price-per-metre-of-beach", "rock-shore-or-sand", "recently-added", "data", "sitemap", "cheapest-beachfront-by-country", "price-watch", "beachfront-index", "budget", "de", "fr", ".well-known"]) {
   fs.rmSync(path.join(root, "public", d), { recursive: true, force: true });
 }
 

@@ -220,6 +220,23 @@ ${recent.map(p => `<item>
     const spanish = out.filter(o => o.loc.startsWith("/es/"));
     const pages = out.filter(o => !o.loc.startsWith("/home/") && !o.loc.startsWith("/es/"));
     const today = new Date().toISOString().slice(0, 10);
+    /* lastmod that means something. A page that lists homes changed when the
+       newest home on it was added; stamping every page with the build date
+       teaches Google to ignore the field. Pages that list no home keep the
+       build date. */
+    const addedById = new Map(inv.map(p => [String(p.id), p.added]));
+    for (const o of out) {
+      if (o.lastmod || o.loc.startsWith("/home/")) continue;
+      try {
+        const html = fs.readFileSync(path.join(root, "public", o.loc, o.loc.endsWith("/") ? "index.html" : ""), "utf8");
+        let best = "";
+        for (const m of html.matchAll(/href="\/(?:es\/|de\/|fr\/)?(?:home|casa|haus|maison)\/[^"]*?-(\d+)\/"/g)) {
+          const d = addedById.get(m[1]);
+          if (d && d > best) best = d;
+        }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(best)) o.lastmod = best;
+      } catch { /* not a file we wrote: keep the build date */ }
+    }
     const urlset = items => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${items.map(o => `<url><loc>${SITE}${o.loc}</loc><lastmod>${o.lastmod || today}</lastmod></url>`).join("\n")}

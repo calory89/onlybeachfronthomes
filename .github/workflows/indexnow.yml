@@ -1,12 +1,12 @@
 name: IndexNow
 
 # After a push to main, wait for Cloudflare to publish, then tell Bing and the
-# other IndexNow engines which listing pages changed today. Google does not
+# other IndexNow engines which pages changed today. Google does not
 # use IndexNow; it reads the sitemap.
 on:
   push:
     branches: [main]
-    paths: ["data/**", "src/data.js"]
+    paths: ["data/**", "src/data.js", "scripts/**"]
   workflow_dispatch:
 
 jobs:
@@ -18,8 +18,11 @@ jobs:
       - name: Ping IndexNow with today's pages
         run: |
           today=$(date -u +%Y-%m-%d)
-          curl -s https://onlybeachfronthomes.com/sitemap-homes.xml -o homes.xml
-          urls=$(grep -o "<url><loc>[^<]*</loc><lastmod>$today" homes.xml | sed 's#<url><loc>##; s#</loc>.*##' | head -500 | jq -R . | jq -s .)
+          # listing pages, and since 23 Nov the country, coast and Spanish pages
+          # too: their lastmod is the date of the newest home on them, so
+          # "lastmod is today" means a home was added to that page today.
+          for m in homes pages es; do curl -s "https://onlybeachfronthomes.com/sitemap-$m.xml" -o "$m.xml"; done
+          urls=$(cat homes.xml pages.xml es.xml | grep -o "<url><loc>[^<]*</loc><lastmod>$today" | sed 's#<url><loc>##; s#</loc>.*##' | sort -u | head -2000 | jq -R . | jq -s .)
           n=$(echo "$urls" | jq length)
           echo "pages changed today: $n"
           [ "$n" -gt 0 ] || exit 0
