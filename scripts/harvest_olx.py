@@ -206,7 +206,10 @@ BG_TOWNS = [
 BG_BOUNDARY = re.compile(
     r"(първа линия|на плажа|на самия плаж"
     r"|на брега на морето|директен достъп до плажа|директно на плажа"
-    r"|first line|beach ?front|sea ?front|on the beach)", re.I)
+    # Bulgarian adverts written in English say it with a hyphen as often as
+    # without one, and listing 424 says "first-line location" and was the only
+    # published Bulgarian listing the criterion could not read back.
+    r"|first.line|beach ?front|sea ?front|on the beach|front ?line)", re.I)
 
 BG_DISQUAL = re.compile(
     r"(\b\d{2,4}\s*(?:м|метра|m|metres?)\s*(?:от|до|from|to)\s*(?:плаж|море|beach|sea)"
@@ -302,6 +305,11 @@ AMENITY_BEFORE = re.compile(
     # pools, a padel court, tennis, and a restaurant, with direct beach access"
     # puts one connective in between, and the claim still belongs to the
     # development's facilities list rather than to the home.
+    #
+    # The window stops there on purpose. A wider one reads "moradia T4 com
+    # piscina na primeira linha de costa" as a sentence about a swimming pool,
+    # and that is a house with a pool on the front row. Five published listings
+    # were lost to a thirty-character window before it was put back.
     r"(?:\W{0,14}|\W{0,8}(?:and|with|plus|\be\b|\bcom\b|\bi\b|\by\b)\W{0,6})$", re.I)
 
 

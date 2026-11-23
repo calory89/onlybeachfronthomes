@@ -75,5 +75,15 @@
   "reason": "duplicate",
   "replacement": 468,
   "note": "The same 195 square metre front-line apartment in Pomorie, at the same price, was advertised twice on OLX Bulgaria. Listing 468 is the one we keep."
+ },
+ {
+  "id": 525,
+  "name": "Apartment on the front row, Ravda",
+  "country": "Bulgaria",
+  "loc": "Ravda, Bulgaria",
+  "usd": 136875,
+  "retired": "2026-11-23",
+  "reason": "evidence",
+  "note": "The advert's only positional words are “in close proximity to a grocery shop, a restaurant, first line sea”, and the thing governing that list is “close to”. Two of its three terraces have a sea view. Near the first line is not on it, and this index has no business publishing the difference as if it were not there. Found when the criterion was re-run over everything already published; it was the only listing of 196 that its own test could not read back."
  }
 ]
