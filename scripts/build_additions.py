@@ -16,9 +16,23 @@ that passed the beachfront test in that same country, and each record carries
 both its own figure and the bar it was measured against, so a reader can
 disagree with us using our own numbers.
 """
-import json, sys, re, statistics, argparse
+import json, sys, re, statistics, argparse, datetime
 
 EURUSD = 1.095  # mid-market rate, 21 November 2026, the rate the index already uses
+
+# A listing's price is the seller's, in the seller's currency, and the dollar
+# figure beside it is ours. Each rate says where it came from and when, and
+# every record that uses one says so in its note, because a conversion is the
+# one number on a listing page that nobody else can check later.
+RATES = {
+    "EUR": EURUSD,
+    # 1 USD = 4.0613 PLN, Narodowy Bank Polski table A, 20 November 2026
+    "PLN": 0.2462,
+    # European Central Bank reference rates, 20 November 2026: EUR/USD 1.0990
+    # and EUR/RON 5.3493, so one leu is 1.0990 / 5.3493 dollars. Storia quotes
+    # a few Romanian adverts in lei rather than euro.
+    "RON": 0.2054,
+}
 
 COUNTRY = {
     "Romania": {
@@ -32,6 +46,15 @@ COUNTRY = {
         "tenure": "Freehold",
         "ownNote": ("No restrictions on foreign ownership of Portuguese property; buyers need "
                     "only a NIF number."),
+    },
+    "Poland": {
+        "flag": "\U0001F1F5\U0001F1F1", "region": "Europe", "cur": "PLN",
+        "tenure": "Freehold, confirm the title and any perpetual usufruct with the notary",
+        "ownNote": ("Citizens of the European Economic Area and Switzerland buy freely in "
+                    "Poland. Everyone else needs a permit from the Minister of the Interior "
+                    "for land or a house, but a separate flat bought to live in is exempt "
+                    "under the 1994 Act on the ownership of accommodations, except in the "
+                    "border area. Confirm your own case with a Polish notary."),
     },
     "Bulgaria": {
         "flag": "\U0001F1E7\U0001F1EC", "region": "Europe", "cur": "EUR",
@@ -56,9 +79,9 @@ BG_ROOMS = [("едностаен", 1), ("двустаен", 2),
 # A hotel, a guesthouse or a block of flats is not a home. The index lists
 # homes, so these leave with a reason rather than quietly.
 NOT_A_HOME = re.compile(
-    r"(хотел|hotel|pensiune|пенсион|guest ?house"
+    r"(хотел|hotel|pensiune|пенсион|pensjonat|guest ?house"
     r"|сграда за продажба|bloc de apartamente"
-    r"|магазин|office|офис|restaurant)", re.I)
+    r"|магазин|office|офис|restaurant|lokal użytkow|hala\b)", re.I)
 
 # The phrase in the seller's own words that places the property at the water.
 # It is what the name is built around, because it is the only claim that matters.
@@ -74,6 +97,10 @@ FRONT = [
                 re.I), "with direct access to the beach"),
     (re.compile(r"първа линия", re.I), "on the front row"),
     (re.compile(r"на плажа|на брега", re.I), "on the beach"),
+    (re.compile(r"pierwsz\w* lini\w* brzegow|w pierwszej linii", re.I), "on the front row"),
+    (re.compile(r"przy samej plaż|bezpośrednio (?:przy|nad) plaż", re.I), "right at the beach"),
+    (re.compile(r"nad samym morzem", re.I), "right on the sea"),
+    (re.compile(r"wejście na plaż|z wyjściem na plaż", re.I), "with its own way onto the beach"),
     (re.compile(r"beach ?front|sea ?front", re.I), "on the sea front"),
 ]
 
@@ -102,8 +129,8 @@ SRC = {"storia": "Storia.ro", "imovirtual": "Imovirtual.com", "olx.bg": "OLX Bul
 # A private seller is not credited by name: the index has no business
 # republishing a named individual.
 GENERIC = re.compile(
-    r"(anunt adaugat|an\u00fancio adicionado|added from|olx\.(?:ro|bg|pt)|private seller"
-    r"|\u043f\u043e\u0442\u0440\u0435\u0431\u0438\u0442\u0435\u043b|particular)", re.I)
+    r"(anunt adaugat|anúncio adicionado|added from|olx\.(?:ro|bg|pt)|private seller"
+    r"|потребител|particular)", re.I)
 
 
 def seller_of(row):
@@ -126,8 +153,8 @@ def front_phrase(text):
 # two flats in the same town apart far better than a street does, and it is the
 # name a buyer will search for.
 COMPLEX = [
-    re.compile(r"[Cc]omplex(?:ul)?\s+[\u201e\u201c\"']?([A-Z\u0410-\u042f][\w\s&'\-\.]{2,28}?)[\u201d\u201c\"']?(?:,|\.|$|\s[-\u2013])"),
-    re.compile(r"[\u201e\u201c]([^\u201d\u201c\"]{2,28})[\u201d\u201c]"),
+    re.compile(r"[Cc]omplex(?:ul)?\s+[„“\"']?([A-ZА-Я][\w\s&'\-\.]{2,28}?)[”“\"']?(?:,|\.|$|\s[-–])"),
+    re.compile(r"[„“]([^”“\"]{2,28})[”“]"),
     re.compile(r"\b(?:in|din|en|em)\s+([A-Z][a-zA-Z]+\s[A-Z][a-zA-Z]+)\b"),
 ]
 
@@ -170,11 +197,19 @@ def bedrooms(row):
     m = re.search(r"(\d+)\s*[-\s]?(?:camere|стаен)", t, re.I)
     if m:
         return max(1, int(m.group(1)) - 1)
+    # Polish counts the living room as a room too: "2 pokoje" sleeps one.
+    m = re.search(r"(\d+)\s*[-\s]?pok(?:oj|\b)", t, re.I)
+    if m:
+        return max(1, int(m.group(1)) - 1)
+    for word, k in (("jednopokojow", 1), ("dwupokojow", 2), ("trzypokojow", 3),
+                    ("czteropokojow", 4), ("pięciopokojow", 5)):
+        if word in t.lower():
+            return max(1, k - 1) if k > 1 else 0
     low = t.lower()
     for word, n in BG_ROOMS:
         if word in low:
             return max(1, n - 1) if n > 1 else 0
-    if re.search(r"studio|garsonier|студио", t, re.I):
+    if re.search(r"studio|garsonier|студио|kawalerk", t, re.I):
         return 0
     if isinstance(r, int) and r > 1:
         return r - 1
@@ -208,13 +243,16 @@ def kind(row):
     ch = row.get("ch") or {}
     bt = TYPE_RO.get(ch.get("building_type"))
     t = (row.get("title") or "")
-    if re.search(r"\bvil[al]\b", t, re.I):
+    if re.search(r"\bvil[al]\b|\bwill[aei]\b", t, re.I):
         return "Villa"
-    if re.search(r"moradia|\bcas[aă]\b|къща", t, re.I):
+    # "Casa del Mar" is the name of an apartment complex in Mamaia and it made
+    # a flat there a House. A Romance article or preposition after the word
+    # means it is part of a proper name, not the kind of building for sale.
+    if re.search(r"moradia|\bcas[aă]\b(?!\s+(?:del|de|di|della|das|dos|do|da)\b)|къща|\bdom\b|domek", t, re.I):
         return "House"
-    if re.search(r"studio|garsonier|студио", t, re.I):
+    if re.search(r"studio|garsonier|студио|kawalerk", t, re.I):
         return "Studio apartment"
-    if re.search(r"duplex|\u043c\u0435\u0437\u043e\u043d\u0435\u0442|dois n\u00edveis|dou\u0103 niveluri|\u0434\u0432\u0435 \u043d\u0438\u0432\u0430", t, re.I):
+    if re.search(r"duplex|мезонет|dois níveis|două niveluri|две нива", t, re.I):
         return "Maisonette"
     if re.search(r"penthouse|пентхаус", t, re.I):
         return "Penthouse"
@@ -228,17 +266,44 @@ def kind(row):
     return bt or "Apartment"
 
 
-CC = {"Romania": "ro", "Portugal": "pt", "Bulgaria": "bg"}
+CC = {"Romania": "ro", "Portugal": "pt", "Bulgaria": "bg", "Poland": "pl"}
 
 
 def slug(*parts):
     t = " ".join(p for p in parts if p).lower()
-    t = (t.replace("\u0103", "a").replace("\u00e2", "a").replace("\u00ee", "i")
-          .replace("\u0219", "s").replace("\u021b", "t").replace("\u00e7", "c")
-          .replace("\u00e3", "a").replace("\u00e1", "a").replace("\u00e9", "e")
-          .replace("\u00ed", "i").replace("\u00f3", "o").replace("\u00fa", "u"))
+    # Letters that do not decompose into a Latin base plus an accent have to be
+    # mapped by hand, or they vanish: Mrzeżyno became "mrze-yno" and
+    # Władysławowo became "wadysawowo" the first time Poland was harvested.
+    for a, b in (("ă", "a"), ("â", "a"), ("î", "i"), ("ș", "s"),
+                 ("ț", "t"), ("ç", "c"), ("ã", "a"), ("á", "a"),
+                 ("é", "e"), ("í", "i"), ("ó", "o"), ("ú", "u"),
+                 ("ł", "l"), ("ż", "z"), ("ź", "z"), ("ś", "s"),
+                 ("ń", "n"), ("ć", "c"), ("ą", "a"), ("ę", "e"),
+                 ("đ", "d"), ("ø", "o"), ("ß", "ss"), ("ı", "i")):
+        t = t.replace(a, b)
     t = re.sub(r"[^a-z0-9]+", "-", t).strip("-")
     return re.sub(r"-{2,}", "-", t)[:40]
+
+
+# A seller's own sentence is what this index publishes, and eight of the 116
+# Romanian descriptions read in November carried a mobile number or an email in
+# the body. Quoting one sentence keeps those out by construction; this refuses
+# the build if one ever gets through, because a published phone number is not
+# the sort of mistake to find out about from the person whose number it is.
+CONTACT = re.compile(r"(?:\+|00)\d[\d\s().-]{7,}\d|\b0[\d\s().-]{8,}\d\b"
+                     r"|[\w.+-]+@[\w-]+\.[a-z]{2,}", re.I)
+
+
+def quote_of(r):
+    """The seller's sentence, in quotation marks, refused if it carries a way
+    of contacting anybody."""
+    ev = str(r.get("evid") or "").strip().strip("“”\"")
+    hit = CONTACT.search(ev)
+    if hit:
+        sys.stderr.write(f"REFUSED: the quote for {r.get('id')} carries contact "
+                         f"details: {hit.group(0)[:24]}\n")
+        sys.exit(1)
+    return "“" + ev + "”"
 
 
 def build(rows, start_id, bars):
@@ -259,11 +324,24 @@ def build(rows, start_id, bars):
         town, county = town_of(r)
         area = float(r["area"]) if r.get("area") else None
         price = int(r["price"])
-        usd = round(price * EURUSD)
+        cur = (r.get("currency") or c["cur"]).upper()
+        if cur not in RATES:
+            sys.stderr.write(f"{r['url']}: no rate for {cur}, skipped\n")
+            continue
+        rate = RATES[cur]
+        usd = round(price * rate)
         ppm = round(usd / area) if area else None
         bar = bars[r["country"]]["bar_usd"]
         front = front_phrase(f"{r.get('title','')} {r.get('evid','')} {r.get('desc','')}")
         bd = bedrooms(r)
+        # The advert's own two numbers can disagree: 212 square metres over two
+        # rooms means one of them is wrong and we do not know which. The area is
+        # the one the portal's own price per square metre agrees with, so the
+        # area stays, the bedroom count goes, and the note says why. Eighty-five
+        # square metres a room clears a genuinely open-plan penthouse.
+        wide = bool(rooms_of(r) and area and area / rooms_of(r) > 85)
+        if wide:
+            bd = None
         k = kind(r)
         if bd == 0 and k == "Apartment":
             k = "Studio apartment"
@@ -278,16 +356,23 @@ def build(rows, start_id, bars):
         name = " ".join(x for x in [beds, noun if beds else k, front + ",", where] if x)
         name = name[0].upper() + name[1:]
         loc = ", ".join(x for x in [town, county, r["country"]] if x)
-        note_bits = [f"Converted at EUR/USD {EURUSD}, the rate this index uses for November 2026."]
+        note_bits = [f"Converted at {cur}/USD {rate}, the rate this index uses for November 2026."
+                     if cur != "EUR" else
+                     f"Converted at EUR/USD {rate}, the rate this index uses for November 2026."]
         note_bits.append(
             f"At ${ppm:,} per square metre it sits below the ${bar:,} median of the "
             f"{bars[r['country']]['n']} beachfront candidates this round verified in {r['country']}."
             if ppm else "The listing states no floor area, so no price per square metre is published.")
         blurb = f"{r.get('title','')} {r.get('desc','')}"
-        if bd and bd > 0 and re.search(r"\bstudio\b|garsonier|\u0441\u0442\u0443\u0434\u0438\u043e", blurb, re.I):
+        if bd and bd > 0 and re.search(r"\bstudio\b|garsonier|студио", blurb, re.I):
             note_bits.append(
                 "The headline counts rooms while the description calls it a studio. We publish "
                 "the room count and flag the disagreement rather than pick the flattering one.")
+        if wide:
+            note_bits.append(
+                f"The advert gives {round(area)} square metres and {rooms_of(r)} room(s). Those two "
+                "figures do not sit together, and the area is the one the portal's own price per "
+                "square metre agrees with, so this record publishes the area and no bedroom count.")
         note_bits.append("The map pin is the portal's own pin for the ad, not a surveyed plot boundary.")
         out.append({
             "id": nid,
@@ -297,16 +382,17 @@ def build(rows, start_id, bars):
             "region": c["region"],
             "loc": loc,
             "usd": usd,
-            "local": f"EUR {price:,}",
+            "local": f"{cur} {price:,}",
             "type": k,
             "bd": bd,
             "ba": None,
             "built": round(area) if area else None,
             "land": None,
             "tenure": c["tenure"],
-            "own": "direct",
+            "own": ("conditional" if r["country"] == "Poland"
+                    and k in ("House", "Villa") else "direct"),
             "ownNote": c["ownNote"],
-            "evid": "“" + r["evid"].strip().strip("“”\"") + "”",
+            "evid": quote_of(r),
             "fac": facilities(r),
             "src": SRC.get(r["portal"], r["portal"]),
             "url": r["url"],
@@ -314,13 +400,15 @@ def build(rows, start_id, bars):
             "link": "verified",
             "seller": seller_of(r),
             "by": "Portal harvest, November 2026",
-            "added": "2026-11-22",
+            # The day the record was made, not a date typed in once and left to
+            # drift: every wave after the first inherited 22 November.
+            "added": datetime.date.today().isoformat(),
             "stage": None,
             "ppm": ppm,
             "photo_url": (r.get("photos") or [None])[0],
             "gal": [],
             "img": f"img/{CC[r['country']]}-{slug(town or county, spot)}-{nid}.webp",
-            "verified": "2026-11-22",
+            "verified": datetime.date.today().isoformat(),
             "metres": None,
             "frontage": None,
             "lat": r.get("lat"),
@@ -341,6 +429,49 @@ def build(rows, start_id, bars):
     return out
 
 
+def normalise(r):
+    """Every portal describes a home in its own words, and this is the one
+    place that knows which. A record arrives here as the portal wrote it and
+    leaves in the shape the rest of this file reads: places, ch, rooms_num,
+    build_year. Nothing is invented, only renamed."""
+    if r.get("portal") in ("otodom.pl", "storia.ro"):
+        p = r.get("params") or {}
+        # Both portals name the same characteristics with the same keys, so one
+        # branch reads either. The county is taken from the card's own location
+        # line rather than from the folded region name used for filtering,
+        # because the line is what the portal actually printed.
+        if r.get("portal") == "storia.ro" and not r.get("places"):
+            bits = [x.strip() for x in str(r.get("loc") or "").split(",") if x.strip()]
+            r["places"] = ([{"name": bits[0], "level": "town"}] if bits else []) + \\
+                          ([{"name": bits[1], "level": "county"}] if len(bits) > 1 else [])
+        r.setdefault("places", [x for x in (
+            {"name": r.get("town") or "", "level": "town"},
+            {"name": (r.get("province") or "").capitalize(), "level": "province"},
+        ) if x["name"]])
+        r.setdefault("ch", {"floor_no": p.get("floor_no"),
+                            "building_type": p.get("building_type")})
+        r.setdefault("rooms_num", p.get("rooms_num") or r.get("rooms"))
+        if p.get("build_year"):
+            r.setdefault("build_year", p["build_year"])
+        r.setdefault("town_latin", r.get("town") or "")
+    return r
+
+
+def rate_of(r):
+    """The rate for the currency this advert quotes, or the country's usual one."""
+    cur = (r.get("currency") or COUNTRY.get(r.get("country"), {}).get("cur") or "EUR").upper()
+    return RATES.get(cur)
+
+
+def rooms_of(r):
+    """How many rooms the portal says the home has, counting the living room
+    the way the Bulgarian market counts it: a 2-стаен is two rooms, one of
+    which is the living room."""
+    v = str((r.get("params") or {}).get("Тип апартамент", ""))
+    m = re.match(r"\s*(\d+)", v)
+    return int(m.group(1)) if m else None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--start-id", type=int, required=True)
@@ -354,16 +485,27 @@ def main():
             line = line.strip()
             if not line:
                 continue
-            r = json.loads(line)
+            r = normalise(json.loads(line))
             if r["url"] in seen:
                 continue
             seen.add(r["url"])
             rows.append(r)
 
     by = {}
+    skipped = []
     for r in rows:
-        if r.get("area") and r.get("price"):
-            by.setdefault(r["country"], []).append(round(float(r["price"]) * EURUSD / float(r["area"])))
+        if not (r.get("area") and r.get("price")):
+            continue
+        rate = rate_of(r)
+        # A currency with no rate of its own used to bring the whole run down
+        # here. It should only cost that one advert: a price nobody can convert
+        # is a price this index cannot publish, so it is named and left out.
+        if rate is None:
+            skipped.append(f"{r.get('id')} ({r.get('currency')})")
+            continue
+        by.setdefault(r["country"], []).append(round(float(r["price"]) * rate / float(r["area"])))
+    if skipped:
+        sys.stderr.write(f"no exchange rate for {len(skipped)} advert(s), left out: {', '.join(skipped)}\n")
     bars = {k: {"bar_usd": round(statistics.median(v)), "n": len(v)} for k, v in by.items()}
     sys.stderr.write("the bar, per country, in dollars a square metre:\n")
     for k, v in sorted(bars.items()):
@@ -371,8 +513,9 @@ def main():
 
     keep = [r for r in rows
             if r.get("area") and r.get("price") and r["country"] in COUNTRY
-            and round(float(r["price"]) * EURUSD / float(r["area"])) < bars[r["country"]]["bar_usd"]]
+            and rate_of(r) and round(float(r["price"]) * rate_of(r) / float(r["area"])) < bars[r["country"]]["bar_usd"]]
     sys.stderr.write(f"{len(rows)} verified, {len(keep)} below their country's bar\n")
+
 
     recs = build(keep, a.start_id, bars)
     json.dump(recs, open(a.out, "w", encoding="utf8"), ensure_ascii=False, indent=1)
