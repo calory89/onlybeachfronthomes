@@ -1,0 +1,77 @@
+name: Round 10, publish round 9 and the accessibility fixes found verifying it
+
+# A one-shot job, the same shape as the round 6 and round 9 ones. The session
+# that wrote rounds 9 and 10 works in the cloud without write access to this
+# repository through git, and the files these rounds change (scripts/es.mjs,
+# scripts/content.mjs, scripts/pages.mjs, src/template.html) are too large to
+# retype through an API call. So the change travels as two small scripts of
+# exact string replacements, applied here where the whole checkout already is,
+# and committed only if the build and all of check.mjs's refusals still pass.
+#
+# Round 9's own workflow never ran: its first push carried broken YAML, and the
+# fix touched only the workflow file, so the path trigger did not fire again.
+# This one applies round 9's script first and then round 10's, and deletes both
+# scripts and both workflows in the same commit, so neither can run twice.
+#
+# Verified before pushing: on a clean checkout, round 9's script followed by
+# round 10's leaves src/template.html and the five scripts byte for byte
+# identical to the copies that were built, checked and audited with axe.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/round10-a11y.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Apply the round 9 edits, if they are not in already
+        run: |
+          if [ -f scripts/round9-es-a11y.py ]; then
+            python3 scripts/round9-es-a11y.py .
+          else
+            echo "round 9 script is not here, so its edits are already in"
+          fi
+
+      - name: Apply the round 10 edits
+        run: python3 scripts/round10-a11y.py .
+
+      - name: Build
+        run: node scripts/build.mjs
+
+      - name: Refuse a bad build
+        run: node scripts/check.mjs
+
+      - name: Commit if, and only if, both passed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A scripts src public/index.html .github/workflows
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit \
+              -m "Rounds 9 and 10: the Spanish side at par, the pages that carry the argument, and six accessibility fixes" \
+              -m "Round 9, written an hour ago and never applied because its own workflow could not be launched: the 63 listings harvested on 22 November get a Spanish name and a Spanish translation of the seller's sentence, labelled as ours, from data/es.json. The caveat under every listing is translated sentence by sentence at build time, so 287 more Spanish pages stop showing an English paragraph; check.mjs counts the 45 left. Tenure and the advert's feature list go through a dictionary. /es/descartes/ names all 71 rejections and gives all 71 reasons in Spanish. /methodology/ and /es/metodo/ explain the filter that changed on 22 November, a claim about position against a claim about atmosphere, with the real phrases in both languages and the whole funnel: 9,700 adverts read, 63 published. /rejected/ carries the same numbers. /coverage/ says which portals can be read, which answer 403, and which asked in robots.txt not to be aggregated, which is the honest explanation for Spain, Italy and Greece being thin. A table that scrolls sideways can now be reached with a keyboard, the Leaflet attribution fix reaches /es/mapa/, and the two price boxes get a real name." \
+              -m "Round 10, found while verifying round 9 with axe before publishing it: the units and theme buttons had an accessible name that did not contain the words on them, which breaks voice control (label-content-name-mismatch, serious). The second line of the big call to action on a listing sat at 4.26:1 in the light scheme and 3.06:1 in the dark one, and its first line at 3.63:1 in the dark one, all under 4.5:1. The five views that are not the listings one hid the page's only heading of the first rank along with the hero, so nav() now writes one for the view that is on screen." \
+              -m "Verified before the push: build and check.mjs pass with 518 listings and 52 countries, the front page at 577 bytes a listing against a 650 byte budget, and axe clean in both colour schemes at 1280 and 320 px on 21 pages and on five interactions, with no console errors."
+            git push
+          fi
