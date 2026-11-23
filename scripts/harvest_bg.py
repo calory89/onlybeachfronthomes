@@ -37,6 +37,31 @@ SEARCHES = [
     "/nedvizhimi-imoti/prodazhbi/primorsko/?page={p}",
     "/nedvizhimi-imoti/prodazhbi/sveti-vlas/?page={p}",
     "/nedvizhimi-imoti/prodazhbi/obzor/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/chernomorets/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/lozenets/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/kiten/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/ahtopol/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/sinemorets/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/albena/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/kranevo/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/shabla/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/byala/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/elenite/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/ravda/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/aheloy/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/pomorie/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/tsarevo/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/dyuni/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/krapets/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/tyulenovo/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/shkorpilovtsi/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/kamchiya/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/slanchev-bryag/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/zlatni-pyasatsi/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/bliznatsi/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/topola/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/rogachevo/?page={p}",
+    "/nedvizhimi-imoti/prodazhbi/general-kantardzhievo/?page={p}",
 ]
 
 BOUNDARY = re.compile(
@@ -53,6 +78,15 @@ DISQUAL = re.compile(
     r"|\b\d+\s*(?:мин|минути|min|minutes)\s*(?:пешком|до|от|walk|from)"
     r"|втора линия|second line|walking distance"
     r"|близо до плажа)", re.I)
+
+# "a place for a house among fields and hills, and not on the first line of
+# the sea" is an advert for an inland plot that names the thing it is not.
+# The boundary test reads the words and not the sentence, so the sentence has
+# to be read here, before the words are believed.
+NEGATED = re.compile(
+    r"((?:а )?не (?:е )?(?:на )?първа линия"
+    r"|не е на плажа"
+    r"|not (?:on|in) the first line|not beach ?front|not on the beach)", re.I)
 
 PROJECT = re.compile(
     r"(парцел|земя|груб строеж"
@@ -122,6 +156,76 @@ def cards(page_html):
     return out
 
 
+# This index lists homes. A shop, an office, a garage, a restaurant or a
+# warehouse on the front row is still not somewhere to live, and the boundary
+# test cannot tell the difference, because the seller's wording is the same.
+NOT_A_HOME = re.compile(
+    r"(\u043c\u0430\u0433\u0430\u0437\u0438\u043d|\u0442\u044a\u0440\u0433\u043e\u0432\u0441\u043a\u043e \u043f\u043e\u043c\u0435\u0449\u0435\u043d\u0438\u0435|\u043e\u0444\u0438\u0441|\u0433\u0430\u0440\u0430\u0436|\u0441\u043a\u043b\u0430\u0434"
+    r"|\u0437\u0430\u0432\u0435\u0434\u0435\u043d\u0438\u0435|\u0440\u0435\u0441\u0442\u043e\u0440\u0430\u043d\u0442|\u043a\u0430\u0444\u0435|\u0445\u043e\u0442\u0435\u043b\b|\u0431\u0438\u0437\u043d\u0435\u0441 \u0438\u043c\u043e\u0442"
+    r"|shop\b|retail\b|office\b|garage\b|warehouse\b|restaurant\b|hotel\b)", re.I)
+# Read in the first words of the title only, where the thing being sold is
+# named. Further in, the same words describe the neighbours: an apartment
+# "\u0432 \u0445\u043e\u0442\u0435\u043b\u0441\u043a\u0438 \u043a\u043e\u043c\u043f\u043b\u0435\u043a\u0441" is a flat in a resort block, which this index lists, and
+# "\u0431\u043b\u0438\u0437\u043e \u0434\u043e \u0440\u0435\u0441\u0442\u043e\u0440\u0430\u043d\u0442" is an amenity, not the property.
+SUBJECT_CHARS = 30
+
+
+def clean_desc(s):
+    """Whatever the description extraction caught, minus the markup it caught
+    with it. One of the paths through the page leaves the tail of the opening
+    tag in front of the text, and that tail was reaching the published quote:
+    "data-testid=\"ad_description\" class=\"...\"> \u041e\u043f\u0438\u0441\u0430\u043d\u0438\u0435 Searching for your
+    dream flat ...". A reader should see the seller's sentence and nothing of
+    ours, so the attributes go, and so does the portal's own "Description"
+    heading, which is a label and not something the seller wrote."""
+    s = re.sub(r'^[^<>]{0,400}?class="[^"]*">\s*', "", s)
+    s = re.sub(r'^\s*(?:[\w-]+="[^"]*"\s*)+/?>\s*', "", s)
+    s = re.sub(r"^\s*\u041e\u043f\u0438\u0441\u0430\u043d\u0438\u0435\s*", "", s)
+    return s.strip()
+
+
+# Abbreviations that end in a full stop and do not end a sentence. Without
+# this the quote for a 43 square metre studio began mid-word, because the
+# sentence was cut at the stop inside "43 \u043a\u0432.\u043c".
+ABBR = ("\u043a\u0432.\u043c", "\u043a\u0432.", "\u0433\u0440.", "\u0441.", "\u043a.\u043a.", "\u0443\u043b.", "\u0431\u043b.", "\u0435\u0442.", "\u0436.\u043a.", "\u043c.", "\u043b\u0432.", "\u043f\u0440.")
+
+
+def sentence_bounds(text, lo, hi):
+    """The sentence around text[lo:hi], as a pair of offsets.
+
+    Walks back over stops that belong to an abbreviation rather than to the
+    end of a sentence, and does not leave a stop sitting behind an exclamation
+    or a question mark, which is how "\u041f\u044a\u0440\u0432\u0430 \u043b\u0438\u043d\u0438\u044f!." happened."""
+    start = lo
+    while True:
+        i = text.rfind(".", 0, start)
+        if i < 0:
+            start = 0
+            break
+        head = text[max(0, i - 6):i + 1].lower()
+        if any(head.endswith(a) for a in ABBR):
+            start = i
+            continue
+        start = i + 1
+        break
+    end = hi
+    while True:
+        j = text.find(".", end)
+        if j < 0:
+            end = len(text)
+            break
+        head = text[max(0, j - 6):j + 1].lower()
+        if any(head.endswith(a) for a in ABBR):
+            end = j + 1
+            continue
+        end = j + 1
+        break
+    out = text[start:end].strip()
+    while out[-2:] in ("!.", "?.", "..", ":."):
+        out = out[:-1]
+    return out
+
+
 def looks_like_project(t):
     return bool(PROJECT.search(t or ""))
 
@@ -155,7 +259,7 @@ def verify(cand):
     if len(desc) < 60:
         m2 = re.search(r'<meta name="description" content="([^"]{60,})"', h)
         desc = htmlmod.unescape(m2.group(1)) if m2 else ""
-    desc = re.sub(r"\s+", " ", desc).strip()
+    desc = clean_desc(re.sub(r"\s+", " ", desc).strip())
     if len(desc) < 60:
         return None, "no usable description"
     whole = f"{cand['title']}. {desc}"
@@ -164,13 +268,17 @@ def verify(cand):
     d = DISQUAL.search(whole)
     if d:
         return None, f"disqualifying wording: {d.group(0)[:60]}"
+    neg = NEGATED.search(whole)
+    if neg:
+        return None, f"the claim is denied, not made: {neg.group(0)[:60]}"
+    nh = NOT_A_HOME.search((cand["title"] or "")[:SUBJECT_CHARS])
+    if nh:
+        return None, f"not somewhere to live: {nh.group(0)[:40]}"
     b = BOUNDARY.search(whole)
     if not b:
         return None, "nothing in the description places it at the water"
-    start = max(0, whole.rfind(".", 0, b.start()) + 1)
-    end = whole.find(".", b.end())
     c = dict(cand)
-    c["evid"] = whole[start:(end + 1 if end > 0 else len(whole))].strip()[:400]
+    c["evid"] = sentence_bounds(whole, b.start(), b.end())[:400]
     c["desc_len"] = len(desc)
     c["desc"] = desc[:4000]
     return c, None

@@ -136,6 +136,66 @@ RO_NOT_A_HOME = re.compile(
 # ─────────────────────────── Bulgaria ────────────────────────
 # Kept here so one script can run every country the index harvests, with the
 # same vocabularies scripts/harvest_bg.py proved.
+# Portugal. Imovirtual is the same group's portal as Otodom and Storia, so it
+# is read by scripts/harvest_otodom.py and never by the OLX crawler; what it
+# needs from here is the language, not the town list.
+#
+# "Primeira linha" is the claim. "Frente ao mar" is kept because in Portuguese
+# listings it is written about the building and not about the view, but a
+# stated distance or a walking time still disqualifies, and those are the two
+# ways a Portuguese advert admits the sea is further off than it sounds.
+# "Primeira linha" on its own is not a claim about the sea. One advert used it
+# about the shops: "todos os servicos e comercio para uma primeira linha de
+# necessidades". So the phrase has to be followed by the water, and "beira-mar"
+# on its own is gone entirely: four adverts from one agency carried nothing but
+# "Venha conhecer este paraiso a Beira Mar!", which is a slogan and not a
+# position.
+PT_BOUNDARY = re.compile(
+    r"(primeir[ao]s? linha (?:de |da |do )?(?:mar|praia|costa|oceano|areia|dunas)"
+    r"|1ª linha (?:de |da |do )?(?:mar|praia|costa|oceano)"
+    r"|primeira linha(?=[^.]{0,36}(?:\bmar\b|praia|costa|oceano|areia))"
+    r"|frente (?:ao |de |para o )?mar\b|frente [àa] praia"
+    r"|em frente [àa] praia|em frente ao mar"
+    r"|p[ée]s? na areia|[àa] beira da praia"
+    r"|acesso direct?o [àa] (?:praia|areia|mar)"
+    r"|junto [àa] areia"
+    r"|first line(?=[^.]{0,34}(?:sea|beach|water|ocean|coast|shore))"
+    # English-language adverts for Portuguese homes are common enough that the
+    # English way of saying it belongs in the Portuguese gate
+    r"|direct (?:beach|sea|private beach) access|on the (?:beach|sand|shore)"
+    r"|beach ?front|ocean ?front|sea ?front)", re.I)
+
+# A distance, a walking time, a second line, or the word that admits the sea is
+# near rather than in front: perto, próximo, a poucos passos.
+PT_DISQUAL = re.compile(
+    r"(\b\d{2,4}\s*(?:m|metros)\s*(?:da|do|de|at[ée])\s*(?:praia|mar|areia)"
+    # Spelled out on purpose. "Apartamento com area total de 222m" is an area
+    # and "a praia fica a 300 metros" is a distance, and bare m cannot tell
+    # them apart in a language that writes both.
+    r"|(?:praia|mar|areia)[^.]{0,36}?\b\d{2,4}\s*metros\b"
+    # and a walking time only counts when it is a walk to the water. The number
+    # is often a word rather than a digit: "a escassos minutos da praia".
+    r"|(?:\b\d+|poucos|escassos|alguns|dois|tr[ê e]s|quatro|cinco|dez)\s*minut\w*"
+    r"[^.]{0,26}?(?:praia|mar\b|areia)"
+    r"|(?:praia|mar\b|areia)[^.]{0,26}?(?:\b\d+|poucos|escassos|alguns)\s*minut\w*"
+    r"|segunda linha|a poucos passos|a dois passos"
+    r"|perto d[ao] (?:praia|mar)|pr[óo]xim\w* d[ao] (?:praia|mar))", re.I)
+
+PT_DWELLING = re.compile(
+    r"(apartamento|morada|moradia|vivenda|\bcasa\b|\bt[0-5]\b|est[úu]dio"
+    r"|studio\b|penthouse|duplex|apartment|house\b|villa\b)", re.I)
+PT_SUBJECT_PLOT = re.compile(r"(\bterreno\b|\blote\b|\bparcela\b|\bplot\b|\bland\b)", re.I)
+PT_PROJECT = re.compile(
+    r"(para recuperar|para remodelar|para obras|em construção|em construcao"
+    r"|para reabilita\w*|para reabilitar|para restaurar|a necessitar de obras"
+    r"|em planta|na planta|ruína|\bruina\b|devoluto para restauro"
+    r"|under construction|off.?plan|shell)", re.I)
+PT_NOT_A_HOME = re.compile(
+    r"(mobil.?home|casa m[óo]vel|pr[ée].?fabricad\w*|\bcaravana\b|\bbungaló?w?\b"
+    r"|espaço comercial|espaco comercial|escrit[óo]rio|\bloja\b|armaz[ée]m"
+    r"|\bgaragem\b|\bgarage\b|restaurante|\bhotel\b|hostel\b|pens[ãa]o\b"
+    r"|\boffice\b|\bshop\b|warehouse\b)", re.I)
+
 BG_TOWNS = [
     "chernomorets", "lozenets", "kiten", "ahtopol", "sinemorets", "albena",
     "kranevo", "shabla", "byala", "elenite", "ravda", "aheloy", "pomorie",
@@ -198,6 +258,18 @@ COUNTRIES = {
         "project": BG_PROJECT, "not_a_home": BG_NOT_A_HOME,
         "subject_plot": BG_SUBJECT_PLOT, "dwelling": BG_DWELLING,
     },
+    "pt": {
+        "name": "Portugal", "flag": "\U0001F1F5\U0001F1F9", "portal": "imovirtual.com",
+        "base": "https://www.imovirtual.com", "ad": "/pt/anuncio/", "lang": "pt,en;q=0.8",
+        # Imovirtual publishes the pin, so there is nothing to crawl by town and
+        # nothing to geocode. The box is here for the coastline check alone, and
+        # it has to reach the Azores in the west and Madeira in the south.
+        "paths": [], "towns": [], "currency": "EUR",
+        "box": (-31.40, 30.00, -6.10, 42.20),
+        "boundary": PT_BOUNDARY, "disqual": PT_DISQUAL,
+        "project": PT_PROJECT, "not_a_home": PT_NOT_A_HOME,
+        "subject_plot": PT_SUBJECT_PLOT, "dwelling": PT_DWELLING,
+    },
 }
 
 # Water that is not the sea. "Pierwsza linia" is a claim about a front row and
@@ -225,7 +297,35 @@ AMENITY_BEFORE = re.compile(
     r"(piscin\w*|restaurant\w*|\bbar\w*|teras\w*|\bclub\w*|ponton\w*|sezlong\w*|solari\w*"
     r"|basen\w*|plac zabaw|kawiarni\w*|leżaki"
     r"|басейн\w*|ресторан\w*|бар\b|шезлон\w*"
-    r"|pool|beach bar|sun ?bed|lounger)\W{0,14}$", re.I)
+    r"|pool|beach bar|sun ?bed|lounger)"
+    # The amenity is not always the last word before the claim: "4 swimming
+    # pools, a padel court, tennis, and a restaurant, with direct beach access"
+    # puts one connective in between, and the claim still belongs to the
+    # development's facilities list rather than to the home.
+    r"(?:\W{0,14}|\W{0,8}(?:and|with|plus|\be\b|\bcom\b|\bi\b|\by\b)\W{0,6})$", re.I)
+
+
+# A street can be called Beira-Mar, Primera Línea or Slănchev Bryag, and an
+# address is not a position: "Apartamento T3 na Avenida Beira-Mar" says which
+# street the building is on and nothing at all about where the sea is. The
+# word in front of the phrase is what tells them apart, so the street words of
+# every language this index reads are listed here.
+ADDRESS_BEFORE = re.compile(
+    r"\b(avenida|avinguda|\bav\.|alameda|rua|\br\.|travessa|pra[cç]eta|largo"
+    r"|estrada|calle|\bc/|carrer|paseo|plaza|via|viale|piazza|corso|strada|bulevardul"
+    r"|\bbd\.|\bstr\.|soseaua|\u0219oseaua|aleja|ulica|\bul\.|\bosiedle"
+    r"|\u0443\u043b\.|\u0431\u0443\u043b\.|\u0436\u043a\.|\u043a\u0432\."
+    r"|street|avenue|boulevard|road)\W{1,3}$", re.I)
+
+
+# A view of the sea is the commonest false claim in this market, and it gives
+# itself away in the words just before the phrase: "vista mar sobre a Praia dos
+# Pescadores" is a flat that can see a beach, not one that stands on it.
+VIEW_BEFORE = re.compile(
+    r"(vist[ao]s?|com vista|panor[âa]mic\w*|debru[çc]ad\w*"
+    r"|view of|views over|overlooking|looking out over"
+    r"|widok(?:iem)? na|vedere (?:la|spre|panoramic\w*)"
+    r"|\u0438\u0437\u0433\u043b\u0435\u0434 \u043a\u044a\u043c)\W{0,22}$", re.I)
 
 
 def boundary_hit(text, boundary):
@@ -233,13 +333,100 @@ def boundary_hit(text, boundary):
 
     A description can name the water several times, and only some of those are
     about the building. This walks every match and skips the ones whose own
-    first words belong to an amenity, so one bad sentence no longer decides a
-    listing either way."""
+    first words belong to an amenity or to a street name, so one bad sentence
+    no longer decides a listing either way.
+
+    The two guards look at what comes immediately before the phrase, which is
+    where both of these give themselves away: "piscina na praia" is about the
+    pool, and "Avenida Beira-Mar" is about the postman."""
     for m in boundary.finditer(text):
-        if AMENITY_BEFORE.search(text[:m.start()]):
+        before = text[:m.start()]
+        if AMENITY_BEFORE.search(before):
+            continue
+        if ADDRESS_BEFORE.search(before):
+            continue
+        if VIEW_BEFORE.search(before):
             continue
         return m
     return None
+
+
+# A portal's "for sale" results are not only for sale. Sellers mis-post, and a
+# flat on the Portuguese coast at 900 euro is a month's rent and not a price.
+# This reads the title alone on purpose: a sale advert often mentions what the
+# home could be rented for, and that is not the same statement.
+# The forms below are the ones that announce a rental and nothing else.
+# "Rentabilidade para arrendamento" is a sale advert telling you what the flat
+# would earn, so the bare noun is deliberately not in this list.
+# One listing is one home. "Duas moradias + restaurante" is a business, a
+# prédio com 6 apartamentos is a building, and six flats sold together are a
+# portfolio: all three can be on the front row and none of them is a home a
+# reader can buy and move into, which is the only thing this index lists.
+# A quarter of a flat is not a flat. "Unidade fracionada (Valor referente a 1/4
+# da fracao)" means the price buys a share and a fortnight a year, and published
+# beside whole homes it is the cheapest thing in the country and a lie.
+FRACTION = re.compile(
+    r"(unidade fraci?onada|fra[cç][aã]o de 1/|\b1/\d+\s*da fra[cç]"
+    r"|\b\d/\d+\s*(?:da|do)\s*(?:fra[cç][aã]o|im[óo]vel)"
+    r"|multipropriedade|cota.?parte"
+    r"|timeshare|time.?sharing|fractional ownership|shared ownership"
+    r"|\u0442\u0430\u0438\u043c\u0448\u0435\u0440)", re.I)
+
+# A sales desk selling whatever is left in a building says so, usually near the
+# end of the text: "Outros Apartamentos de diferentes Tipologias ainda
+# disponiveis, entre em contacto". The price and the floor area on such an
+# advert describe no particular home, so there is nothing to publish. These
+# phrases are read across the whole description, unlike the portfolio words
+# above, because they are unambiguous wherever they appear.
+SALES_DESK = re.compile(
+    r"(outr[oa]s? (?:apartamentos|im[óo]veis|fra[cç][õo]es|moradias|unidades)"
+    r"[^.]{0,60}dispon[í i]ve"
+    r"|(?:diferentes|v[áa]rias|outras) tipologias"
+    r"|[úu]ltimas unidades|unidades (?:ainda )?dispon[í i]veis"
+    r"|ostatnie (?:mieszkania|apartamenty) dost[ęe]pne"
+    r"|ultimele (?:apartamente|unit[ăa][ţt]i) disponibile"
+    r"|last (?:few )?units (?:still )?available)", re.I)
+
+PORTFOLIO = re.compile(
+    r"(duas moradias|dois apartamentos|tr[ê e]s moradias"
+    r"|\b\d+\s*(?:moradias|apartamentos|fra[cç][õo]es|unidades|t[0-4]\s*\+\s*t[0-4])\b"
+    r"|pr[ée]dio (?:com|de|inteiro)|^\s*pr[ée]dio\b|empreendimento com \d+"
+    r"|\bt[0-6]\s*\+\s*t[0-6]\b"
+    # One advert offering several typologies is a sales desk, not a home:
+    # "Condominio Pes na Agua T0 e T1 Duplex" and "Outros Apartamentos de
+    # diferentes Tipologias ainda disponiveis" are both selling whatever is
+    # left, and the price and the floor area belong to none of it in particular.
+    r"|\bt[0-6]\s*(?:,|\be\b|\bou\b|\band\b|/)\s*t[0-6]\b"
+    r"|(?:diferentes|v[áa]rias|outras|v[áa]rios)\s+tipologias"
+    r"|\+\s*restaurante|\+\s*loja\b"
+    r"|dou[ăa] (?:case|apartamente)|bloc de \d+ apartamente"
+    r"|\b\d+\s*(?:apartamente|case)\b"
+    r"|kamienica|\b\d+\s*(?:mieszka[nc]\w*|apartament[oy]w)\b"
+    r"|block of \d+|portfolio of \d+|\b\d+\s*(?:units|flats|apartments)\b)", re.I)
+
+FOR_RENT = re.compile(
+    r"(arrenda-se|arrendam-se|arrenda\b|para arrendar\b|aluga-se|aluga\b|aluguer\b"
+    r"|de [iî]nchiriat|\bchirie\b"
+    r"|do wynaj\w*|wynajem|\bnajem\b"
+    r"|под наем|наем\b"
+    r"|for rent\b|to let\b|monthly rent|per month)", re.I)
+
+def not_a_home_subject(title, c):
+    """The thing for sale, when it is not somewhere to live.
+
+    "Garagem" in a title can be the subject or it can be a feature:
+    "Apartamento T1 com garagem" is a flat and the garage is the good news.
+    What settles it is which word comes first, so a dwelling word earlier in
+    the title than the disqualifying one means the disqualifying one is
+    describing the home rather than replacing it."""
+    head = (title or "")[:SUBJECT_CHARS]
+    nh = c["not_a_home"].search(head)
+    if not nh:
+        return None
+    dw = c["dwelling"].search(head)
+    if dw and dw.start() < nh.start():
+        return None
+    return nh
 
 
 NEGATED = re.compile(
@@ -429,7 +616,7 @@ def verify(cand, c):
 
     verify.last_desc = desc
     whole = f"{cand['title']}. {desc}"
-    nh = c["not_a_home"].search((cand["title"] or "")[:SUBJECT_CHARS])
+    nh = not_a_home_subject(cand["title"] or "", c)
     if nh:
         return None, f"not somewhere to live: {nh.group(0)[:40]}"
     title = cand["title"] or ""

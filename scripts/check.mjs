@@ -411,9 +411,21 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
   const HARD_CAP = 900 * 1024;
   const inlined = JSON.parse(invM2[1]);
   const appBudget = Math.min(HARD_CAP, Math.max(600 * 1024, inlined.length * PER_LISTING));
+  /* The budget calculator inlines the inventory too, in a shorter form: it
+     needs a price, two paths and a thumbnail for every listing to answer
+     "what can I buy for this much" without a round trip. So it gets the same
+     treatment as the app page, at a tighter rate per listing, which still
+     catches a field that doubles and still refuses to let the page grow
+     without limit. At the cap the answer stops being a smaller record and
+     starts being a fetch instead of an inline. */
+  const CALC_PER_LISTING = 400;
+  const CALC_CAP = 300 * 1024;
+  const calcBudget = Math.min(CALC_CAP, Math.max(160 * 1024, inlined.length * CALC_PER_LISTING));
+  const CALCS = new Set(["/budget/index.html", "/es/presupuesto/index.html"]);
   const over = pages
     .map(f => [f.replace(pub, ""), fs.statSync(f).size])
-    .filter(([f, s]) => f === "/index.html" ? s > appBudget : s > 160 * 1024);
+    .filter(([f, s]) => f === "/index.html" ? s > appBudget
+      : CALCS.has(f) ? s > calcBudget : s > 160 * 1024);
   if (over.length) fail2.push(`page budget exceeded: ${over.map(([f, s]) => `${f} ${(s / 1024).toFixed(0)}KB`).join(", ")} (app budget ${(appBudget / 1024).toFixed(0)}KB for ${inlined.length} listings)`);
   const perListing = Math.round(fs.statSync(path.join(pub, "index.html")).size / Math.max(1, inlined.length));
   console.log(`app page: ${perListing} bytes a listing against a ${PER_LISTING} byte budget, ${inlined.length} listings inline`);

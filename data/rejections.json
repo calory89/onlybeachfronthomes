@@ -153,5 +153,45 @@
   "p": "Apartment of 78 m2, Constanta, Romania",
   "price": "RON 110,000 or EUR 93,600, the advert gives both",
   "why": "The portal's price field says 110,000 lei, about 22,600 dollars, while the advert's own headline says 1,200 euro a square metre, which on 78 m2 is 93,600 euro. The two differ by more than four times and we cannot say which the seller means, so there is no price to publish"
+ },
+ {
+  "p": "Apartment with two bedrooms, Vera Cruz, Aveiro, Portugal",
+  "price": "EUR 900",
+  "why": "The advert begins \"Arrenda-se\": it is a rental, posted among the homes for sale. Nine hundred euro is a month's rent, and published as a price it would have been the cheapest thing in the index by a factor of forty"
+ },
+ {
+  "p": "Apartment with two bedrooms and a study, Pestana Porto Covo, Sines, Portugal",
+  "price": "EUR 230,000",
+  "why": "The advert says \"Unidade fracionada (Valor referente a 1/4 da fracao)\". The price buys a quarter share and a few weeks a year, not the flat, and beside whole homes it reads as a bargain that does not exist"
+ },
+ {
+  "p": "Four-bedroom duplex with a garden and a private pool, Oeiras, Lisbon, Portugal",
+  "price": "EUR 2,850,000",
+  "why": "The description ends \"Outros Apartamentos de diferentes Tipologias ainda disponiveis\": the advert is a sales desk for whatever is left in the building. The price and the floor area belong to no particular home, so there is no listing to publish"
+ },
+ {
+  "p": "Building at Carreco, Viana do Castelo, Portugal",
+  "price": "EUR 695,000",
+  "why": "A predio is the whole building. It stands on the first line of the coast and the seller says so, but this index lists homes somebody can buy and move into, and 692 square metres of building is not one of them"
+ },
+ {
+  "p": "Three-room mobile home, Meco, Setubal, Portugal",
+  "price": "EUR 33,000",
+  "why": "A mobilhome on a residential park. It can be lived in and it is near the sea, but it comes with no title to the ground it stands on, and every other price in this index buys land or a share of a building"
+ },
+ {
+  "p": "Two-bedroom house, Relva, Sao Miguel, Azores, Portugal",
+  "price": "EUR 335,000",
+  "why": "The advert says there are \"all the services and commerce for a first line of needs\". The phrase is about the shops, not the sea. Our first reading of it accepted the house and the second one caught the metaphor"
+ },
+ {
+  "p": "Two-bedroom duplex, Marrocha, Algarve, Portugal",
+  "price": "EUR 375,000",
+  "why": "The only thing placed at the water is the development: \"4 swimming pools, a padel court, tennis, basketball, mini-golf, and a restaurant, with direct beach access\". The flat's own sentence says a frontal sea view, and a view is not a position"
+ },
+ {
+  "p": "Two-bedroom apartment, Cerro da Piedade, Albufeira, Portugal",
+  "price": "EUR 320,000",
+  "why": "\"Vista Mar sobre a Praia dos Pescadores\" is a sea view over a beach. Four adverts passed our first Portuguese reading on phrases of this kind and all four are out; a view from the window and a home on the sand are different things and the index only lists the second"
  }
 ]

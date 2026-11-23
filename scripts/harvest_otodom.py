@@ -27,11 +27,12 @@ Usage:
   harvest_otodom.py collect --portal ro > pool/ro.jsonl
   harvest_otodom.py verify  --portal ro --all < pool/ro.jsonl > pool/ro-read.jsonl
 """
-import argparse, json, random, re, sys, time, urllib.parse
+import argparse, html, json, random, re, sys, time, urllib.parse
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
-from harvest_olx import (COUNTRIES, get, INLAND_WATER, SEA, NEGATED,
-                         SUBJECT_CHARS, boundary_hit, clean_desc, sentence_bounds)
+from harvest_olx import (COUNTRIES, get, INLAND_WATER, SEA, NEGATED, FOR_RENT,
+                         PORTFOLIO, SALES_DESK, FRACTION, SUBJECT_CHARS, boundary_hit, clean_desc,
+                         sentence_bounds, not_a_home_subject)
 
 PORTALS = {
     "pl": {
@@ -56,6 +57,32 @@ PORTALS = {
             "wejście na plażę",
             "wyjście na plażę",
             "z widokiem na morze pierwsza linia",
+        ],
+    },
+    "pt": {
+        "cc": "pt", "portal": "imovirtual.com", "base": "https://www.imovirtual.com",
+        "results": "/pt/resultados/comprar/{kind}/todo-o-pais",
+        "ad": "/pt/anuncio/", "lang": "pt,en;q=0.8", "currency": "EUR",
+        "kinds": ["apartamento", "moradia"],
+        # Imovirtual labels the level above the council "district". Every
+        # district with an Atlantic coast is here, and so are the two island
+        # regions, which the portal also labels district.
+        "region_level": ("district", "region", "province"),
+        "regions": {"viana do castelo", "braga", "porto", "aveiro", "coimbra",
+                    "leiria", "lisboa", "setubal", "beja", "faro",
+                    "ilha da madeira", "madeira", "acores", "ilha de sao miguel",
+                    "ilha terceira", "ilha do faial", "ilha do pico"},
+        "phrases": [
+            "primeira linha de mar",
+            "primeira linha de praia",
+            "em primeira linha",
+            "frente ao mar",
+            "em frente a praia",
+            "pe na areia",
+            "acesso direto a praia",
+            "sobre a praia",
+            "primeira linha",
+            "beira mar",
         ],
     },
     "ro": {
@@ -122,11 +149,34 @@ def region_of(P, p):
     return ""
 
 
+# Imovirtual answers roomsNumber with a word rather than a number, and a
+# Portuguese T2 is counted the way the rest of this index counts rooms, so the
+# word is turned back into the figure the advert means.
+WORD_ROOMS = {"ONE": 1, "TWO": 2, "THREE": 3, "FOUR": 4, "FIVE": 5,
+              "SIX": 6, "SEVEN": 7, "EIGHT": 8, "NINE": 9, "TEN": 10,
+              "MORE": None}
+
+
+def rooms_of(v):
+    if isinstance(v, int):
+        return v
+    if isinstance(v, str):
+        if v.isdigit():
+            return int(v)
+        return WORD_ROOMS.get(v.strip().upper())
+    return None
+
+
 def card(P, item, phrase):
     p = place(item)
     price = (item.get("totalPrice") or {}).get("value")
     ppm = (item.get("pricePerSquareMeter") or {}).get("value")
-    town = p.get("town") or p.get("city_or_village") or p.get("city") or p.get("county") or ""
+    # Each portal in this group labels the place differently: Otodom answers
+    # town, Storia town or city, Imovirtual council and parish. The council is
+    # preferred over the parish because a Portuguese parish is often a union of
+    # three villages and reads as a list rather than as a place.
+    town = (p.get("town") or p.get("city_or_village") or p.get("city")
+            or p.get("council") or p.get("parish") or p.get("county") or "")
     c = COUNTRIES[P["cc"]]
     img = (item.get("images") or [{}])[0].get("url") if item.get("images") else None
     return {
@@ -137,8 +187,9 @@ def card(P, item, phrase):
         "currency": (item.get("totalPrice") or {}).get("currency") or P["currency"],
         "area": item.get("areaInSquareMeters"),
         "ppm": ppm,
-        "rooms": item.get("roomsNumber"),
-        "loc": ", ".join(x for x in [town, p.get("province") or p.get("voivodeship") or p.get("county")] if x),
+        "rooms": rooms_of(item.get("roomsNumber")),
+        "loc": ", ".join(x for x in [town, p.get("province") or p.get("voivodeship")
+                                     or p.get("county") or p.get("district")] if x),
         "town": town, "region": region_of(P, p),
         "img": img,
         "private": bool(item.get("isPrivateOwner")),
@@ -182,25 +233,65 @@ def ad_description(j):
     txt = ad.get("description") or ""
     txt = re.sub(r"<br\s*/?>", " ", txt)
     txt = re.sub(r"<[^>]+>", " ", txt)
+    # The portal stores the description with its HTML entities intact, and a
+    # quote that reads "localiza&ccedil;&atilde;o" on a published page is worse
+    # than no quote at all.
+    txt = html.unescape(txt)
     txt = re.sub(r"&nbsp;?", " ", txt)
     return clean_desc(re.sub(r"\s+", " ", txt).strip()), ad
 
 
-def verify(P, cand):
+def verify(P, cand, saved=None):
+    """Read the advert and apply every gate.
+
+    With `saved` the advert is not fetched: the description that was already
+    read is used instead. That is what the rescreen command is for. A gate is
+    fixed every time a finalist is read by hand, and re-reading a thousand
+    advert pages to find out what the fix changed is both slow and rude to the
+    portal, when the words that decide it are already on disk."""
     c = COUNTRIES[P["cc"]]
-    j = next_data(get(cand["url"], P["lang"]))
-    if not j:
-        return None, "page would not load"
-    desc, ad = ad_description(j)
+    if saved is not None:
+        desc, ad = saved, {"characteristics": [
+            {"key": k, "value": v} for k, v in (cand.get("params") or {}).items()]}
+    else:
+        j = next_data(get(cand["url"], P["lang"]))
+        if not j:
+            return None, "page would not load"
+        desc, ad = ad_description(j)
     verify.last_desc = desc
     if len(desc) < 60:
         return None, "no usable description"
 
     title = cand["title"] or ""
     whole = f"{title}. {desc}"
-    nh = c["not_a_home"].search(title[:SUBJECT_CHARS])
+    nh = not_a_home_subject(title, c)
     if nh:
         return None, f"not somewhere to live: {nh.group(0)[:40]}"
+    # A portal's for-sale results carry the occasional rental, and a month's
+    # rent read as a price puts a 900 euro flat at the top of the index.
+    fr = FOR_RENT.search(title)
+    if fr:
+        return None, f"this one is to rent, not to buy: {fr.group(0)[:30]}"
+    # Read in the title and in the opening of the description, which is where
+    # an advert says how many homes it is selling.
+    pf = PORTFOLIO.search(f"{title}. {desc[:300]}")
+    if pf:
+        return None, f"more than one home in one advert: {pf.group(0)[:30]}"
+    sd = SALES_DESK.search(whole)
+    if sd:
+        return None, f"a sales desk, not one home: {sd.group(0)[:40]}"
+    fx = FRACTION.search(whole)
+    if fx:
+        return None, f"the price buys a share, not the home: {fx.group(0)[:30]}"
+    # A price has to be a price. Anything under this per square metre is a
+    # deposit, a monthly figure, a typo or a plot of farmland with a number
+    # attached, and none of those belong next to a home.
+    if cand.get("price") and cand.get("area"):
+        per = float(cand["price"]) / float(cand["area"])
+        if per < 250:
+            return None, f"{per:.0f} a square metre is not a sale price"
+        if float(cand["area"]) > 1500:
+            return None, f'{cand["area"]} square metres is not one home'
     if not c["dwelling"].search(title) and c["subject_plot"].search(title):
         return None, "the thing for sale is land, not a home"
     pr = c["project"].search(whole)
@@ -237,11 +328,26 @@ def verify(P, cand):
     out["desc_len"] = len(desc)
     # Otodom publishes the pin, so nothing here is geocoded from a town name.
     co = (ad.get("location") or {}).get("coordinates") or {}
-    out["lat"], out["lon"] = co.get("latitude"), co.get("longitude")
+    if co.get("latitude") is not None or saved is None:
+        out["lat"], out["lon"] = co.get("latitude"), co.get("longitude")
+    # The advert page carries the same place tree as the search card, and it is
+    # read again here because a card can arrive without one: the labels differ
+    # by portal and a label this harvester did not know yet left the town blank
+    # on every row of a whole country.
+    if not out.get("town"):
+        pp = place(ad)
+        t = (pp.get("town") or pp.get("city_or_village") or pp.get("city")
+             or pp.get("council") or pp.get("parish") or pp.get("county") or "")
+        up = pp.get("province") or pp.get("voivodeship") or pp.get("county") or pp.get("district")
+        if t:
+            out["town"] = t
+            out["loc"] = ", ".join(x for x in [t, up] if x)
+            out["region"] = out.get("region") or region_of(P, pp)
     # The gallery, minus the floor plans: a drawing of the rooms is not a
     # photograph of the home, and the first image becomes the listing's.
-    out["photos"] = [i["url"] for i in (ad.get("images") or [])
-                     if i.get("url") and str(i.get("isFloorPlan")) != "True"][:12]
+    photos = [i["url"] for i in (ad.get("images") or [])
+              if i.get("url") and str(i.get("isFloorPlan")) != "True"][:12]
+    out["photos"] = photos or (cand.get("photos") if saved is not None else photos)
     ch = ad.get("characteristics") or []
     out["params"] = {x.get("key"): (x.get("localizedValue") or x.get("value"))
                      for x in ch if isinstance(x, dict) and x.get("key")}
@@ -252,7 +358,7 @@ def verify(P, cand):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["collect", "verify"])
+    ap.add_argument("cmd", choices=["collect", "verify", "rescreen"])
     ap.add_argument("--portal", required=True, choices=sorted(PORTALS))
     ap.add_argument("--pages", type=int, default=4)
     ap.add_argument("--all", action="store_true",
@@ -266,6 +372,29 @@ def main():
         for r in rows:
             print(json.dumps(r, ensure_ascii=False))
         sys.stderr.write(f"collected {len(rows)} coastal cards on {P['portal']}\n")
+        return
+
+    if a.cmd == "rescreen":
+        ok, held, reasons = 0, 0, {}
+        for line in sys.stdin:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            res, why = verify(P, row, saved=row.get("desc") or "")
+            if not res:
+                held += 1
+                reasons[why.split(":")[0]] = reasons.get(why.split(":")[0], 0) + 1
+                if a.all:
+                    print(json.dumps({**row, "_pass": False, "_why": why},
+                                     ensure_ascii=False), flush=True)
+                continue
+            ok += 1
+            print(json.dumps({**res, "_pass": True} if a.all else res,
+                             ensure_ascii=False), flush=True)
+        sys.stderr.write(f"{P['portal']}: {ok} still pass, {held} no longer do\n")
+        for k, v in sorted(reasons.items(), key=lambda x: -x[1]):
+            sys.stderr.write(f"  {v:5d}  {k}\n")
         return
 
     ok, held, reasons = 0, 0, {}

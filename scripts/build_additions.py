@@ -298,6 +298,14 @@ def quote_of(r):
     """The seller's sentence, in quotation marks, refused if it carries a way
     of contacting anybody."""
     ev = str(r.get("evid") or "").strip().strip("“”\"")
+    # A sentence can begin in the middle of a number, because the sentence
+    # before it ended in one: "350.000 € Apartamento T2 em frente à praia"
+    # reads as a typo on a published page. Drop the fragment, keep the words.
+    ev = re.sub(r"^[\d\s.,]{1,12}(?:€|\$|zł|lei|лв\.?|EUR|USD|PLN|RON)\s*", "", ev).strip()
+    # An advert's sunshine and sparkle emoji belong to the advert, not to an
+    # index of evidence. The flags on this site are set by the index itself.
+    ev = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u2B00-\u2BFF]", "", ev)
+    ev = re.sub(r"\s+([.,;:!?])", r"\1", re.sub(r"\s{2,}", " ", ev)).strip(" .,;:-")
     hit = CONTACT.search(ev)
     if hit:
         sys.stderr.write(f"REFUSED: the quote for {r.get('id')} carries contact "
@@ -406,6 +414,11 @@ def build(rows, start_id, bars):
             "stage": None,
             "ppm": ppm,
             "photo_url": (r.get("photos") or [None])[0],
+            # The rest of the portal's gallery, for scripts/fetchimg.py to fall
+            # back on. A portal expires one image at a time and a listing with
+            # eleven good photographs should not be held back because the first
+            # of them has gone. These are not published; "gal" is.
+            "photo_alts": list(r.get("photos") or [])[1:6],
             "gal": [],
             "img": f"img/{CC[r['country']]}-{slug(town or county, spot)}-{nid}.webp",
             "verified": datetime.date.today().isoformat(),
@@ -434,13 +447,16 @@ def normalise(r):
     place that knows which. A record arrives here as the portal wrote it and
     leaves in the shape the rest of this file reads: places, ch, rooms_num,
     build_year. Nothing is invented, only renamed."""
-    if r.get("portal") in ("otodom.pl", "storia.ro"):
+    if r.get("portal") in ("otodom.pl", "storia.ro", "imovirtual.com"):
         p = r.get("params") or {}
         # Both portals name the same characteristics with the same keys, so one
         # branch reads either. The county is taken from the card's own location
         # line rather than from the folded region name used for filtering,
         # because the line is what the portal actually printed.
-        if r.get("portal") == "storia.ro" and not r.get("places"):
+        # Storia and Imovirtual leave the card's places empty, so the location
+        # line the portal printed is what the record is built from: "Povoa de
+        # Varzim, Porto" is a town and the thing above it.
+        if r.get("portal") in ("storia.ro", "imovirtual.com") and not r.get("places"):
             bits = [x.strip() for x in str(r.get("loc") or "").split(",") if x.strip()]
             # Written out rather than continued over two lines: this file travels
             # to the repository through a transport that doubled the line
@@ -449,7 +465,9 @@ def normalise(r):
             if bits:
                 places.append({"name": bits[0], "level": "town"})
             if len(bits) > 1:
-                places.append({"name": bits[1], "level": "county"})
+                places.append({"name": bits[1],
+                               "level": "district" if r.get("portal") == "imovirtual.com"
+                               else "county"})
             r["places"] = places
         r.setdefault("places", [x for x in (
             {"name": r.get("town") or "", "level": "town"},
@@ -483,24 +501,35 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--start-id", type=int, required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--bar-from", nargs="*", default=None,
+                    help="the candidates the bar is measured from, when that is a "
+                         "larger set than the ones being published. The bar is the "
+                         "median of everything that passed the beachfront test in a "
+                         "country, so measuring it against a hand-picked shortlist "
+                         "would be measuring it against itself.")
     ap.add_argument("files", nargs="+")
     a = ap.parse_args()
 
-    rows, seen = [], set()
-    for f in a.files:
-        for line in open(f, encoding="utf8"):
-            line = line.strip()
-            if not line:
-                continue
-            r = normalise(json.loads(line))
-            if r["url"] in seen:
-                continue
-            seen.add(r["url"])
-            rows.append(r)
+    def read(paths):
+        out, seen = [], set()
+        for f in paths:
+            for line in open(f, encoding="utf8"):
+                line = line.strip()
+                if not line:
+                    continue
+                r = normalise(json.loads(line))
+                if r["url"] in seen:
+                    continue
+                seen.add(r["url"])
+                out.append(r)
+        return out
+
+    rows = read(a.files)
+    population = read(a.bar_from) if a.bar_from else rows
 
     by = {}
     skipped = []
-    for r in rows:
+    for r in population:
         if not (r.get("area") and r.get("price")):
             continue
         rate = rate_of(r)
@@ -514,6 +543,9 @@ def main():
     if skipped:
         sys.stderr.write(f"no exchange rate for {len(skipped)} advert(s), left out: {', '.join(skipped)}\n")
     bars = {k: {"bar_usd": round(statistics.median(v)), "n": len(v)} for k, v in by.items()}
+    if a.bar_from:
+        sys.stderr.write(f"the bar is measured against {len(population)} candidate(s), "
+                         f"and {len(rows)} are being built\n")
     sys.stderr.write("the bar, per country, in dollars a square metre:\n")
     for k, v in sorted(bars.items()):
         sys.stderr.write(f"  {k:10s} median ${v['bar_usd']:,} from {v['n']} verified candidates\n")

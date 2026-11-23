@@ -34,6 +34,50 @@ def fetch(url):
         return r.read()
 
 
+def refresh_photo(listing_url, already=()):
+    """A fresh image address, read off the listing page.
+
+    Several portals sign their image addresses with a token that expires, so a
+    photo address collected an hour ago answers 404 while the advert itself is
+    perfectly alive with twelve photographs on it. Rather than drop the listing
+    or re-run the harvest, the page is read again and the first image on it is
+    taken. The page's own og:image is preferred, because that is the picture
+    the portal itself puts forward.
+    """
+    if not listing_url:
+        return []
+    # Only called when every stored address has failed, so this is never a
+    # second request for a listing that already has its photograph.
+    try:
+        req = urllib.request.Request(listing_url, headers={
+            "User-Agent": UA,
+            "Accept": "text/html,application/xhtml+xml",
+            "Accept-Language": "en,pt;q=0.8,ro;q=0.7,pl;q=0.6,bg;q=0.5",
+        })
+        with urllib.request.urlopen(req, timeout=45) as r:
+            html = r.read().decode("utf8", "replace")
+    except Exception:
+        return []
+    import re as _re
+    # A tracking endpoint on an image host is still a tracking endpoint, and
+    # one of them answers 200 with five bytes.
+    NOT_A_PHOTO = _re.compile(r"(laquesis|/tracking|/pixel|data\.olxcdn|/beacon)", _re.I)
+    LOOKS_LIKE = _re.compile(r"(/v1/files/|/image|\.(?:jpe?g|png|webp|avif)(?:\?|$))", _re.I)
+    out = []
+    for m in _re.finditer(r'<meta[^>]+property="og:image"[^>]+content="([^"]+)"', html):
+        out.append(m.group(1))
+    for m in _re.finditer(r'"(https://[a-z0-9.-]*(?:apollo|olxcdn|imgbb|cloudfront|akamaized)'
+                          r'[^"\s]+?)"', html):
+        out.append(m.group(1))
+    seen, keep = set(already), []
+    for u in out:
+        if u in seen or NOT_A_PHOTO.search(u) or not LOOKS_LIKE.search(u):
+            continue
+        seen.add(u)
+        keep.append(u)
+    return keep[:6]
+
+
 def merge_coords(adds):
     """An addition carries its own coordinates, and src/coords.json stays the one
     place the map and the checks read them from. Merged here rather than in the
@@ -88,26 +132,39 @@ def main():
         if os.path.exists(full):
             skipped += 1
             continue
-        url = a.get("photo_url")
-        if not url:
+        # The first photograph in the gallery is the listing's, and the rest of
+        # the gallery is the fallback: a portal expires one image at a time,
+        # and a listing with eleven good photographs should not be held back
+        # because the first of them has gone.
+        tries = [u for u in [a.get("photo_url")]
+                 + list(a.get("photo_alts") or []) + list(a.get("gal") or []) if u]
+        if not tries:
             failed.append(f"{a.get('id')}: no photo_url and no image in public/img")
             continue
-        try:
-            raw = fetch(url)
-        except Exception as e:
-            failed.append(f"{a.get('id')}: {url} did not download: {e}")
-            continue
-        if len(raw) < MIN_BYTES:
-            failed.append(f"{a.get('id')}: {url} returned {len(raw)} bytes, too small to be a photograph")
-            continue
-        try:
+        # Each address is downloaded AND opened before it is accepted. A
+        # download that succeeds is not a photograph: one portal answered a
+        # five-byte tracking response with a 200, and taking the first address
+        # that did not raise meant giving up on a listing that had eleven good
+        # photographs after it.
+        def good(u):
+            raw = fetch(u)
+            if len(raw) < MIN_BYTES:
+                raise ValueError(f"returned {len(raw)} bytes, too small to be a photograph")
             im = Image.open(io.BytesIO(raw))
             im.load()
-        except Exception as e:
-            failed.append(f"{a.get('id')}: {url} is not an image: {e}")
-            continue
-        if min(im.size) < MIN_SIDE:
-            failed.append(f"{a.get('id')}: {url} is {im.size[0]}x{im.size[1]}, too small")
+            if min(im.size) < MIN_SIDE:
+                raise ValueError(f"is {im.size[0]}x{im.size[1]}, too small")
+            return im
+
+        im, url, why = None, None, ""
+        for u in tries[:6] + refresh_photo(a.get("url"), tries):
+            try:
+                im, url = good(u), u
+                break
+            except Exception as e:
+                why = f"{u}: {e}"
+        if im is None:
+            failed.append(f"{a.get('id')}: {why}")
             continue
         if im.mode not in ("RGB", "L"):
             im = im.convert("RGB")
