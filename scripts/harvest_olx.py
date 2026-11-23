@@ -87,7 +87,7 @@ PL_NOT_A_HOME = re.compile(
     r"|pensjonat\b|hotel\b|restauracj\w*|sklep\b|działalność"
     r"|shop\b|office\b|garage\b|warehouse\b)", re.I)
 
-# ─────────────────────────── Romania ─────────────────────────
+# ─────────────────────────── Romania ──────────────────────────
 RO_TOWNS = [
     "mamaia", "mamaia-nord", "navodari", "corbu", "constanta", "agigea",
     "eforie-nord", "eforie-sud", "tuzla", "costinesti", "olimp", "neptun",
@@ -105,6 +105,14 @@ RO_BOUNDARY = re.compile(
 
 RO_DISQUAL = re.compile(
     r"(\b\d{2,4}\s*(?:m|metri)\s*(?:de|pana|până|fata|față)?\s*(?:la|de la)?\s*(?:plaj\w*|mare)"
+    # Romanian puts the distance after the water as readily as before it:
+    # "distanta pana pe plaja este de 50 metri" is a stated fifty metres, and it
+    # read as beachfront because the test only looked for the other order. The
+    # unit must not be a square metre, or every area becomes a distance.
+    r"|(?:plaj\w*|mare)[^.]{0,36}?\b\d{2,4}\s*(?:m(?![a-zp²])|metri\b)(?!\s*p|\s*pătra|\s*patra)"
+    # "langa intrarea pe plaja" is next to the way onto the beach, which is a
+    # claim about a path and not about where the building stands.
+    r"|l[âa]ng[ăa]\s+(?:intrarea|intrare|accesul|acces)\b"
     r"|\b\d+\s*minut\w*"
     r"|a doua linie|linia a doua"
     r"|aproape de (?:plaj\w*|mare)|in apropiere de (?:plaj\w*|mare)"
@@ -209,6 +217,31 @@ SEA = re.compile(
     r"|море|морет|плаж"                                             # Bulgarian
     r"|\bsea\b|beach|ocean)", re.I)
 
+# The claim has to be about the home, not about something next to it. One
+# Romanian advert read as beachfront on "Blocul are restaurant, piscina pe
+# plaja si loc de joaca": the swimming pool is on the beach and the block may
+# be anywhere. Checked on the words immediately before whatever matched.
+AMENITY_BEFORE = re.compile(
+    r"(piscin\w*|restaurant\w*|\bbar\w*|teras\w*|\bclub\w*|ponton\w*|sezlong\w*|solari\w*"
+    r"|basen\w*|plac zabaw|kawiarni\w*|leżaki"
+    r"|басейн\w*|ресторан\w*|бар\b|шезлон\w*"
+    r"|pool|beach bar|sun ?bed|lounger)\W{0,14}$", re.I)
+
+
+def boundary_hit(text, boundary):
+    """The first phrase that places the *property* at the water.
+
+    A description can name the water several times, and only some of those are
+    about the building. This walks every match and skips the ones whose own
+    first words belong to an amenity, so one bad sentence no longer decides a
+    listing either way."""
+    for m in boundary.finditer(text):
+        if AMENITY_BEFORE.search(text[:m.start()]):
+            continue
+        return m
+    return None
+
+
 NEGATED = re.compile(
     r"((?:a )?не (?:е )?(?:на )?първа линия"      # Bulgarian
     r"|nie (?:jest|w) pierwszej linii|nie przy (?:samej )?plaż\w*"   # Polish
@@ -302,7 +335,7 @@ AREA = re.compile(r"^([\d.,]+)\s*(?:m²|m2|кв\.м)\b(?:\s*-\s*([\d\s.,]+))?")
 
 
 def num(s):
-    s = s.replace(" ", " ").replace(" ", "")
+    s = s.replace(chr(160), " ").replace(" ", "")  # chr(160) is the no-break space
     if "," in s and "." in s:
         s = s.replace(",", "") if s.rfind(".") > s.rfind(",") else s.replace(".", "").replace(",", ".")
     else:
@@ -413,8 +446,10 @@ def verify(cand, c):
     n = NEGATED.search(whole)
     if n:
         return None, f"the claim is denied, not made: {n.group(0)[:60]}"
-    b = c["boundary"].search(whole)
+    b = boundary_hit(whole, c["boundary"])
     if not b:
+        if c["boundary"].search(whole):
+            return None, "the only thing at the water is an amenity, not the home"
         return None, "nothing in the description places it at the water"
     # Which water. Read the sentence the claim sits in, not the whole advert:
     # a flat on the sea front may well mention a lake ten kilometres inland.
