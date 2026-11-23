@@ -173,9 +173,10 @@ details>div,details>p{padding:0 15px 14px;margin:0}
 .jump a{background:var(--sunk);border:1px solid var(--line);border-radius:999px;padding:6px 12px;text-decoration:none;color:var(--ink2)}
 .jump a:hover{background:var(--sunk2);color:var(--ink)}
 .totop{display:inline-block;margin-top:26px;font-size:13px;color:var(--muted)}
-.ok-row{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
+.ok-row{display:flex;flex-wrap:wrap;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
 .ok-row:last-child{border-bottom:0}
-.ok-row b{flex:0 0 auto;color:var(--s1d)}
+.ok-row b{flex:0 1 auto;min-width:0;color:var(--s1d)}
+.ok-row span{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
 mark{background:#fdf2b8;color:inherit;padding:0 2px;border-radius:3px}
 @media(max-width:620px){
   .wrap{padding:0 16px}
