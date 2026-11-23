@@ -30,7 +30,6 @@ export const WRITTEN = {
   "/map/": "/es/mapa/",
   "/glossary/": "/es/glosario/",
   "/how-to-check-a-beachfront-claim/": "/es/como-comprobar-primera-linea/",
-  "/claim-check/": "/es/comprobar-anuncio/",
   "/questions-to-ask-an-agent/": "/es/preguntas-al-agente/",
   "/rock-shore-or-sand/": "/es/roca-o-arena/",
   "/price-per-metre-of-beach/": "/es/precio-por-metro-de-playa/",
