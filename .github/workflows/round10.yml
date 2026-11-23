@@ -15,13 +15,18 @@ name: Round 10, publish round 9 and the accessibility fixes found verifying it
 #
 # Verified before pushing: on a clean checkout, round 9's script followed by
 # round 10's leaves src/template.html and the five scripts byte for byte
-# identical to the copies that were built, checked and audited with axe.
+# identical to the copies that were built, checked and audited with axe. The
+# first run of this job proved it in the runner too: both scripts applied, the
+# build wrote 518 listings and 52 countries, and every one of check.mjs's
+# refusals passed. Only the commit step failed, on a path git was right to
+# refuse, which is what this version fixes.
 
 on:
   push:
     branches: [main]
     paths:
       - "scripts/round10-a11y.py"
+      - ".github/workflows/round10.yml"
   workflow_dispatch:
 
 permissions:
@@ -64,7 +69,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A scripts src public/index.html .github/workflows
+          # Everything under public/ is generated: .gitignore keeps it out, and
+          # Cloudflare Pages runs the build itself on every push. The first
+          # attempt at this job named public/index.html here and git refused
+          # the whole add, which is also why round 9's workflow would have
+          # failed had anyone launched it.
+          git add -A scripts src .github/workflows
           if git diff --cached --quiet; then
             echo "nothing to commit"
           else
