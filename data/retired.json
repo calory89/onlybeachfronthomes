@@ -162,5 +162,60 @@
   "reason": "fails the criterion",
   "replacement": null,
   "note": "The seller writes “A soli 30 metri dal mare”: thirty metres from the sea. The same distance retired listing 83 this morning. A stated distance governs over every adjective on a page, our own rule."
+ },
+ {
+  "id": 80,
+  "name": "Casa Stella: 2-bed beachfront villa with pool",
+  "country": "Indonesia",
+  "loc": "Mandiri Beach, Krui, West Pesisir, Lampung, Sumatra",
+  "usd": 139000,
+  "retired": "2026-11-23",
+  "reason": "fails the criterion",
+  "replacement": null,
+  "note": "The seller writes “steps from the sand” next to “direct beachfront access”. A stated walk governs over every adjective on a page, our own rule, and the same reading turned down a Vera Playa flat whose seller said “a solo unos pasos” on 23 November."
+ },
+ {
+  "id": 116,
+  "name": "SOLARIS: beachfront off-grid luxury villas, Brufut Heights",
+  "country": "Gambia",
+  "loc": "Brufut Heights, West Coast Region",
+  "usd": 238000,
+  "retired": "2026-11-23",
+  "reason": "fails the criterion",
+  "replacement": null,
+  "note": "The seller writes “just steps away” about the beach, and the development is named Brufut Heights. A stated walk governs over every adjective on a page, our own rule."
+ },
+ {
+  "id": 370,
+  "name": "Villa on the beachfront, Protaras",
+  "country": "Cyprus",
+  "loc": "Protaras, Famagusta",
+  "usd": 2748000,
+  "retired": "2026-11-23",
+  "reason": "fails the criterion",
+  "replacement": null,
+  "note": "The seller calls it a beachfront villa “just steps from a beautiful sandy beach”. A stated walk governs over every adjective on a page, our own rule."
+ },
+ {
+  "id": 415,
+  "name": "Villa with direct beach access, Cape Panwa, Phuket",
+  "country": "Thailand",
+  "loc": "Cape Panwa, Phuket",
+  "usd": 3572370,
+  "retired": "2026-11-23",
+  "reason": "fails the criterion",
+  "replacement": null,
+  "note": "The seller writes “direct access to the beach” and then “just steps from your door”. A stated walk governs over every adjective on a page, our own rule, applied the same day to a Vera Playa flat that said both things too."
+ },
+ {
+  "id": 460,
+  "name": "1-bedroom apartment on the first line, Strada D5, Navodari (47 m2)",
+  "country": "Romania",
+  "loc": "Navodari, Constanta",
+  "usd": 118260,
+  "retired": "2026-11-23",
+  "reason": "fails the criterion",
+  "replacement": null,
+  "note": "The seller writes “chiar în prima linie” and also “la câțiva pași de mare”, a few steps from the sea. A stated walk governs over every adjective on a page, our own rule, applied the same day to a Vera Playa flat that said both things too."
  }
 ]

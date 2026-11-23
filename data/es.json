@@ -813,6 +813,26 @@
   },
   "208": {
    "note": "La redacción del vendedor es concreta, una playa de arena privada con su propio embarcadero, pero la foto que publica la agencia está hecha desde un balcón alto y muestra edificios bajos y césped entre este bloque y el agua. No podemos saber por ella si esos edificios son del mismo complejo y la playa queda detrás, o si hay algo entre usted y la arena. Pida un plano de la urbanización antes de viajar. La página dice también que puede que no se haya dado la ubicación exacta, así que el pin está en Alanya y no en el edificio, y la ficha da un baño para un ático de tres dormitorios y 230 m², que publicamos tal como aparece. Convertido a EUR/USD 1,095, el tipo medio de mercado del 21 de noviembre de 2026."
+  },
+  "1025": {
+   "name": "Piso de 1 dormitorio en primera línea, zona naturista de Vera Playa",
+   "evid": "“Descubre este espectacular apartamento en primera línea de playa, ubicado en la codiciada Zona Nudista de Vera.”",
+   "note": "Convertido a 1,095 dólares por euro, el cambio que usa este índice en noviembre de 2026. A 4.073 $ por m² queda por debajo de la mediana de 7.323 $ de las 32 casas españolas en primera línea que el índice ya tenía verificadas y con precio cuando se añadió. La urbanización está en la zona naturista de Vera Playa, como dice el vendedor en la primera línea del anuncio. El precio del portal es 279.000 € y la última línea de la descripción aún dice 285.000 €: publicamos la cifra del portal. El vendedor no da la dirección exacta, así que el pin es la urbanización naturista de Vera Playa tal como la dibuja OpenStreetMap, no el edificio."
+  },
+  "1026": {
+   "name": "Piso de 4 dormitorios en planta baja con jardín en primera línea, Vera Playa",
+   "evid": "“Espectacular apartamento en primera línea de playa en Vera Playa con jardín privado, vistas al mar y acceso directo a la playa.”",
+   "note": "Convertido a 1,095 dólares por euro, el cambio que usa este índice en noviembre de 2026. A 3.614 $ por m² queda por debajo de la mediana de 7.323 $ de las 32 casas españolas en primera línea que el índice ya tenía verificadas y con precio. El portal lo clasifica como dúplex; la descripción es un piso en planta baja con un sótano habilitado debajo, en la urbanización cerrada Playa Baria 2, que según el vendedor tiene acceso directo a la playa del Playazo. Otro piso de este índice, en la primera planta, está en la misma urbanización: es una vivienda distinta y de otro tamaño. El pin es la calle Delfín, la que da el portal, no el edificio."
+  },
+  "1027": {
+   "name": "Piso de 2 dormitorios en primera línea en Baria 2, Vera Playa",
+   "evid": "“Ubicación: Primera línea de playa con acceso directo al paseo marítimo y sin cruzar carreteras.”",
+   "note": "Convertido a 1,095 dólares por euro, el cambio que usa este índice en noviembre de 2026. A 5.029 $ por m² queda por debajo de la mediana de 7.323 $ de las 32 casas españolas en primera línea que el índice ya tenía verificadas y con precio. El anuncio lo pone el propietario y pide que no llamen agencias. El paseo que nombra el vendedor es el paseo sobre la arena de Vera Playa, y el vendedor dice que no hay carretera que cruzar; otros dos anuncios de la misma urbanización Baria 2 dicen que tiene acceso directo a la playa. El pin es la calle Delfín, la que da el portal, no el edificio."
+  },
+  "1028": {
+   "name": "Piso de 2 dormitorios con terraza de 80 m² en primera línea, Vera Garden, Vera Playa",
+   "evid": "“Descubre esta magnífica propiedad en Vera Garden, uno de los residenciales más exclusivos y demandados de Vera Playa, situado en primera línea de playa, con acceso directo al mar, piscina comunitaria con vistas al Mediterráneo y amplias zonas verdes impecablemente cuidadas.”",
+   "note": "Convertido a 1,095 dólares por euro, el cambio que usa este índice en noviembre de 2026. A 2.651 $ por m² queda por debajo de la mediana de 7.323 $ de las 32 casas españolas en primera línea que el índice ya tenía verificadas y con precio. Se vende sin amueblar. El pin es la avenida Ciudad de Alicante, la que da el portal, no el edificio."
   }
  },
  "tenure": {
@@ -956,7 +976,36 @@
   "condition: new": "Estado: nuevo",
   "excellent": "Excelente",
   "yes": "Sí",
-  "south": "Orientación sur"
+  "south": "Orientación sur",
+  "Ready to move in": "Lista para entrar a vivir",
+  "Renovated: two bedrooms joined into one": "Reformado: dos dormitorios unidos en uno",
+  "Terrace 12 m²": "Terraza de 12 m²",
+  "Parking space included": "Plaza de aparcamiento incluida",
+  "Communal pool": "Piscina comunitaria",
+  "Air conditioning": "Aire acondicionado",
+  "South facing": "Orientación sur",
+  "No lift": "Sin ascensor",
+  "Front and back private garden": "Jardín privado delantero y trasero",
+  "Basement with a fourth bedroom en suite": "Sótano con un cuarto dormitorio con baño",
+  "Garage space included": "Plaza de garaje incluida",
+  "Store room": "Trastero",
+  "Ducted air conditioning": "Aire acondicionado por conductos",
+  "4 communal pools": "4 piscinas comunitarias",
+  "Padel court": "Pista de pádel",
+  "Terrace": "Terraza",
+  "Covered garage space": "Plaza de garaje cubierta",
+  "Large store room": "Trastero grande",
+  "Air conditioning and heat pump": "Aire acondicionado y bomba de calor",
+  "South and east facing": "Orientación sur y este",
+  "Sold furnished": "Se vende amueblado",
+  "Private garden": "Jardín privado",
+  "Terrace and balcony": "Terraza y balcón",
+  "Terrace about 80 m²": "Terraza de unos 80 m²",
+  "Two garage spaces included": "Dos plazas de garaje incluidas",
+  "Lift": "Ascensor",
+  "Sold unfurnished": "Se vende sin amueblar",
+  "Two walk-in wardrobes": "Dos vestidores",
+  "Community fees EUR 150 a month": "Gastos de comunidad 150 € al mes"
  },
  "rejections": {
   "Shirahama oceanfront house, Minamiboso, Japan": {
@@ -1242,6 +1291,30 @@
   "Two-bedroom apartment, Cerro da Piedade, Albufeira, Portugal": {
    "p": "Apartamento de dos dormitorios, Cerro da Piedade, Albufeira, Portugal",
    "why": "“Vista Mar sobre a Praia dos Pescadores” es una vista del mar sobre una playa. Cuatro anuncios pasaron nuestra primera lectura portuguesa con frases de este tipo y los cuatro están fuera; una vista desde la ventana y una casa sobre la arena son cosas distintas y el índice solo lista la segunda"
+  },
+  "Flat on Arcina beach, Marina di San Lorenzo, Italy": {
+   "p": "Piso en la playa de Arcina, Marina di San Lorenzo, Italia",
+   "why": "El vendedor sí pone el edificio en la arena (“Sulla meravigliosa spiaggia di Arcina”), pero el anuncio no da precio. Sin precio no hay precio por metro, así que no hay nada que medir ni nada que el lector pueda comprobar"
+  },
+  "Two-room flat on Lungomare delle Palme, Siderno, Italy": {
+   "p": "Piso de dos habitaciones en el Lungomare delle Palme, Siderno, Italia",
+   "why": "“Fronte mare” describe aquí la vista: el anuncio dice “direttamente affacciato sul mare” e invita a pasear por el paseo marítimo. Nada dice dónde está el edificio"
+  },
+  "The \"primera línea de playa\" flats of El Zapillo, Almería, Spain": {
+   "p": "Los pisos de “primera línea de playa” de El Zapillo, Almería, España",
+   "why": "Las 51 casas de la página del portal titulada primera línea de playa de Almería están detrás del Paseo Marítimo, una calle entre los edificios y la arena. Los anuncios precisos lo dicen ellos mismos (“sobre el paseo marítimo”); el resto ofrece terraza, vistas o “a escasos pasos”"
+  },
+  "House sold as bare ownership, Natura World, Vera Playa, Spain": {
+   "p": "Casa en venta en nuda propiedad, Natura World, Vera Playa, España",
+   "why": "La urbanización está en primera línea, pero lo que se vende es la nuda propiedad: el comprador no puede vivir en la casa hasta que se acabe el derecho de uso de quien la ocupa. Este índice solo lista casas en las que se puede entrar a vivir"
+  },
+  "New-build tourist flats, Cala Marqués, Vera, Spain": {
+   "p": "Apartamentos turísticos de obra nueva, Cala Marqués, Vera, España",
+   "why": "El vendedor los llama “obra nueva”, en una promoción que aún se vende sobre plano. El edificio bien puede estar en primera línea, pero este índice solo lista casas terminadas y listas para entrar a vivir"
+  },
+  "Two-bedroom garden flat, Baria 2, Vera Playa, Spain": {
+   "p": "Piso de dos dormitorios con jardín, Baria 2, Vera Playa, España",
+   "why": "El vendedor sí dice primera línea de playa, y luego que el mar está “a solo unos pasos”. Con nuestra regla, unos pasos declarados mandan sobre un adjetivo, la misma regla que descartó anuncios portugueses que decían “a poucos passos”; otro piso de la misma urbanización sí está en el índice porque su vendedor dice que no hay carretera que cruzar y no habla de pasos"
   }
  }
 }

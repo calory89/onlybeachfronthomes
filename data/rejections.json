@@ -193,5 +193,35 @@
   "p": "Two-bedroom apartment, Cerro da Piedade, Albufeira, Portugal",
   "price": "EUR 320,000",
   "why": "\"Vista Mar sobre a Praia dos Pescadores\" is a sea view over a beach. Four adverts passed our first Portuguese reading on phrases of this kind and all four are out; a view from the window and a home on the sand are different things and the index only lists the second"
+ },
+ {
+  "p": "Flat on Arcina beach, Marina di San Lorenzo, Italy",
+  "price": "not given",
+  "why": "The seller does put the building on the sand (\"Sulla meravigliosa spiaggia di Arcina\"), but the advert gives no price. Without a price there is no price per square metre, so there is nothing to measure and nothing a reader could check"
+ },
+ {
+  "p": "Two-room flat on Lungomare delle Palme, Siderno, Italy",
+  "price": "EUR 210,000",
+  "why": "\"Fronte mare\" here describes the view: the advert says \"direttamente affacciato sul mare\" and invites a walk along the promenade. Nothing in it says where the building stands"
+ },
+ {
+  "p": "The \"primera línea de playa\" flats of El Zapillo, Almería, Spain",
+  "price": "EUR 128,400 to 735,000",
+  "why": "All 51 homes on the portal page titled first line of the beach in Almería stand behind the Paseo Marítimo, a road between the buildings and the sand. The precise adverts say so themselves (\"sobre el paseo marítimo\"); the rest offer a terrace, a view or \"a escasos pasos\""
+ },
+ {
+  "p": "House sold as bare ownership, Natura World, Vera Playa, Spain",
+  "price": "see the advert",
+  "why": "The development is on the first line, but what is for sale is the nuda propiedad, the bare ownership: the buyer cannot live in the house until the present occupant's right of use ends. This index lists only homes a buyer can move into"
+ },
+ {
+  "p": "New-build tourist flats, Cala Marqués, Vera, Spain",
+  "price": "see the advert",
+  "why": "The seller calls them \"obra nueva\" in a development still being sold off plan. The building may well stand on the first line, but this index lists only homes that are finished and ready to move into"
+ },
+ {
+  "p": "Two-bedroom garden flat, Baria 2, Vera Playa, Spain",
+  "price": "EUR 349,900",
+  "why": "The seller does say first line of the beach, and then that the sea is \"a solo unos pasos\", only a few steps away. A stated walk beats an adjective under our rule, the same rule that turned down Portuguese adverts saying \"a poucos passos\"; another flat in the same development is listed because its seller says no road has to be crossed and gives no walk"
  }
 ]

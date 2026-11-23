@@ -53,6 +53,9 @@ DISTANCE = re.compile(
     r"|la \d+\s*(?:m|metri|minute) de (?:plaj|mare)"
     r"|a \d+\s*(?:m|metros|minutos) d[ae] (?:praia|areal)"
     r"|\d+\s*metros do areal|a poucos passos|a dois passos|a uns passos"
+    # Spanish, added 23 Nov after a Vera Playa advert said "a solo unos pasos"
+    r"|a (?:solo |sólo |escasos |pocos )?(?:unos )?pasos? de (?:la playa|el mar|del mar)|a (?:solo |sólo )?unos pasos|a escasos pasos|a pocos pasos|a dos pasos"
+    r"|c[âa]țiva pași|(?:just |only |a few )steps (?:from|away)"
     r"|second line|linia a doua|segunda linha|втора линия"
     r"|walking distance|aproape de plaj|perto da praia|junto [àa] praia"
     # "proximity" counts only when it is proximity to the water: a flat near

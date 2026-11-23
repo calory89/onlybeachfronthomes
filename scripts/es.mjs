@@ -430,13 +430,15 @@ ${faq.map(([q, a2]) => `<h3>${esc(q)}</h3>\n<p>${esc(a2)}</p>`).join("\n")}
     const live = COASTS.map(([n, c, rx]) => [n, c, inv.filter(p => p.country === c && rx.test(p.loc + " " + p.name)).sort((a, b) => a.usd - b.usd)]).filter(x => x[2].length >= 3);
     for (const [n, c, list] of live) {
       const url = `/es/costa/${slug(NOM[n] || n)}/`, en = coastPath(n), nm = NOM[n] || n;
+      /* "en la Costa del Sol", "en el Algarve", "en las Cícladas", pero "en Pomorie" */
+      const enNm = /^(El|La|Las|Los) /.test(nm) ? nm[0].toLowerCase() + nm.slice(1) : /^(Costa|Bahía|Riviera|Isla) /.test(nm) ? "la " + nm : nm;
       page(url, {
-        title: `Primera línea de playa en venta en ${nm}: ${list.length} ${list.length === 1 ? "casa" : "casas"}`,
-        desc: `${list.length} casas en primera línea en ${nm} (${esCountry(c)}), desde ${usd(list[0].usd)}. Cada una cita la frase del vendedor que la pone en la playa.`,
+        title: `Primera línea de playa en venta en ${enNm}: ${list.length} ${list.length === 1 ? "casa" : "casas"}`,
+        desc: `${list.length} casas en primera línea en ${enNm} (${esCountry(c)}), desde ${usd(list[0].usd)}. Cada una cita la frase del vendedor que la pone en la playa.`,
         crumbs: [H, [esCountryPath(c), esCountry(c)], [url, nm]], image: "/" + list[0].img,
         alt: [{ lang: "es", href: url }, { lang: "en", href: en }],
-        body: `<h1>Primera línea de playa en ${esc(nm)}</h1>
-<p class="lead">${list[0].flag} ${list.length} casas verificadas en ${esc(nm)}, de ${usd(list[0].usd)} a ${usd(list[list.length - 1].usd)}.</p>
+        body: `<h1>Primera línea de playa en ${esc(enNm)}</h1>
+<p class="lead">${list[0].flag} ${list.length} casas verificadas en ${esc(enNm)}, de ${usd(list[0].usd)} a ${usd(list[list.length - 1].usd)}.</p>
 <p><a href="${esCountryPath(c)}">Todo ${esc(esCountry(c))}</a> · <a href="/es/costa/">Todas las costas</a></p>
 ${(() => {
   /* las mismas cifras que la versión inglesa, calculadas de las fichas */
@@ -555,7 +557,7 @@ ${gridEs(list)}`,
       .map(x => [x, kmEs(p, x)]).filter(([, d]) => d != null && d <= 400)
       .sort((a, b) => a[1] - b[1]).slice(0, 4);
     const facts = [
-      ["Precio", `${usd(p.usd)}${p.local ? ` · ${p.local}` : ""}`],
+      ["Precio", `${usd(p.usd)}${p.local ? ` · ${String(p.local).replace(/(\d),(?=\d{3}\b)/g, "$1.")}` : ""}`],
       ["Tipo", esType(p.type)],
       p.bd ? ["Dormitorios", p.bd] : null,
       p.ba ? ["Baños", p.ba] : null,
@@ -587,10 +589,10 @@ ${gridEs(list)}`,
 <div>
 <h1>${esc(p.name_es || p.name)}</h1>
 <p class="lead">${p.flag} ${esc(p.loc)}, ${esc(esCountry(p.country))}</p>
-<p class="pricehead"><strong>${usd(p.usd)}</strong>${p.local && !/^USD /.test(p.local) ? ` <span class="note">${esc(p.local)}</span>` : ""}${p.bd ? ` · ${p.bd} dorm.` : ""}${p.built ? ` · ${p.built} m²` : ""}</p>
+<p class="pricehead"><strong>${usd(p.usd)}</strong>${p.local && !/^USD /.test(p.local) ? ` <span class="note">${esc(String(p.local).replace(/(\d),(?=\d{3}\b)/g, "$1."))}</span>` : ""}${p.bd ? ` · ${p.bd} dorm.` : ""}${p.built ? ` · ${p.built} m²` : ""}</p>
 <p>${ownChip(p.own)}${p.down ? `<span class="chip crit">Anuncio del vendedor no encontrado desde el ${esc(p.down)}</span>` : p.verified ? '<span class="chip ok">✓ Enlace comprobado</span>' : ""}${p.np ? '<span class="chip warn">Sobre plano u obra nueva</span>' : ""}<span class="chip">${esc(ES.bands[band.slug])}</span></p>
 <h2 style="margin-top:18px">Por qué esta cuenta como primera línea</h2>
-<blockquote class="quote">${esc(p.evid_es || p.evid)}<cite>Palabras del propio vendedor, en ${esc(p.src)}, en su idioma original. Citamos, no parafraseamos${p.evid_es ? ", y la traducción es nuestra" : ""}.</cite></blockquote>
+<blockquote class="quote">${esc(p.evid_es || p.evid)}<cite>Palabras del propio vendedor, en ${esc(p.src)}, en su idioma original. Citamos, no parafraseamos${p.evid_es && /Traducci[oó]n nuestra/i.test(p.evid_es) ? ", y la traducción es nuestra" : ""}.</cite></blockquote>
 <p><a class="btn" href="${esc(p.url)}" rel="nofollow noopener" target="_blank">${p.down ? `La página del vendedor en ${esc(p.src)} (no encontrada el ${esc(p.down)})` : `Ver el inmueble en ${esc(p.src)}`}</a>
 <a class="btn ghost" href="/contact/?ref=${p.id}">Pregúntenos por ella</a></p>
 <div class="sharebar"><button type="button" data-act="save" data-id="${p.id}" aria-pressed="false">☆ Guardar</button><button type="button" data-act="share">Compartir</button><button type="button" data-act="copy">Copiar enlace</button><a href="https://wa.me/?text=${encodeURIComponent((p.name_es || p.name) + " https://onlybeachfronthomes.com" + url)}" rel="nofollow noopener" target="_blank">WhatsApp</a><!--email_off--><a href="mailto:?subject=${encodeURIComponent(p.name_es || p.name)}&body=${encodeURIComponent("https://onlybeachfronthomes.com" + url)}">Email</a><!--/email_off--><button type="button" data-act="print">Imprimir</button><button type="button" data-act="cmp" data-id="${p.id}" aria-pressed="false">Comparar</button><a class="cmpgo" hidden href="/">Comparar</a></div>
@@ -605,7 +607,7 @@ ${(p.gal || []).length ? `<ul class="lgal" aria-label="Más fotos">${p.gal.map((
 
 <h2 id="vistazo">De un vistazo</h2>
 <div class="stat">
-<div><div class="k">Precio</div><div class="v">${usd(p.usd)}</div><div class="s">${esc(p.local || "precio publicado")}</div></div>
+<div><div class="k">Precio</div><div class="v">${usd(p.usd)}</div><div class="s">${esc(p.local ? String(p.local).replace(/(\d),(?=\d{3}\b)/g, "$1.") : "precio publicado")}</div></div>
 <div><div class="k">Qué hay en la orilla</div><div class="v">${orilla === "arena" ? "Arena" : orilla === "roca" ? "Roca" : "No lo dice"}</div><div class="s">${orilla === "arena" ? "las palabras del vendedor hablan de arena o playa" : orilla === "roca" ? "el límite es el agua, no hay playa" : "el anuncio no lo dice"}</div></div>
 ${aqui.length > 1 ? `<div><div class="k">Entre nuestras ${aqui.length} de ${esc(esCountry(p.country))}</div><div class="v">${puesto === 1 ? "La más barata" : puesto === aqui.length ? "La más cara" : `${puesto}ª de ${aqui.length}`}</div><div class="s">más cara que el ${pctEs(p.usd, aquiUsd)}% de las que listamos allí</div></div>` : ""}
 ${p.built ? `<div><div class="k">Por m² construido</div><div class="v">${usd(Math.round(p.usd / p.built))}</div><div class="s">${p.built} m² construidos</div></div>` : ""}

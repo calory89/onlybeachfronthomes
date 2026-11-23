@@ -459,6 +459,17 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
     if (hits.length) warn.push(`${hits.length} listing(s) whose own quote or name gives a distance to the water: ${hits.slice(0, 6).map(p => p.id).join(", ")}`);
     console.log(`distances: ${hits.length} published listing(s) state a distance to the water in their quote`);
   }
+  /* 8f — a stated walk: "just steps from the beach", "a solo unos pasos",
+     "la câțiva pași de mare". Same rule as a distance: a seller who measures
+     the way to the sand in steps has told us there is a way to walk. Five
+     published listings and one candidate said so until 23 November 2026. */
+  {
+    const WALK_OK = new Set([]);
+    const rx = /\b(?:just |only |a few )?steps (?:from|away|to the)\b|c[âa]țiva pași|unos pasos|escasos pasos|pocos pasos|poucos passos|dois passos|pochi passi|няколко крачки/i;
+    const hits = INV.filter(p => !WALK_OK.has(p.id) && rx.test(String(p.evid || "")));
+    if (hits.length) warn.push(`${hits.length} listing(s) whose own quote measures the way to the water in steps: ${hits.slice(0, 6).map(p => p.id).join(", ")}`);
+    console.log(`walks: ${hits.length} published listing(s) give a walk to the water in their quote`);
+  }
 
   /* 9 — every listing must have its own page, or it is invisible to search */
   {
