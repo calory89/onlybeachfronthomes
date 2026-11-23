@@ -23,7 +23,7 @@ const NAV_ES = [
 const FOOTER_ES = `<footer class="ft"><div class="wrap">
 <div class="ftgrid">
 <div><h2 class="fh">${BRAND}</h2><p class="note">Un índice de inmuebles en primera línea de playa, y solo eso. Cada ficha cita las palabras del propio vendedor que prueban que el mar está delante.</p></div>
-<div><h2 class="fh">Buscar</h2><div><a href="/es/mapa/">Mapa de todas las fichas</a></div><div><a href="/es/paises/">Todos los países</a></div><div><a href="/es/novedades/">Novedades</a></div><div><a href="/es/mapa-del-sitio/">Todas las páginas</a></div><div><a href="/es/precio/under-100k/">Primera línea por menos de 100.000</a></div><div><a href="/es/tipo/land/">Suelo</a></div></div>
+<div><h2 class="fh">Buscar</h2><div><a href="/es/mapa/">Mapa de todas las fichas</a></div><div><a href="/es/paises/">Todos los países</a></div><div><a href="/es/novedades/">Novedades</a></div><div><a href="/es/presupuesto/">Qué entra en mi presupuesto</a></div><div><a href="/es/vigilancia-de-precios/">Vigilancia de precios</a></div><div><a href="/es/indice-primera-linea/">Índice de primera línea</a></div><div><a href="/es/mapa-del-sitio/">Todas las páginas</a></div><div><a href="/es/precio/under-100k/">Primera línea por menos de 100.000</a></div><div><a href="/es/tipo/land/">Suelo</a></div></div>
 <div><h2 class="fh">Antes de comprar</h2><div><a href="/es/como-comprobar-primera-linea/">Compruébelo usted en diez minutos</a></div><div><a href="/es/glosario/">El vocabulario, en 14 idiomas</a></div><div><a href="/es/preguntas-al-agente/">Qué preguntar al agente</a></div><div><a href="/es/costes/">Qué cuesta comprar, por país</a></div><div><a href="/es/propiedad-extranjera/">Qué puede tener un extranjero</a></div><div><a href="/es/roca-o-arena/">Roca o arena</a></div><div><a href="/es/descartes/">Lo que descartamos</a></div><div><a href="/es/metodo/">Cómo comprobamos cada ficha</a></div></div>
 <div><h2 class="fh">En inglés</h2><div><a href="/">The index in English</a></div><div><a href="/es/datos/">Datos abiertos</a></div><div><a href="/press/">Press and data</a></div><div><a href="/submit/">Submit a property</a></div><div><a href="/contact/">Contact</a></div></div>
 </div>
@@ -809,3 +809,4 @@ ${sec.map(([h, ls]) => `<h2>${esc(h)}</h2><ul class="plain">${ls.map(([u, t]) =>
     });
   }
 }
+export { NAV_ES, FOOTER_ES };
