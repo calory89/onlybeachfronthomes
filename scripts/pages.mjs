@@ -151,7 +151,7 @@ ${(() => { const ld = jsonld.slice(); const types = ld.flatMap(j => j["@graph"] 
 </div></div></header>
 <main id="main"><div class="wrap">
 <p class="printonly">${esc(SITE + canonical)} · printed from ${BRAND}</p>
-${crumbs.length ? `<nav class="crumbs" aria-label="Breadcrumb">${crumbs.map((c, i) => i === crumbs.length - 1 ? esc(c[1]) : `<a href="${c[0]}">${esc(c[1])}</a>`).join(" › ")}</nav>` : ""}
+${crumbs.length ? `<nav class="crumbs" aria-label="Breadcrumb">${crumbs.slice(0, -1).map(c => `<a href="${c[0]}">${esc(c[1])}</a>`).join(" › ")}<span class="here">${crumbs.length > 1 ? " › " : ""}${esc(crumbs[crumbs.length - 1][1])}</span></nav>` : ""}
 ${body}
 <p class="totop"><a href="#main">Back to the top of this page</a></p>
 </div></main>

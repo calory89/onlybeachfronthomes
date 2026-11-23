@@ -160,6 +160,11 @@ a:visited{color:#6b4a8f}
 footer.ft a:visited,header.nav a:visited{color:inherit}
 .grid{content-visibility:auto;contain-intrinsic-size:auto 420px}
 .crumbs{overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  /* The last crumb is the page's own title, and on a phone it is the longest
+     thing in the trail and the one thing the reader already knows: the h1 is
+     two lines below it. Dropping it stops the trail running off the screen
+     and leaves a path that fits. It stays in the structured data either way. */
+  .crumbs .here{display:none}
 .crumbs::-webkit-scrollbar{display:none}
 a{text-underline-offset:2px;text-decoration-thickness:1px}
 hr{border:0;border-top:1px solid var(--line);margin:28px 0}

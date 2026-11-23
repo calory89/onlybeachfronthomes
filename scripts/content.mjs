@@ -695,6 +695,10 @@ ${rows.map(({ c, p, co, r }) => {
       ["German", "direkt am Strand", "Directly on the beach."],
       ["Dutch", "aan het strand", "On the beach."],
       ["Thai", "tid talay", "Next to the sea. Weaker than it sounds; treat as a prompt to check."],
+      ["Polish", "pierwsza linia brzegowa", "First shoreline. The adverts that use it mean the building, and the seventeen Polish listings we publish all say it."],
+      ["Polish", "nad samym morzem", "Right on the sea itself. Samym is the word doing the work: nad morzem on its own only means the coast."],
+      ["Portuguese", "primeira linha de mar", "First line of sea. Stronger than frente ao mar, which can describe which way the windows face."],
+      ["Romanian", "direct pe plaja", "Directly on the beach. Read what comes before it: a pool can be on the beach too."],
     ];
     const REJECT = [
       ["English", "beach access", "Access from where? Every house in the town has beach access."],
@@ -713,6 +717,12 @@ ${rows.map(({ c, p, co, r }) => {
       ["French", "vue mer", "Sea view."],
       ["Any", "beachfront complex", "The complex, not your door. Ask what is between your unit and the sand."],
       ["Any", "frontline development", "Same trap, one word longer."],
+      ["Any", "Avenida Beira-Mar", "A street can be named after the sea. An address is not a position, and the word in front of the phrase is what tells them apart."],
+      ["Portuguese", "vista mar sobre a praia", "A sea view over a beach. The commonest false claim in Portugal: four adverts passed our first reading on wording like this before we caught it."],
+      ["Portuguese", "unidade fracionada", "The price buys a share of the flat and a fortnight a year, not the flat."],
+      ["Portuguese", "a escassos minutos da praia", "A walking time written in words rather than figures, which is how it slips past a reader looking for a number."],
+      ["Polish", "blisko plazy", "Near the beach. Near is the seller's word for not on."],
+      ["Romanian", "la 100 m de plaja", "A stated distance settles the matter, whatever the headline says."],
     ];
     const row = r => `<tr><td data-l="Language">${esc(r[0])}</td><td data-l="Phrase"><strong>${esc(r[1])}</strong></td><td data-l="What it means">${esc(r[2])}</td></tr>`;
     page(url, "The vocabulary",

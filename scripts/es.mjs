@@ -586,7 +586,11 @@ ${qa.map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join("")}
       ["Francés", "pieds dans l'eau", "Pies en el agua."],
       ["Croata", "prvi red do mora", "Primera fila al mar."],
       ["Alemán", "direkt am Strand", "Directamente en la playa."],
-    ];
+          ["Polaco", "pierwsza linia brzegowa", "Primera línea de costa. Los anuncios polacos que la usan hablan del edificio, y las diecisiete fichas polacas que publicamos la dicen."],
+      ["Polaco", "nad samym morzem", "Justo sobre el mar. La palabra que trabaja es samym: nad morzem a secas solo quiere decir en la costa."],
+      ["Portugués", "primeira linha de mar", "Primera línea de mar. Más fuerte que frente ao mar, que puede referirse solo a hacia dónde miran las ventanas."],
+      ["Rumano", "direct pe plaja", "Directamente en la playa. Hay que leer lo que va delante: una piscina también puede estar en la playa."],
+];
     const RE = [
       ["Español", "a 5 minutos de la playa", "Cinco minutos de quién."],
       ["Español", "vistas al mar", "Una vista no es un frente. Es el descarte más frecuente que hacemos."],
@@ -599,7 +603,12 @@ ${qa.map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join("")}
       ["Griego", "50 metra apo tin thalassa", "50 metros del mar. Una distancia declarada manda sobre cualquier etiqueta."],
       ["Turco", "denize yakın", "Cerca del mar."],
       ["Cualquiera", "complejo en primera línea", "El complejo, no su puerta. Pregunte qué hay entre su vivienda y la arena."],
-    ];
+          ["Cualquiera", "Avenida Beira-Mar", "Una calle puede llamarse como el mar. Una dirección no es una posición, y lo que las distingue es la palabra que va justo delante."],
+      ["Portugués", "vista mar sobre a praia", "Vista al mar por encima de una playa. El engaño más común en Portugal: cuatro anuncios pasaron nuestra primera lectura con fórmulas así."],
+      ["Portugués", "unidade fracionada", "El precio compra una parte del piso y quince días al año, no el piso."],
+      ["Polaco", "blisko plazy", "Cerca de la playa. Cerca es la palabra que usa el vendedor para decir que no está encima."],
+      ["Rumano", "la 100 m de plaja", "Una distancia declarada zanja el asunto, diga lo que diga el titular."],
+];
     const row = r => `<tr><td data-l="Idioma">${esc(r[0])}</td><td data-l="Expresión"><strong>${esc(r[1])}</strong></td><td data-l="Qué significa">${esc(r[2])}</td></tr>`;
     page("/es/glosario/", {
       title: `Primera línea en 14 idiomas: las palabras que valen y las que no`,

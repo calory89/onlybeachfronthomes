@@ -156,6 +156,29 @@ if (NEW_REJECTIONS.length) {
   if (held.length) console.log(`additions: ${held.length} waiting for a photograph (ids ${held.join(", ")}), run scripts/fetchimg.py`);
 }
 
+/* A location line that already ends in its own country, when every page that
+   prints it adds the country afterwards. "Vagos, Aveiro, Portugal" became
+   "Vagos, Aveiro, Portugal, Portugal" on the listing page, in the meta
+   description, in the structured data and in the map's search query. Three of
+   the last four harvest rounds wrote the country into the line, and so did
+   sixty of the older records, so this is fixed once here rather than in each
+   of the places that print it. */
+{
+  const fold = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  let trimmed = 0;
+  for (const p of INVENTORY) {
+    if (!p.loc || !p.country) continue;
+    const bits = String(p.loc).split(",").map(x => x.trim()).filter(Boolean);
+    while (bits.length > 1 && fold(bits[bits.length - 1]) === fold(p.country)) {
+      bits.pop();
+      trimmed++;
+    }
+    const line = bits.join(", ");
+    if (line && line !== p.loc) p.loc = line;
+  }
+  if (trimmed) console.log(`locations: ${trimmed} line(s) ended in their own country, which every page adds`);
+}
+
 /* The same no-em-dash rule, applied to the research fields in src/data.js and
    to the inventory, before the data is serialised into the application, so the
    search and the static pages say the same thing. Done to the loaded data and
