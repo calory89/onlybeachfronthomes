@@ -13,7 +13,7 @@ import { generate } from "./pages.mjs";
 import { generateContent } from "./content.mjs";
 import { generateExtras } from "./extras.mjs";
 import { generateEs } from "./es.mjs";
-import { claimCheckEn } from "./claim.mjs";
+import { generateExtraPages } from "./extra-pages.mjs";
 import { listingPath, SITE, BRAND } from "./lib.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -101,7 +101,6 @@ if (NEW_REJECTIONS.length) {
   const held = [];
   for (const a of ADDITIONS) {
     const say = `addition ${a.id} (${a.name || "unnamed"})`;
-    if (retiredIds.has(a.id)) continue;
     if (!a.id || have.has(a.id)) { console.error(`${say}: id is missing or already in the inventory`); process.exit(1) }
     for (const k of ["name", "country", "region", "loc", "usd", "type", "url", "src", "evid", "img", "own", "added"]) {
       if (a[k] === undefined || a[k] === "") { console.error(`${say}: ${k} is missing`); process.exit(1) }
@@ -111,10 +110,6 @@ if (NEW_REJECTIONS.length) {
     if (!fs.existsSync(path.join(root, "public", a.img))) { held.push(a.id); continue }
     const { photo_url, lat, lon, ...listing } = a;
     if (lat != null && lon != null) COORDS.byId[a.id] = { lat, lon };
-    /* "Sunny Beach, Bulgaria" plus the country made "Sunny Beach, Bulgaria,
-       Bulgaria" on every card and page; the country is always added after. */
-    if (listing.loc && listing.country && listing.loc.endsWith(", " + listing.country) && listing.loc !== listing.country)
-      listing.loc = listing.loc.slice(0, -(listing.country.length + 2));
     INVENTORY.push(listing);
     have.add(a.id);
   }
@@ -209,7 +204,7 @@ let app = tmpl.replace("/*__DATA__*/", () => dataOut);
   if (!mapBtn) throw new Error("build: the Map button in the template changed, so the ES link cannot be placed next to it");
   if (!app.includes('href="/es/" style')) {
     app = app.replace(mapBtn, mapBtn +
-      '\n    <a class="btno sm" href="/es/" style="text-decoration:none" hreflang="es" title="La versión en español">ES</a>');
+      '\n    <a class="btno sm" href="/es/" style="text-decoration:none" hreflang="es" title="La version en espanol">ES</a>');
   }
   const press = '<a href="/press/">Press and data</a></div>';
   if (app.includes(press)) {
@@ -263,6 +258,7 @@ const NO_DASH = [
   ["what is being sold — freehold, leasehold", "what is being sold: freehold, leasehold"],
   ["matching it appears — which, in the", "matching it appears, which, in the"],
   ["in the browser tab — no account is created", "in the browser tab. No account is created"],
+  ["You are offline — photos and source links", "You are offline. Photos and source links"],
   ["to non-residents at all — check before you count", "to non-residents at all. Check before you count"],
   ["OnlyBeachfrontHomes — the marketplace for beachfront property only", "OnlyBeachfrontHomes: the marketplace for beachfront property only"],
   ["from $34,500 — OnlyBeachfrontHomes", "from $34,500 | OnlyBeachfrontHomes"],
@@ -364,19 +360,10 @@ for (const d of ["home", "country", "region", "price", "type", "compare", "es", 
 const ctx = generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK, PRICES, RISK, COORDS });
 Object.assign(ctx, { root, INVENTORY, COSTS, OWN_RULES, REJECTED, COORDS, LINK, PRICES, RISK, RETIRED });
 generateContent(ctx);
-{
-  /* /claim-check/ lives in its own module because it carries a working scanner.
-     Registered here rather than from content.mjs so that an 88 KB file does not
-     have to move for a page that is not in it; move the call beside the other
-     written pages when content.mjs is next edited, and give it its Spanish twin. */
-  const H = ["/", "Home"];
-  const page = (url, label, title, desc, body, extra = []) => ctx.write(url, ctx.layout({
-    title, desc, canonical: url, crumbs: [H, [url, label]], body,
-    alt: [], jsonld: [ctx.breadcrumbLD([H, [url, label]]), ...extra],
-  }));
-  claimCheckEn(page, BRAND);
-}
 generateEs(ctx);
+/* Pages that carry code rather than prose, in both languages. After the
+   Spanish section, because the Spanish ones read their menu back from it. */
+generateExtraPages(ctx);
 const sm = generateExtras(ctx);
 
 const esPages = ctx.out.filter(o => o.loc.startsWith("/es/")).length;
