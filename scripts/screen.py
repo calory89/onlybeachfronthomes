@@ -35,7 +35,12 @@ STRONG = re.compile(
     r"|acesso direct?o [àa] praia|acesso direct?o ao mar"
     # English, Spanish, Italian
     r"|beach ?front|sea ?front|ocean ?front|on the beach|direct access to the (?:beach|sea)"
-    r"|pie de playa|primera línea|fronte mare|sulla spiaggia)", re.I)
+    r"|pie de playa|primera línea|acceso directo a la playa|acceso directo al mar"
+    r"|fronte mare|sulla spiaggia|in prima fila|prima linea|direttamente sul mare"
+    r"|direttamente sulla spiaggia|accesso diretto al mare|accesso diretto alla spiaggia"
+    # Greek
+    r"|πρώτη σειρά|πρώτο στη θάλασσα|πάνω στην παραλία|πάνω στη θάλασσα"
+    r"|δίπλα στο κύμα|απευθείας πρόσβαση στην παραλία)", re.I)
 
 # A stated distance, a stated walk, or a promenade in between. Anything here
 # beats anything in STRONG: a seller who gives a number has settled the matter.
@@ -53,7 +58,22 @@ DISTANCE = re.compile(
     # "proximity" counts only when it is proximity to the water: a flat near
     # restaurants is still allowed to be on the beach.
     r"|proximi(?:tate|dade)[^.]{0,40}?(?:plaj|praia|mare|mării|marii|mar\b|sea|beach)"
-    r"|próximo d[ae] praia|aproape de mare)", re.I)
+    r"|próximo d[ae] praia|aproape de mare"
+    # The promenade this file's own comment promises to catch. Only the
+    # Spanish form is encoded, and only where the advert puts the building
+    # on or facing the paseo: a Spanish flat "en primera línea de playa,
+    # sobre el paseo marítimo" has a public promenade between it and the
+    # sand, which is not direct access. The Italian lungomare is left out
+    # on purpose, because in many southern towns it is the shore road
+    # itself and the front row sits on it.
+    r"|sobre el paseo marítimo|frente al paseo marítimo|junto al paseo marítimo"
+    r"|sobre el paseo maritimo|frente al paseo maritimo|junto al paseo maritimo"
+    # Greek. Spitogatos prints the distance in a field of its own,
+    # "Απόσταση απο τη θάλασσα: 2500μ.", and a field beats an adjective
+    # for the same reason a sentence does.
+    r"|απόσταση[^.]{0,30}?θάλασσα[^.]{0,12}?\d+"
+    r"|\d{1,4}\s*(?:μ|μέτρα|μ\.)\s*(?:απ[όο]|από τη[νς]?)\s*(?:θάλασσα|παραλία)"
+    r"|λίγα μέτρα απ[όο]|μ[όο]λις \d+\s*(?:μ|μέτρα)|λεπτ[άα] (?:με τα π[όο]δια|περπατ))", re.I)
 
 # A river is not a sea. An index of beachfront homes that lists a flat on the
 # first line of the Douro is lying by omission.
@@ -71,6 +91,17 @@ PROJECT = re.compile(
 # A view over the beach is a view. The claim has to be about the building.
 VIEW_ONLY = re.compile(
     r"(vist[ao]s?[^.]{0,60}$|vedere[^.]{0,60}$|гледка[^.]{0,60}$)", re.I)
+
+# What the claim is attached to decides whether it is a claim at all. A
+# terrace, a balcony, a window or a view can be "fronte mare" in a building
+# that stands two streets back, and reading a few hundred Italian adverts is
+# enough to see that this is the commonest way the phrase is used. So when the
+# words immediately before the claim name a feature rather than the home, the
+# claim is about that feature and not about where the building stands.
+FEATURE = re.compile(
+    r"(?:terrazz|terraz|balcon|balcón|balcone|veranda|finestr|ventana|vetrat"
+    r"|giardin|jardín|piscina|vista|vistas|affacc|esposizione|loggia|solarium"
+    r"|μπαλκ|βερ[άα]ντ|θ[έε]α)[^.,;]{0,40}$", re.I)
 
 # Galleries and photo lists that leak into a scraped description and make a
 # quote unreadable.
@@ -121,11 +152,16 @@ def screen(row):
             continue
         if re.search(r"vist[ao]s?[^.]{0,50}$|vedere[^.]{0,50}$", seg, re.I):
             continue
+        if FEATURE.search(whole[max(0, cand.start() - 60):cand.start()]):
+            continue
         m = cand
         break
     if not m and RIVER.search(whole) and STRONG.search(whole):
         return None, "the first line it is on is a river, not the sea"
     if not m:
+        if STRONG.search(whole):
+            return None, ("the claim is about a terrace, a balcony or a view facing the sea, "
+                          "not about where the building stands")
         return None, ("the description places it near the sea but makes no claim about "
                       "where the building stands")
     row = dict(row)
