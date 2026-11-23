@@ -5,6 +5,7 @@ import { esc, slug, OWN, TYPES, BANDS, bandOf, typeOf, countryPath, listingPath,
 import { layout, breadcrumbLD, COASTS, coastPath, COAST_ES, ppmOf } from "./pages.mjs";
 import { countryAlts, homeAlts } from "./defr.mjs";
 import { esType } from "./es-types.mjs";
+import { subsetsOf, subStats, enSubPath, esSubPath, TYPE_ES as SUB_TYPE_ES, BAND_ES, BAND_SHORT_ES, fitTitle, TYPE_CHECK as SUB_CHECK } from "./subpages.mjs";
 import { ES, esCountry, esRegion, esCountryPath, esRegionPath, esBandPath, esTypePath, esListingPath, WRITTEN } from "./i18n.mjs";
 
 const eur = n => Number(n).toLocaleString("es-ES");
@@ -140,7 +141,7 @@ export function generateEs(ctx) {
   const page = (url, opts) => write(url, layout({
     ...opts, canonical: url, lang: "es", nav: NAV_ES, footer: FOOTER_ES,
     alt: opts.alt || [],
-  }));
+  }), { inSitemap: !opts.noindex });
 
   const specEs = p => { const b = []; if (p.bd === 0) b.push("Estudio"); else if (p.bd > 0) b.push(p.bd + (p.bd === 1 ? " dormitorio" : " dormitorios")); if (p.ba > 0) b.push(p.ba + (p.ba === 1 ? " baño" : " baños")); if (p.built > 0) b.push(p.built + " m²"); return b.length ? `<p class="ts">${b.join(" · ")}</p>` : ""; };
   const overEs = p => { const o = []; const m = ppmOf(p); if (m) o.push(`<span class="ov">${eur(m)} USD/m²</span>`); if (p.np) o.push(`<span class="ov ovw">Sobre plano u obra nueva</span>`); return o.length ? `<span class="ovs">${o.join("")}</span>` : ""; };
@@ -264,6 +265,7 @@ ${co && esc_ ? `<h2>Qué cuesta comprar en ${esc(esCountry(c))}</h2>
 <h2>Dónde, en la costa</h2><p>${places.map(x => esc(x)).join(" · ")}</p>
 <h2>${list.length === 1 ? "La ficha" : "Las fichas"}</h2>
 ${fbarEs(list)}${gridEs(list).replace('<div class="grid">', '<div class="grid" id="cgrid">')}
+${(() => { const sb = subsetsOf(list); if (!sb.length) return ""; const nm = x => x.kind === "type" ? SUB_TYPE_ES[x.key][1][0].toUpperCase() + SUB_TYPE_ES[x.key][1].slice(1) : BAND_ES[x.key][0].toUpperCase() + BAND_ES[x.key].slice(1); const ts = sb.filter(x => x.kind === "type"), bs = sb.filter(x => x.kind === "band"); return `<h2>Por tipo y por precio</h2>${ts.length ? `<p><strong>Por tipo:</strong> ${ts.map(x => `<a href="${esSubPath(c, x)}">${esc(nm(x))} en ${esc(esCountry(c))}</a> (${x.list.length})`).join(" · ")}</p>` : ""}${bs.length ? `<p><strong>Por precio:</strong> ${bs.map(x => `<a href="${esSubPath(c, x)}">${esc(nm(x))}</a> (${x.list.length})`).join(" · ")}</p>` : ""}`; })()}
 ${(() => {
   const k = RISK.byCountry[c], pr = k && RISK.profiles[k];
   if (!pr) return "";
@@ -276,6 +278,60 @@ ${(() => {
 <p>Un inmueble solo aparece aquí si la página del propio vendedor dice, con sus palabras, que está sobre la playa o la orilla. La etiqueta "beachfront" de un portal no cuenta: la pone el portal, no quien vende, y se equivoca lo suficiente como para no valer nada. "A cinco minutos de la playa", "a un paseo" y "con vistas al mar" son descartes. Cuando una carretera pública o un espigón se interpone entre la parcela y la arena, lo decimos o dejamos el inmueble fuera.</p>
 <p>Comprobamos además que el enlace responde, que la foto se descarga como bytes de imagen reales y no como un marcador de posición, y que el precio supera nuestro mínimo. <a href="/es/metodo/">El método completo está aquí</a>, y <a href="/rejected/">los inmuebles que descartamos también se publican</a>.</p>`,
     });
+  }
+
+  /* ── bajo cada país: una página por tipo y por tramo de precio ──
+     Las gemelas de /country/<país>/<tipo o tramo>/, con las mismas cifras
+     (scripts/subpages.mjs las calcula para los dos idiomas). Hasta la ronda
+     continua del 23-nov a las 14:00 UTC no existían en español. */
+  for (const c of countries) {
+    const all = ctx.byCountry(c), region = all[0].region, subs = subsetsOf(all);
+    const co = COSTS[c], rule = OWN_RULES.find(x => x[1] === c), cE = esCountry(c), costEs = ES.costs[c];
+    const nomOf = x => x.kind === "type" ? SUB_TYPE_ES[x.key][1][0].toUpperCase() + SUB_TYPE_ES[x.key][1].slice(1) : BAND_ES[x.key][0].toUpperCase() + BAND_ES[x.key].slice(1);
+    for (const s of subs) {
+      const list = s.list, st = subStats(list, all), url = esSubPath(c, s), isT = s.kind === "type";
+      const what = isT ? `${nomOf(s)} en primera línea de playa` : `Primera línea de playa`;
+      const where = isT ? `en ${cE}` : `en ${cE} ${BAND_ES[s.key]}`;
+      const noun = isT ? SUB_TYPE_ES[s.key][1] : "casas";
+      const crumbs = [H, [esRegionPath(region), esRegion(region)], [esCountryPath(c), cE], [url, nomOf(s)]];
+      const rel = st.allMid && list.length < all.length ? (st.mid < st.allMid ? `por debajo de la mediana de ${usd(st.allMid)} de las ${all.length} que tenemos en ${cE}` : st.mid > st.allMid ? `por encima de la mediana de ${usd(st.allMid)} de las ${all.length} que tenemos en ${cE}` : `igual que la mediana de las ${all.length} de ${cE}`) : "";
+      const nm0 = p => p.name_es || p.name;
+      const FEM = isT && ["houses", "villas", "resort-units"].includes(s.key);
+      const faq = [
+        [`¿Cuál es ${isT ? `${FEM ? "la" : "el"} ${SUB_TYPE_ES[s.key][0]} en primera línea más barat${FEM ? "a" : "o"}` : "la casa en primera línea más barata"} ${where}?`, `${nm0(list[0])}, por ${usd(list[0].usd)}. Es la ficha más barata de las ${list.length} que hemos verificado ${where}; la mediana es ${usd(st.mid)}.`],
+        st.m2mid ? [`¿Cuánto cuesta el metro cuadrado en primera línea ${where}?`, `Una mediana de ${usd(st.m2mid)} por m² construido, en las ${st.m2n} fichas de esta página que publican superficie${st.allM2mid && list.length < all.length ? `, frente a ${usd(st.allM2mid)} en todas las de ${cE}` : ""}.`] : null,
+        rule ? [`¿Puede un extranjero comprar en primera línea en ${cE}?`, `${ES.own_labels[rule[2]]}. ${ES.own[c] || rule[3]}`] : null,
+        co && costEs ? [`¿Cuánto cuesta comprar en ${cE} además del precio?`, `Entre un ${co.lo}% y un ${co.hi}% del precio en gastos de adquisición: ${costEs.items.join("; ")}. Sobre la mediana de esta página, ${usd(st.mid)}, son entre ${usd(Math.round(st.mid * co.lo / 100))} y ${usd(Math.round(st.mid * co.hi / 100))}.`] : null,
+        [`¿En qué localidades de ${cE} están?`, st.towns.map(([t, n]) => `${t} (${n})`).join(", ") + "."],
+      ].filter(Boolean);
+      const whereS = isT ? where : `en ${cE} ${BAND_SHORT_ES[s.key]}`;
+      const t0 = fitTitle(`${what} ${where}: ${list.length} en venta`, `${what} ${whereS}: ${list.length} en venta`, `${what} ${whereS} (${list.length})`, `Primera línea ${whereS} (${list.length})`, isT ? `${nomOf(s)} en primera línea ${where} (${list.length})` : `Primera línea en ${cE} ${BAND_SHORT_ES[s.key]}`);
+      const d0 = `${list.length} ${noun} en primera línea ${where}, desde ${usd(st.lo)}, mediana ${usd(st.mid)}. Cada una cita la frase del vendedor que la pone en la playa.`;
+      page(url, {
+        title: t0, desc: d0.length > 160 ? `${list.length} ${noun} en primera línea ${where}, desde ${usd(st.lo)}, mediana ${usd(st.mid)}.` : d0,
+        crumbs, image: "/" + list[0].img,
+        alt: [{ lang: "es", href: url }, { lang: "en", href: enSubPath(c, s) }],
+        body: `<h1>${esc(what)} ${esc(where)}</h1>
+<p class="lead">${all[0].flag} ${list.length} de las ${all.length} fichas que hemos verificado en ${esc(cE)} ${isT ? `son ${esc(noun)}` : `piden ${esc(BAND_ES[s.key])}`}, de ${usd(st.lo)} a ${usd(st.hi)}. La mediana es ${usd(st.mid)}${rel ? `, ${esc(rel)}` : ""}.</p>
+<div class="stat">
+<div><div class="k">La más barata</div><div class="v">${usd(st.lo)}</div></div>
+<div><div class="k">Mediana</div><div class="v">${usd(st.mid)}</div><div class="s">la mitad cuesta menos</div></div>
+${st.m2mid ? `<div><div class="k">Mediana por m² construido</div><div class="v">${usd(st.m2mid)}</div><div class="s">de ${st.m2n} con superficie publicada</div></div>` : ""}
+<div><div class="k">Listas para entrar</div><div class="v">${st.ready} de ${list.length}</div></div>
+${st.bedsMid !== null && s.key !== "land" ? `<div><div class="k">Tamaño típico</div><div class="v">${st.bedsMid === 0 ? "Estudio" : `${st.bedsMid} dorm.`}</div><div class="s">la mediana de dormitorios</div></div>` : ""}
+</div>
+<p class="note"><strong>Localidades:</strong> ${st.towns.map(([t, n]) => `${esc(t)} (${n})`).join(" · ")}</p>
+<nav class="jump" aria-label="Otras formas de ver ${esc(cE)}"><a href="${esCountryPath(c)}">Las ${all.length} de ${esc(cE)}</a>${subs.filter(x => x !== s).map(x => `<a href="${esSubPath(c, x)}">${esc(nomOf(x))} (${x.list.length})</a>`).join("")}</nav>
+<h2>Las ${list.length}, de la más barata a la más cara</h2>
+${gridEs(list)}
+<h2>Preguntas sobre ${esc(what.toLowerCase())} ${esc(where)}</h2>
+${faq.map(([q, a2]) => `<h3>${esc(q)}</h3>\n<p>${esc(a2)}</p>`).join("\n")}
+<p class="note" style="margin-top:20px">Precios de salida convertidos a dólares. Una ficha solo aparece aquí si la página del propio vendedor dice, con sus palabras, que el edificio está sobre la playa. <a href="/es/costes/">Gastos de compra</a> · <a href="/es/propiedad-extranjera/">Quién puede comprar</a> · <a href="/es/metodo/">Cómo lo comprobamos</a></p>`,
+        jsonld: [breadcrumbLD(crumbs),
+          { "@context": "https://schema.org", "@type": "ItemList", name: `${what} ${where}`, inLanguage: "es", numberOfItems: list.length, itemListElement: list.slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + esListingPath(p), name: nm0(p) })) },
+          { "@context": "https://schema.org", "@type": "FAQPage", inLanguage: "es", mainEntity: faq.map(([q, a2]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a2 } })) }],
+      });
+    }
   }
 
   /* ── costas: la misma agrupación que la versión inglesa, con hreflang ── */
@@ -332,7 +388,7 @@ ${live.sort((a, b) => b[2].length - a[2].length).map(([n, c, l]) => `<tr><td><a 
     page(url, {
       title: `Primera línea de playa en ${esRegion(r)}: ${list.length} ${list.length === 1 ? "ficha" : "fichas"}`,
       desc: `${list.length} inmuebles en primera línea en ${cs.length} países de ${esRegion(r)}, desde ${usd(Math.min(...list.map(p => p.usd)))}.`,
-      crumbs: [H, [url, esRegion(r)]], alt: [{ lang: "en", href: regionPath(r) }, { lang: "es", href: url }],
+      crumbs: [H, [url, esRegion(r)]], alt: [{ lang: "en", href: regionPath(r) }, { lang: "es", href: url }], noindex: list.length < 3,
       image: "/" + list[0].img,
       body: `<h1>Primera línea de playa en ${esc(esRegion(r))}</h1>
 <p class="lead">${list.length} inmuebles sobre la orilla en ${cs.length} ${cs.length === 1 ? "país" : "países"}, desde ${usd(Math.min(...list.map(p => p.usd)))}.</p>
@@ -355,7 +411,7 @@ ${list.length > 60 ? `<h2>Las 60 más asequibles de ${list.length} fichas</h2><p
       image: "/" + list[0].img,
       body: `<h1>Primera línea de playa ${esc(lab)}</h1>
 <p class="lead">${list.length} inmuebles sobre la orilla ${esc(lab)}, repartidos por ${new Set(list.map(p => p.country)).size} países. Lo más barato que podemos probar en cualquier sitio son ${usd(cheapest)}.</p>
-<p>${[...new Set(list.map(p => p.country))].sort((a, b2) => esCountry(a).localeCompare(esCountry(b2), "es")).map(c => `<a href="${esCountryPath(c)}">${esc(esCountry(c))}</a>`).join(" · ")}</p>
+<p>${[...new Set(list.map(p => p.country))].sort((a, b2) => esCountry(a).localeCompare(esCountry(b2), "es")).map(c => { const sb = subsetsOf(ctx.byCountry(c)).find(x => x.kind === "band" && x.key === b.slug); return `<a href="${sb ? esSubPath(c, sb) : esCountryPath(c)}">${esc(esCountry(c))}</a> (${list.filter(p => p.country === c).length})`; }).join(" · ")}</p>
 <h2>${list.length === 1 ? "La ficha" : `Las ${list.length} fichas`}</h2>
 ${gridEs(list)}
 <p class="note" style="margin-top:20px">Los precios son el precio de venta del propio vendedor convertido a dólares. Los gastos de compra van aparte y van del 1% al 21% según el país: <a href="/es/costes/">la tabla está aquí</a>.</p>`,
@@ -372,6 +428,14 @@ ${gridEs(list)}
       image: "/" + list[0].img,
       body: `<h1>${esc(lab)} en primera línea de playa</h1>
 <p class="lead">${list.length} sobre la orilla en ${new Set(list.map(p => p.country)).size} países, desde ${usd(Math.min(...list.map(p => p.usd)))}.</p>
+${(() => { const v = list.map(p => p.usd).sort((a, b2) => a - b2), med = v.length % 2 ? v[(v.length - 1) / 2] : Math.round((v[v.length / 2 - 1] + v[v.length / 2]) / 2), wb = list.filter(p => p.built > 0).map(p => p.usd / p.built).sort((a, b2) => a - b2); return `<div class="stat">
+<div><div class="k">Fichas</div><div class="v">${list.length}</div><div class="s">en ${new Set(list.map(p => p.country)).size} países</div></div>
+<div><div class="k">Desde</div><div class="v">${usd(v[0])}</div></div>
+<div><div class="k">Mediana</div><div class="v">${usd(med)}</div></div>
+${wb.length ? `<div><div class="k">Mediana por m² construido</div><div class="v">${usd(Math.round(wb[Math.floor(wb.length / 2)]))}</div><div class="s">de ${wb.length} con superficie publicada</div></div>` : ""}
+</div>`; })()}
+${SUB_CHECK[t.slug] ? `<h2>Qué comprobar antes de comprar</h2><p>${esc(SUB_CHECK[t.slug][1])}</p>` : ""}
+<h2>Por país</h2><p>${[...new Set(list.map(p => p.country))].sort((a, b2) => esCountry(a).localeCompare(esCountry(b2), "es")).map(c => { const sb = subsetsOf(ctx.byCountry(c)).find(x => x.kind === "type" && x.key === t.slug); return `<a href="${sb ? esSubPath(c, sb) : esCountryPath(c)}">${esc(esCountry(c))}</a> (${list.filter(p => p.country === c).length})`; }).join(" · ")}</p>
 <h2>${list.length === 1 ? "La ficha" : `Las ${list.length} fichas`}</h2>
 ${gridEs(list)}`,
     });

@@ -11,6 +11,7 @@ import {
 } from "./lib.mjs";
 import { esCountryPath, esRegionPath, esBandPath, esTypePath, esListingPath } from "./i18n.mjs";
 import { countryAlts } from "./defr.mjs";
+import { subsetsOf, subStats, enSubPath, esSubPath, BAND_SHORT, fitTitle, TYPE_CHECK } from "./subpages.mjs";
 
 /* ─────────── page shell ─────────── */
 /* exported at the bottom of the file for the Spanish generator */
@@ -100,6 +101,11 @@ function layout({ title, desc, canonical, body, jsonld = [], crumbs = [], image,
        country (it is in the breadcrumb, the URL and the description) */
     t = t.replace(/(\d[\d.,]* ?(?:USD|\$|€|EUR)) en [^:,|]+$/, "$1");
     if (t.length <= 60) return t;
+    /* Over 70 and still whole: every page on this site is beachfront, so the
+       words that say so are the cheapest to lose in a title (they stay in the
+       h1). The Spanish side already does the same with "en primera línea".
+       Only past 70, so titles that fit are left exactly as they were. */
+    if (t.length > 70) t = t.replace(/ on the (?:first line|front row|frontline)(?=,)/i, "").replace(/ with front-line beach access(?=,)/i, "").replace(/(\w) beachfront (house|villa|apartment)/i, "$1 $2").replace(/^(.{20,}?), south coast near /, "$1, near ");
     /* Past this point a title is not cut: cutting turned distinct listings
        into identical titles (same building, same street). Google shows the
        first ~60 characters, so names are written with the distinctive part first. */
@@ -682,7 +688,7 @@ ${similar.length ? `<div class="noprint"><h2>Similar</h2>${grid(similar)}</div>`
     const lo = Math.min(...list.map(p => p.usd)), hi = Math.max(...list.map(p => p.usd));
     const places = [...new Set(list.map(p => p.loc.split(",")[0].trim()))];
     const crumbs = [["/", "Home"], [regionPath(region), region], [url, c]];
-    const types = TYPES.filter(t => list.filter(p => typeOf(p)?.slug === t.slug).length >= 3);
+    const types = subsetsOf(list).filter(x => x.kind === "type").map(x => x.t);
     const countryFaq = (() => {
       const r = OWN_RULES.find(x => x[1] === c), co = COSTS[c];
       const qs = [
@@ -776,23 +782,6 @@ ${countryFaq.qs.map(([q, a]) => `<details><summary>${esc(q)}</summary><div><p>${
       }],
     }));
 
-    /* ── 2b. country + type, only where there are three or more ── */
-    for (const t of types) {
-      const l2 = list.filter(p => typeOf(p)?.slug === t.slug);
-      const u2 = `${url}${t.slug}/`;
-      const cr2 = [["/", "Home"], [regionPath(region), region], [url, c], [u2, t.label]];
-      write(u2, layout({
-        title: `Beachfront ${t.label.toLowerCase()} for sale in ${c} | ${BRAND}`,
-        desc: `${l2.length} beachfront ${t.label.toLowerCase()} in ${c}, from ${money(Math.min(...l2.map(p => p.usd)))}. Each with the seller's own proof the sea is in front of it.`,
-        canonical: u2, crumbs: cr2, image: "/" + l2[0].img,
-        body: `<h1>Beachfront ${esc(t.label.toLowerCase())} for sale in ${esc(c)}</h1>
-<p class="lead">${l2.length} on the shore, from ${money(Math.min(...l2.map(p => p.usd)))}.</p>
-<h2>The ${l2.length === 1 ? "listing" : "listings"}</h2>
-${grid(l2)}
-<p style="margin-top:18px"><a href="${url}">Everything in ${esc(c)}</a>${liveTypes.has(t.slug) ? ` · <a href="${typePath(t)}">${esc(t.label)} everywhere</a>` : ""}</p>`,
-        jsonld: [breadcrumbLD(cr2)],
-      }));
-    }
   }
 
   /* ── 3. a page per region ── */
@@ -804,7 +793,7 @@ ${grid(l2)}
     write(url, layout({
       title: `Beachfront property for sale in ${r} | ${BRAND}`,
       desc: `${list.length} beachfront properties across ${cs.length} countries in ${r}, from ${money(Math.min(...list.map(p => p.usd)))}.`,
-      canonical: url, crumbs, image: "/" + list[0].img,
+      canonical: url, crumbs, noindex: list.length < 3, image: "/" + list[0].img,
       alt: [{ lang: "en", href: url }, { lang: "es", href: esRegionPath(r) }],
       body: `<h1>Beachfront property for sale in ${esc(r)}</h1>
 <p class="lead">${list.length} properties on the shore across ${cs.length} ${cs.length === 1 ? "country" : "countries"}, from ${money(Math.min(...list.map(p => p.usd)))}.</p>
@@ -838,7 +827,7 @@ ${list.length > 60 ? `<h2>The 60 most affordable of ${list.length} listings in $
 ${grid([...list].sort((a, b) => a.usd - b.usd).slice(0, 60))}` : `<h2>All ${list.length} listings in ${esc(r)}</h2>
 ${grid(list)}`}`,
       jsonld: [breadcrumbLD(crumbs)],
-    }));
+    }), { inSitemap: list.length >= 3 });
   }
 
   /* ── 3b. a page per stretch of coast, where we hold at least three ──
@@ -962,27 +951,58 @@ ${cs.map(c => {
     }));
   }
 
-  /* ── 4b. country × price band, where the band is a real subset of the country ── */
-  const CB = [];
-  for (const c of [...new Set(inv.map(p => p.country))]) {
-    const all = inv.filter(p => p.country === c);
-    for (const b of BANDS) {
-      const list = all.filter(p => bandOf(p).slug === b.slug).sort((a, b2) => a.usd - b2.usd);
-      if (list.length < 3 || list.length === all.length) continue;
-      CB.push([c, b, list.length]);
-      const url = `${countryPath(c)}${b.slug}/`;
-      const crumbs = [["/", "Home"], ["/countries/", "Countries"], [countryPath(c), c], [url, b.label]];
-      write(url, layout({
-        title: `Beachfront property in ${c} ${b.label} | ${BRAND}`,
-        desc: `${list.length} beachfront homes in ${c} ${b.label}, from ${money(list[0].usd)}. Each quotes the seller's own words proving the sea is in front of it.`,
-        canonical: url, crumbs, image: "/" + list[0].img,
-        body: `<h1>Beachfront in ${esc(c)} ${esc(b.label)}</h1>
-<p class="lead">${list.length} of the ${all.length} listings we hold in ${esc(c)} ask ${esc(b.label)}. The cheapest is ${money(list[0].usd)}, at ${esc(list[0].loc)}.</p>
-<p><a class="btn ghost" href="${countryPath(c)}">Every listing in ${esc(c)}</a> <a class="btn ghost" href="${bandPath(b)}">${esc(b.label)} in every country</a></p>
-<h2>The ${list.length} listings, cheapest first</h2>
+  /* ── 4b. under each country: a page per type and per price band ──
+     The searches people type ("beachfront apartments for sale in Bulgaria",
+     "beachfront in Greece under $250,000"). Since the continuous round of
+     23 Nov 14:00 UTC each one carries its own figures, how they compare with
+     the whole country, the other ways into the same country, a computed FAQ
+     and a Spanish twin. Everything is computed by scripts/subpages.mjs. */
+  for (const c of countries) {
+    const all = byCountry(c), region = all[0].region, subs = subsetsOf(all);
+    const co = COSTS[c], rule = OWN_RULES.find(x => x[1] === c);
+    for (const s of subs) {
+      const list = s.list, st = subStats(list, all), u2 = enSubPath(c, s);
+      const isT = s.kind === "type";
+      const what = isT ? `Beachfront ${s.t.label.toLowerCase()}` : `Beachfront property`;
+      const where = isT ? `in ${c}` : `in ${c} ${s.b.label}`;
+      const label = isT ? s.t.label : s.b.label;
+      const cr2 = [["/", "Home"], [regionPath(region), region], [countryPath(c), c], [u2, isT ? s.t.label : s.b.label]];
+      const noun = isT ? s.t.label.toLowerCase() : (list.length === 1 ? "home" : "homes");
+      const rel = st.allMid && list.length < all.length ? (st.mid < st.allMid ? `below the ${money(st.allMid)} median of all ${all.length} we hold in ${c}` : st.mid > st.allMid ? `above the ${money(st.allMid)} median of all ${all.length} we hold in ${c}` : `the same as the median for all ${all.length} in ${c}`) : "";
+      const faq = [
+        [`What is the cheapest ${isT ? `beachfront ${s.t.label.toLowerCase().replace(/s$/, "")}` : "beachfront home"} for sale ${where}?`, `${list[0].name}, at ${money(list[0].usd)}, in ${list[0].loc}. It is the cheapest of the ${list.length} we have verified ${where}; the median is ${money(st.mid)}.`],
+        st.m2mid ? [`What does beachfront cost per square metre ${where}?`, `A median of ${money(st.m2mid)} per m² built, across the ${st.m2n} listings here that state a size${st.allM2mid && list.length < all.length ? `, against ${money(st.allM2mid)} for every listing in ${c}` : ""}.${st.cheapM2 ? ` The lowest is ${st.cheapM2.name} at ${money(Math.round(st.cheapM2.usd / st.cheapM2.built))} per m².` : ""}`] : null,
+        rule ? [`Can a foreigner buy ${isT ? s.t.label.toLowerCase() : "property"} on the beach in ${c}?`, `${OWN[rule[2]][1]}. ${rule[3]}`] : null,
+        co ? [`What does buying in ${c} cost on top of the price?`, `Between ${co.lo}% and ${co.hi}% of the price in acquisition costs: ${co.items.join("; ")}. On the median here, ${money(st.mid)}, that is ${money(Math.round(st.mid * co.lo / 100))} to ${money(Math.round(st.mid * co.hi / 100))}.`] : null,
+        [`Where in ${c} are they?`, st.towns.map(([t, n]) => `${t} (${n})`).join(", ") + "."],
+      ].filter(Boolean);
+      const desc0 = `${list.length} verified ${what.toLowerCase()} ${where}: from ${money(st.lo)}, median ${money(st.mid)}${st.m2mid ? `, ${money(st.m2mid)}/m²` : ""}. The seller's own words put each on the shore.`;
+      const whereS = isT ? where : `in ${c} ${BAND_SHORT[s.key]}`;
+      const title0 = fitTitle(`${what} for sale ${where} (${list.length}) | ${BRAND}`, `${what} for sale ${where} (${list.length})`, `${what} for sale ${whereS} (${list.length})`, `${what} ${whereS} (${list.length})`, `Beachfront ${whereS} (${list.length})`);
+      write(u2, layout({
+        title: title0,
+        desc: desc0.length > 160 ? `${list.length} verified ${what.toLowerCase()} ${where}, from ${money(st.lo)}, median ${money(st.mid)}.` : desc0,
+        canonical: u2, crumbs: cr2, image: "/" + list[0].img,
+        alt: [{ lang: "en", href: u2 }, { lang: "es", href: esSubPath(c, s) }],
+        body: `<h1>${esc(what)} for sale ${esc(where)}</h1>
+<p class="lead">${all[0].flag} ${list.length} of the ${all.length} listings we have verified in ${esc(c)}${isT ? ` are ${esc(s.t.label.toLowerCase())}` : ` ask ${esc(s.b.label)}`}, from ${money(st.lo)} to ${money(st.hi)}. The median is ${money(st.mid)}${rel ? `, ${esc(rel)}` : ""}.</p>
+<div class="stat">
+<div><div class="k">Cheapest</div><div class="v">${money(st.lo)}</div><div class="s">${esc(list[0].loc)}</div></div>
+<div><div class="k">Median</div><div class="v">${money(st.mid)}</div><div class="s">half are below this</div></div>
+${st.m2mid ? `<div><div class="k">Median per m² built</div><div class="v">${money(st.m2mid)}</div><div class="s">across ${st.m2n} with a stated size${st.allM2mid && list.length < all.length ? `; ${money(st.allM2mid)} for all of ${esc(c)}` : ""}</div></div>` : ""}
+<div><div class="k">Ready to move in</div><div class="v">${st.ready} of ${list.length}</div><div class="s">${[list.length - st.ready ? `${list.length - st.ready} off-plan or new build` : "none sold off-plan", st.down ? `${st.down} advert${st.down === 1 ? "" : "s"} gone on the last daily check` : ""].filter(Boolean).join(", ")}</div></div>
+${st.bedsMid !== null && s.key !== "land" ? `<div><div class="k">Typical size</div><div class="v">${st.bedsMid === 0 ? "Studio" : `${st.bedsMid} bed`}</div><div class="s">the median bedroom count</div></div>` : ""}
+</div>
+<p class="note"><strong>Towns:</strong> ${st.towns.map(([t, n]) => `${esc(t)} (${n})`).join(" · ")}</p>
+<nav class="jump" aria-label="Other ways into ${esc(c)}"><a href="${countryPath(c)}">All ${all.length} in ${esc(c)}</a>${subs.filter(x => x !== s).map(x => `<a href="${enSubPath(c, x)}">${esc(x.kind === "type" ? x.t.label : x.b.label)} (${x.list.length})</a>`).join("")}</nav>
+<h2>The ${list.length} ${esc(noun)}, cheapest first</h2>
 ${grid(list)}
-<p class="note" style="margin-top:20px">Asking prices converted to US dollars. Buying costs in ${esc(c)} come on top: <a href="/costs/">the table is here</a>.</p>`,
-        jsonld: [breadcrumbLD(crumbs)],
+<h2>Questions about ${esc(what.toLowerCase())} ${esc(where)}</h2>
+${faq.map(([q, a2]) => `<h3>${esc(q)}</h3>\n<p>${esc(a2)}</p>`).join("\n")}
+<p class="note" style="margin-top:20px">Asking prices converted to US dollars. A listing is here only when the seller's own page says, in its own words, that the building is on the beach. ${isT && liveTypes.has(s.key) ? `<a href="${typePath(s.t)}">${esc(s.t.label)} in every country</a> · ` : ""}${!isT ? `<a href="${bandPath(s.b)}">${esc(s.b.label)} in every country</a> · ` : ""}<a href="/costs/">Buying costs</a> · <a href="/ownership/">Who can own</a> · <a href="/methodology/">How we check</a></p>`,
+        jsonld: [breadcrumbLD(cr2),
+          { "@context": "https://schema.org", "@type": "ItemList", name: `${what} for sale ${where}`, numberOfItems: list.length, itemListElement: list.slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + listingPath(p), name: p.name })) },
+          { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a2]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a2 } })) }],
       }));
     }
   }
@@ -1013,7 +1033,8 @@ ${(() => {
 ${wb.length ? `<div><div class="k">Median per m² built</div><div class="v">${money(wb.map(p => Math.round(p.usd / p.built)).sort((a, b2) => a - b2)[Math.floor(wb.length / 2)])}</div><div class="s">across ${wb.length} that state a size</div></div>` : ""}
 </div>`;
 })()}
-<h2>By country</h2><p>${cs.map(c => `<a href="${countryPath(c)}${list.filter(p => p.country === c).length >= 3 ? t.slug + "/" : ""}">${esc(c)} (${list.filter(p => p.country === c).length})</a>`).join(" · ")}</p>
+${TYPE_CHECK[t.slug] ? `<h2>What to check before buying</h2><p>${esc(TYPE_CHECK[t.slug][0])}</p>` : ""}
+<h2>By country</h2><p>${cs.map(c => `<a href="${countryPath(c)}${subsetsOf(byCountry(c)).some(x => x.kind === "type" && x.key === t.slug) ? t.slug + "/" : ""}">${esc(c)} (${list.filter(p => p.country === c).length})</a>`).join(" · ")}</p>
 <h2>The listings</h2>${grid(list)}`,
       jsonld: [breadcrumbLD(crumbs)],
     }));

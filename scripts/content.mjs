@@ -424,11 +424,18 @@ ${row("Foreign ownership", `<span class="chip ${ra[2] === "direct" ? "ok" : ra[2
 <p><label for="cf-name">Your name<br><input id="cf-name" name="name" required autocomplete="name" style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
 <p><label for="cf-email">Email<br><input id="cf-email" name="email" type="email" required autocomplete="email" inputmode="email" style="width:100%;max-width:420px;padding:9px;border:1px solid var(--line2);border-radius:9px"></label></p>
 <p><label for="cf-msg">What do you need?<br><textarea id="cf-msg" name="message" rows="5" required style="width:100%;max-width:560px;padding:9px;border:1px solid var(--line2);border-radius:9px"></textarea></label></p>
-<p><label><input type="checkbox" name="alerts" value="1"> Email me when a listing matching my interest is added</label></p>
+<p><label><input type="checkbox" name="alerts" value="1"> Put me on the waiting list for listing alerts (they are not running yet, so nothing is sent until they are)</label></p>
 <p><button class="btn" type="submit">Send</button></p>
 <p class="note" id="leadmsg"></p>
 </form>
 <p class="note">Prefer email? ${MAIL}. We do not publish a phone number and we never pass your details to an agency without asking you first.</p>
+<h2>What helps us answer</h2>
+<ul class="plain">
+<li><strong>About a listing:</strong> open the form from the listing's own page and its number travels with your message, so we know which home you mean.</li>
+<li><strong>A listing you think is wrong:</strong> tell us which sentence, and what is really between the building and the sand. If you are right, the listing comes down and goes on <a href="/rejected/">the rejected page</a> with the reason.</li>
+<li><strong>A home you are selling:</strong> <a href="/submit/">submit it here</a> with the sentence from your own advert that puts the building on the beach.</li>
+<li><strong>An agency:</strong> <a href="/for-agencies/">start here</a>.</li>
+</ul>
 <script>
 (function(){var f=document.getElementById("leadform"),m=document.getElementById("leadmsg");
 var qs=new URLSearchParams(location.search),r=qs.get("ref");if(r){document.getElementById("leadref").value=r;var ta=document.getElementById("cf-msg");if(ta&&!ta.value){ta.value=r==="agency-plan"?"We are an agency and would like the Verified agency (39 EUR/month) / Featured listing (95 EUR/month) option. Agency name, website and the listings concerned: ":qs.get("issue")==="report"?"Problem with listing "+r+": ":"About listing "+r+": ";}}
@@ -749,7 +756,7 @@ ${rows.map(({ c, p, co, r }) => {
     ];
     const row = r => `<tr><td data-l="Language">${esc(r[0])}</td><td data-l="Phrase"><strong>${esc(r[1])}</strong></td><td data-l="What it means">${esc(r[2])}</td></tr>`;
     page(url, "The vocabulary",
-      `Beachfront in 14 languages: the phrases that count and the ones that do not | ${BRAND}`,
+      `Beachfront in 14 languages: the phrases that count, and the false friends | ${BRAND}`,
       `The exact wording that puts a property on the sand in English, Spanish, Portuguese, Italian, Greek, Turkish, French, Croatian and more, and the phrases that sound like it and are not.`,
       `<h1>What the words actually mean</h1>
 <p class="lead">We read listings in fourteen languages to build this index, and the single most useful thing we learned is that each language has a phrase that means the plot touches the water and three or four that sound like it and do not. Here is both lists. Nothing here is our opinion: every phrase below was read on a real advert.</p>

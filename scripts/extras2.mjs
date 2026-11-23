@@ -15,17 +15,17 @@ const small = img => img.replace(/\.webp$/, "@480");
 
 
 const alertForm = (es, cs, esCountry, esc) => `<section class="alertbox" style="border:1px solid var(--line2);border-radius:var(--r);padding:16px;margin:24px 0;background:var(--surface)">
-<h2 style="margin-top:0">${es ? "Avísame de casas nuevas y bajadas de precio" : "Tell me about new homes and price drops"}</h2>
-<p class="note">${es ? "Un email cuando entre una casa o baje un precio que encaje. Sin spam, sin compartir tu email, te das de baja con un clic." : "One email when a home that fits goes in or drops its price. No spam, your address is never shared, one click to stop."}</p>
+<h2 style="margin-top:0">${es ? "Lista de espera: avisos de casas nuevas y bajadas" : "Waiting list: alerts for new homes and price drops"}</h2>
+<p class="note">${es ? "Los avisos por email todavía no funcionan: hoy no se envía nada. Deja tu email y lo que buscas y serás de los primeros cuando empiecen. Nunca compartimos tu dirección." : "Email alerts are not running yet: nothing is sent today. Leave your address and what you are after, and you will be among the first when they start. Your address is never shared."}</p>
 <form class="alertf" method="post" action="/api/lead" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
 <input type="hidden" name="kind" value="alert"><input type="hidden" name="lang" value="${es ? "es" : "en"}"><input type="hidden" name="wants" value="new_and_drops">
 <label style="position:absolute;left:-9999px" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
 <label>${es ? "Email" : "Email"}<br><input name="email" type="email" required autocomplete="email" style="padding:9px;border:1px solid var(--line2);border-radius:9px;font:inherit;background:var(--surface);color:var(--ink)"></label>
 <label>${es ? "País" : "Country"}<br><select name="loc" style="padding:9px;border:1px solid var(--line2);border-radius:9px;font:inherit;background:var(--surface);color:var(--ink)"><option value="">${es ? "Cualquiera" : "Any"}</option>${cs.map(c => `<option value="${esc(c)}">${esc(es ? esCountry(c) : c)}</option>`).join("")}</select></label>
 <label>${es ? "Precio máximo (USD)" : "Max price (USD)"}<br><input name="max" type="number" inputmode="numeric" min="0" step="10000" style="padding:9px;border:1px solid var(--line2);border-radius:9px;font:inherit;width:9em;background:var(--surface);color:var(--ink)"></label>
-<button class="btn" type="submit">${es ? "Avisarme" : "Alert me"}</button>
+<button class="btn" type="submit">${es ? "Apuntarme" : "Join the list"}</button>
 <p class="alertmsg" role="status" style="flex-basis:100%;margin:0"></p></form></section>
-<script>document.querySelectorAll(".alertf").forEach(function(f){f.addEventListener("submit",function(e){e.preventDefault();var m=f.querySelector(".alertmsg"),es=${es};m.textContent=es?"Enviando…":"Sending…";fetch("/api/lead",{method:"POST",body:new FormData(f)}).then(function(r){return r.json()}).then(function(j){m.textContent=j.ok?(es?"Hecho. Te escribiremos cuando haya algo.":"Done. We will write when there is something."):(j.error||"Error");if(j.ok){f.reset();if(window.gtag)gtag("event","alert_signup")}}).catch(function(){m.textContent=es?"No se pudo enviar. Inténtalo de nuevo.":"Could not send. Try again."})})})</script>`;
+<script>document.querySelectorAll(".alertf").forEach(function(f){f.addEventListener("submit",function(e){e.preventDefault();var m=f.querySelector(".alertmsg"),es=${es};m.textContent=es?"Enviando…":"Sending…";fetch("/api/lead",{method:"POST",body:new FormData(f)}).then(function(r){return r.json()}).then(function(j){m.textContent=j.ok?(es?"Hecho. Estás en la lista para cuando empiecen los avisos.":"Done. You are on the list for when alerts start."):(j.error||"Error");if(j.ok){f.reset();if(window.gtag)gtag("event","alert_signup")}}).catch(function(){m.textContent=es?"No se pudo enviar. Inténtalo de nuevo.":"Could not send. Try again."})})})</script>`;
 
 export function generateExtras2(ctx) {
   const { root, inv, layout, write, breadcrumbLD, COSTS = {}, PRICES = {}, LINK = { results: {} } } = ctx;

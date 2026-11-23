@@ -380,6 +380,7 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
     }
     if (bad.length) fail2.push(`${bad.length} indexable page(s) miss an SEO basic: ${bad.slice(0, 4).join("; ")}${bad.length > 4 ? " and more" : ""}`);
     const weak = idx.filter(u => u !== "/" && (inl.get(u) || 0) < 2);
+    if (process.env.SEO_LIST) console.log("thin:", thin.join(" "), "long:", longT.join(" "));
     console.log(`seo: ${idx.length} indexable pages; ${longT.length} titles over 70 characters, ${thin.length} under 150 words, ${weak.length} linked from fewer than two pages`);
     if (weak.length) console.log(`  weakly linked: ${weak.slice(0, 6).join(", ")}${weak.length > 6 ? " and more" : ""}`);
   }
