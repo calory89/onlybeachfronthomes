@@ -4,10 +4,28 @@
 import { esc, slug, OWN, TYPES, BANDS, bandOf, typeOf, countryPath, listingPath, regionPath, bandPath, typePath, SITE, BRAND, airportsNear } from "./lib.mjs";
 import { layout, breadcrumbLD, COASTS, coastPath, COAST_ES, ppmOf } from "./pages.mjs";
 import { countryAlts, homeAlts } from "./defr.mjs";
+import { esType } from "./es-types.mjs";
 import { ES, esCountry, esRegion, esCountryPath, esRegionPath, esBandPath, esTypePath, esListingPath, WRITTEN } from "./i18n.mjs";
 
 const eur = n => Number(n).toLocaleString("es-ES");
 const usd = n => eur(n) + " USD";
+/* A listing title Google can show whole: name, price and country when that
+   fits in about 65 characters, then name and price, and only when the name
+   alone is too long is it cut, at a comma or a word, never mid-word. */
+const lcFirst = s => /^[A-ZÁÉÍÓÚ][a-záéíóúñ]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
+const esTitle = (name, price, country) => {
+  /* every page on this site is beachfront, so the phrase is the first thing
+     to give up when the title is long; the place and the price stay */
+  const compact = name.replace(/ (en (primera|primerísima) línea( de (playa|mar))?|frente (a la playa|al mar))(?=,|$| con | en )/g, "").replace(/\s{2,}/g, " ");
+  for (const n of [name, compact]) {
+    if (`${n}: ${price} en ${country}`.length <= 65) return `${n}: ${price} en ${country}`;
+    if (`${n}: ${price}`.length <= 68) return `${n}: ${price}`;
+  }
+  if (compact.length <= 70) return compact;
+  let cut = compact.slice(0, 68).replace(/\s+\S*$/, "");
+  if (cut.lastIndexOf("(") > cut.lastIndexOf(")")) cut = cut.slice(0, cut.lastIndexOf("("));
+  return cut.replace(/[\s,;:(]+$/, "") + "…";
+};
 const MAIL = "hello@onlybeachfronthomes.com";
 
 const NAV_ES = [
@@ -140,7 +158,7 @@ export function generateEs(ctx) {
 <a href="${esListingPath(p)}" tabindex="-1" aria-hidden="true"><picture>
 <source type="image/avif" srcset="/${p.img.replace(/\.webp$/, "@480")}.avif 480w, /${p.img} 1200w" sizes="(max-width:760px) 100vw, 300px">
 <source type="image/webp" srcset="/${p.img.replace(/\.webp$/, "@480")}.webp 480w, /${p.img} 1200w" sizes="(max-width:760px) 100vw, 300px">
-<img src="/${p.img.replace(/\.webp$/, "@480")}.webp" alt="${esc(p.type)} en la playa de ${esc(p.loc)}" width="380" height="253" loading="lazy" decoding="async">
+<img src="/${p.img.replace(/\.webp$/, "@480")}.webp" alt="${esc(esType(p.type))} en la playa de ${esc(p.loc)}" width="380" height="253" loading="lazy" decoding="async">
 </picture>${overEs(p)}</a>
 <div class="tb">
 ${(Date.now() - Date.parse(p.added || "2000-01-01")) < 14 * 864e5 ? '<span class="badge-new">Nueva</span>' : ""}
@@ -267,7 +285,7 @@ ${(() => {
     for (const [n, c, list] of live) {
       const url = `/es/costa/${slug(NOM[n] || n)}/`, en = coastPath(n), nm = NOM[n] || n;
       page(url, {
-        title: `Primera línea de playa en venta en ${nm}: ${list.length} casas`,
+        title: `Primera línea de playa en venta en ${nm}: ${list.length} ${list.length === 1 ? "casa" : "casas"}`,
         desc: `${list.length} casas en primera línea en ${nm} (${esCountry(c)}), desde ${usd(list[0].usd)}. Cada una cita la frase del vendedor que la pone en la playa.`,
         crumbs: [H, [esCountryPath(c), esCountry(c)], [url, nm]], image: "/" + list[0].img,
         alt: [{ lang: "es", href: url }, { lang: "en", href: en }],
@@ -312,7 +330,7 @@ ${live.sort((a, b) => b[2].length - a[2].length).map(([n, c, l]) => `<tr><td><a 
     const list = ctx.byRegion(r), url = esRegionPath(r);
     const cs = [...new Set(list.map(p => p.country))].sort((a, b) => esCountry(a).localeCompare(esCountry(b), "es"));
     page(url, {
-      title: `Primera línea de playa en ${esRegion(r)}: ${list.length} fichas`,
+      title: `Primera línea de playa en ${esRegion(r)}: ${list.length} ${list.length === 1 ? "ficha" : "fichas"}`,
       desc: `${list.length} inmuebles en primera línea en ${cs.length} países de ${esRegion(r)}, desde ${usd(Math.min(...list.map(p => p.usd)))}.`,
       crumbs: [H, [url, esRegion(r)]], alt: [{ lang: "en", href: regionPath(r) }, { lang: "es", href: url }],
       image: "/" + list[0].img,
@@ -323,7 +341,7 @@ ${live.sort((a, b) => b[2].length - a[2].length).map(([n, c, l]) => `<tr><td><a 
 ${cs.map(c => { const l = ctx.byCountry(c), ru = OWN_RULES.find(x => x[1] === c), k = ru ? ru[2] : "conditional";
         return `<tr><td><a href="${esCountryPath(c)}">${l[0].flag} ${esc(esCountry(c))}</a></td><td>${l.length}</td><td>${usd(Math.min(...l.map(p => p.usd)))}</td><td>${ownChip(k)}</td></tr>`; }).join("")}
 </tbody></table></div>
-${list.length > 60 ? `<h2>Las 60 más asequibles de ${list.length} fichas</h2><p>Cada país de la tabla tiene su propia página con todas sus fichas.</p>${gridEs([...list].sort((a, b) => a.usd - b.usd).slice(0, 60))}` : `<h2>Las ${list.length} fichas</h2>${gridEs(list)}`}`,
+${list.length > 60 ? `<h2>Las 60 más asequibles de ${list.length} fichas</h2><p>Cada país de la tabla tiene su propia página con todas sus fichas.</p>${gridEs([...list].sort((a, b) => a.usd - b.usd).slice(0, 60))}` : `<h2>${list.length === 1 ? "La ficha" : `Las ${list.length} fichas`}</h2>${gridEs(list)}`}`,
     });
   }
   for (const b of BANDS) {
@@ -338,7 +356,7 @@ ${list.length > 60 ? `<h2>Las 60 más asequibles de ${list.length} fichas</h2><p
       body: `<h1>Primera línea de playa ${esc(lab)}</h1>
 <p class="lead">${list.length} inmuebles sobre la orilla ${esc(lab)}, repartidos por ${new Set(list.map(p => p.country)).size} países. Lo más barato que podemos probar en cualquier sitio son ${usd(cheapest)}.</p>
 <p>${[...new Set(list.map(p => p.country))].sort((a, b2) => esCountry(a).localeCompare(esCountry(b2), "es")).map(c => `<a href="${esCountryPath(c)}">${esc(esCountry(c))}</a>`).join(" · ")}</p>
-<h2>Las ${list.length} fichas</h2>
+<h2>${list.length === 1 ? "La ficha" : `Las ${list.length} fichas`}</h2>
 ${gridEs(list)}
 <p class="note" style="margin-top:20px">Los precios son el precio de venta del propio vendedor convertido a dólares. Los gastos de compra van aparte y van del 1% al 21% según el país: <a href="/es/costes/">la tabla está aquí</a>.</p>`,
     });
@@ -354,7 +372,7 @@ ${gridEs(list)}
       image: "/" + list[0].img,
       body: `<h1>${esc(lab)} en primera línea de playa</h1>
 <p class="lead">${list.length} sobre la orilla en ${new Set(list.map(p => p.country)).size} países, desde ${usd(Math.min(...list.map(p => p.usd)))}.</p>
-<h2>Las ${list.length} fichas</h2>
+<h2>${list.length === 1 ? "La ficha" : `Las ${list.length} fichas`}</h2>
 ${gridEs(list)}`,
     });
   }
@@ -382,7 +400,7 @@ ${gridEs(list)}`,
       .sort((a, b) => a[1] - b[1]).slice(0, 4);
     const facts = [
       ["Precio", `${usd(p.usd)}${p.local ? ` · ${p.local}` : ""}`],
-      ["Tipo", p.type],
+      ["Tipo", esType(p.type)],
       p.bd ? ["Dormitorios", p.bd] : null,
       p.ba ? ["Baños", p.ba] : null,
       p.built ? ["Construido", `${p.built} m²`] : null,
@@ -396,8 +414,8 @@ ${gridEs(list)}`,
       allIn ? ["Todo incluido, con gastos", `≈ ${usd(allIn)}`] : null,
     ].filter(Boolean);
     page(url, {
-      title: `${p.name_es || p.name}: ${usd(p.usd)} en ${esCountry(p.country)}`,
-      desc: `${p.name_es || p.name}: ${p.type} sobre la playa en ${p.loc}, ${esCountry(p.country)}, ${usd(p.usd)}. Con la frase del vendedor que lo prueba.`,
+      title: esTitle(p.name_es || p.name, usd(p.usd), esCountry(p.country)),
+      desc: `${p.name_es || p.name}: ${lcFirst(esType(p.type))} sobre la playa en ${p.loc}, ${esCountry(p.country)}, ${usd(p.usd)}. Con la frase del vendedor que lo prueba.`,
       crumbs: [H, [esRegionPath(p.region), esRegion(p.region)], [esCountryPath(p.country), esCountry(p.country)], [url, p.name_es || p.name]],
       alt: [{ lang: "en", href: listingPath(p) }, { lang: "es", href: url }],
       image: "/" + p.img,
@@ -421,8 +439,8 @@ ${gridEs(list)}`,
 <a class="btn ghost" href="/contact/?ref=${p.id}">Pregúntenos por ella</a></p>
 <div class="sharebar"><button type="button" data-act="save" data-id="${p.id}" aria-pressed="false">☆ Guardar</button><button type="button" data-act="share">Compartir</button><button type="button" data-act="copy">Copiar enlace</button><a href="https://wa.me/?text=${encodeURIComponent((p.name_es || p.name) + " https://onlybeachfronthomes.com" + url)}" rel="nofollow noopener" target="_blank">WhatsApp</a><!--email_off--><a href="mailto:?subject=${encodeURIComponent(p.name_es || p.name)}&body=${encodeURIComponent("https://onlybeachfronthomes.com" + url)}">Email</a><!--/email_off--><button type="button" data-act="print">Imprimir</button><button type="button" data-act="cmp" data-id="${p.id}" aria-pressed="false">Comparar</button><a class="cmpgo" hidden href="/">Comparar</a></div>
 </div>
-<div><img class="lphoto" src="/${p.img}" alt="${esc(p.type)} sobre la playa en ${esc(p.loc)}, ${esc(esCountry(p.country))}" width="760" height="507" fetchpriority="high" decoding="async">
-${(p.gal || []).length ? `<ul class="lgal" aria-label="Más fotos">${p.gal.map((g, i) => `<li><a href="/${g}" target="_blank" rel="noopener"><img src="/${g.replace(/\.webp$/, "@480.webp")}" alt="Foto ${i + 2} de ${p.gal.length + 1}: ${esc(p.type)} en ${esc(p.loc.split(",")[0])}" width="160" height="107" loading="lazy" decoding="async"></a></li>`).join("")}</ul>` : ""}
+<div><img class="lphoto" src="/${p.img}" alt="${esc(esType(p.type))} sobre la playa en ${esc(p.loc)}, ${esc(esCountry(p.country))}" width="760" height="507" fetchpriority="high" decoding="async">
+${(p.gal || []).length ? `<ul class="lgal" aria-label="Más fotos">${p.gal.map((g, i) => `<li><a href="/${g}" target="_blank" rel="noopener"><img src="/${g.replace(/\.webp$/, "@480.webp")}" alt="Foto ${i + 2} de ${p.gal.length + 1}: ${esc(esType(p.type))} en ${esc(p.loc.split(",")[0])}" width="160" height="107" loading="lazy" decoding="async"></a></li>`).join("")}</ul>` : ""}
 <p class="note" style="margin-top:8px">Foto publicada por ${esc(p.src)}.</p></div>
 </div>
 <nav class="jump" aria-label="En esta página">

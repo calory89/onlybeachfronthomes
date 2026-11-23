@@ -252,6 +252,567 @@
   "513": {
    "name": "Apartamento de 2 dormitorios en la orilla, Rua do Pico das Canas, Rosto do Cão (São Roque)",
    "evid": "“Apartamento T2 em bom estado de conservação, localizado em frente à Praia das Milícias, em São Roque.” Traducción nuestra de las palabras del vendedor: “Apartamento T2 en buen estado de conservación, situado frente a la Praia das Milícias, en São Roque.”"
+  },
+  "1": {
+   "name": "Luxury Beach Residence, residencia en una finca de 300 ha frente a la playa"
+  },
+  "2": {
+   "name": "Ocean Crystal / Time Square 10, apartamento de 1 dormitorio"
+  },
+  "3": {
+   "name": "Juliana Beach Resort, apartamento de 1 dormitorio"
+  },
+  "4": {
+   "name": "Estudio en el complejo en primera línea Privilege Fort Beach"
+  },
+  "5": {
+   "name": "Casa frente al mar en Pitimbu"
+  },
+  "6": {
+   "name": "Estudio en primera línea del mar Negro, Costinești"
+  },
+  "8": {
+   "name": "Estudio en primera línea, edificio Ștefan"
+  },
+  "10": {
+   "name": "Estudio en el complejo Majestic, sobre la playa"
+  },
+  "11": {
+   "name": "Estudio en la quinta planta, Oro Beach Resort"
+  },
+  "12": {
+   "name": "Estudio 46 en primera línea con vistas al mar, Costinești-Epava"
+  },
+  "13": {
+   "name": "Apartamento de 2 dormitorios, Scandic Resort, Hurghada"
+  },
+  "14": {
+   "name": "Tanjung Samudera, apartamento de 3 dormitorios en primera línea de playa"
+  },
+  "15": {
+   "name": "Apartamento de 1 dormitorio, bloque 7, Melia Dunas Beach Resort"
+  },
+  "16": {
+   "name": "Ocean Palms, apartamento de 2 dormitorios en propiedad plena frente a la playa"
+  },
+  "17": {
+   "name": "Estudio en primera línea de playa, ORO Beach"
+  },
+  "18": {
+   "name": "Apartamento de 1 dormitorio, Royal Beach Resort"
+  },
+  "19": {
+   "name": "Privilege Fort Beach, apartamento de 1 dormitorio en primera línea de playa"
+  },
+  "21": {
+   "name": "Apartamento de 1 dormitorio, Lavanda Beach Resort"
+  },
+  "22": {
+   "name": "Casa con los pies en la arena, frente al mar, Beberibe"
+  },
+  "23": {
+   "name": "Lumpini Park Beach Jomtien, 1 dormitorio en la planta 14"
+  },
+  "24": {
+   "name": "Apartamento en residencial frente al mar, Grisolia"
+  },
+  "25": {
+   "name": "Casa frente al mar en urbanización cerrada, Arembepe"
+  },
+  "26": {
+   "name": "Apartamento de 2 dormitorios, Marvento Resort"
+  },
+  "27": {
+   "name": "Estudio amueblado en el complejo Privilege Fort Beach, en primera línea de playa"
+  },
+  "28": {
+   "name": "Casa de 3 suites, Condominio Bosque Rio Mar"
+  },
+  "29": {
+   "name": "Selena Bay Resort, apartamento de 1 dormitorio"
+  },
+  "31": {
+   "name": "Casa frente al mar, Praia das Quitérias"
+  },
+  "32": {
+   "name": "Apartamento frente al mar, Gioiosa Marea"
+  },
+  "33": {
+   "name": "Estudio en un complejo exclusivo en primera línea"
+  },
+  "34": {
+   "name": "Estudio tipo hotel, ICON V Thalpe"
+  },
+  "36": {
+   "name": "Apartamento de 1 dormitorio, Sunset Resort, justo delante de la arena"
+  },
+  "37": {
+   "name": "Estudio con vistas al mar, Midia Grand Resort"
+  },
+  "38": {
+   "name": "Apartamento de 2 habitaciones 32-C2 en primera línea con vistas al mar"
+  },
+  "39": {
+   "name": "Apartamento de 2 dormitorios en un complejo de 10.500 m² frente a la playa"
+  },
+  "40": {
+   "name": "Estudio reformado, Playa Blanca Resort"
+  },
+  "41": {
+   "name": "Garden of Eden, estudio en primera línea de playa"
+  },
+  "42": {
+   "name": "Apartamento de 1 dormitorio con 109 m de playa privada"
+  },
+  "43": {
+   "name": "Apartamento de 1 dormitorio en planta baja, Sahl Hasheesh"
+  },
+  "44": {
+   "name": "Hayat Beach Resort, apartamento de 1 dormitorio"
+  },
+  "45": {
+   "name": "Estudio en primera línea de playa, Premier Fort Beach"
+  },
+  "46": {
+   "name": "Tanji Cliffs, apartamentos de 1 y 2 dormitorios frente a la playa"
+  },
+  "47": {
+   "name": "Apartamento de 2 dormitorios, Lavanda Beach Resort"
+  },
+  "48": {
+   "name": "Estudio en el complejo Ipanema Beach, en primera línea de playa"
+  },
+  "49": {
+   "name": "Apartamento de 3 dormitorios, Scandic Resort"
+  },
+  "50": {
+   "name": "Ocean Breeze Negombo, estudio (KA461)"
+  },
+  "51": {
+   "name": "Apartamento de 1 dormitorio en la séptima planta con puerto deportivo privado"
+  },
+  "52": {
+   "name": "Majestic Beach Resort, apartamento de 1 dormitorio junto al agua"
+  },
+  "53": {
+   "name": "Estudio en primera línea, Amira Sea Residence"
+  },
+  "54": {
+   "name": "Apartamento de 2 dormitorios con vistas al mar y puerto deportivo privado de 480 m"
+  },
+  "55": {
+   "name": "Apartamento de 1 dormitorio en la última planta, bloque 4, Melia Dunas Beach Resort"
+  },
+  "56": {
+   "name": "Apartamento de 1 dormitorio, Majestic Beach Resort"
+  },
+  "57": {
+   "name": "Apartamento de 1 dormitorio, Midia Grand Resort"
+  },
+  "58": {
+   "name": "Villa Del Sol Condo, unidad 2226"
+  },
+  "59": {
+   "name": "Apartamento de 1 dormitorio en la playa de Cabarete (190-AC)"
+  },
+  "60": {
+   "name": "Apartamento reformado frente al mar, Bova Marina"
+  },
+  "61": {
+   "name": "Apartamento frente al mar, Fondachello"
+  },
+  "62": {
+   "name": "Apartamento de dos habitaciones frente al mar en el paseo marítimo, Crotone"
+  },
+  "63": {
+   "name": "Apartamento de 1 dormitorio en la playa de Cabarete (170-AC)"
+  },
+  "64": {
+   "name": "Casa en primera línea de playa, Aborlan (BF-7925)"
+  },
+  "65": {
+   "name": "Copacabana Beach Jomtien, 1 dormitorio en la planta 51"
+  },
+  "66": {
+   "name": "Apartamento con servicios de 2 dormitorios, Diani Beach Road"
+  },
+  "68": {
+   "name": "Apartamento de 2 dormitorios en primera línea, Kaliakria Resort"
+  },
+  "69": {
+   "name": "Estudio 1+1 en primera línea, Radhimë (INV121)"
+  },
+  "70": {
+   "name": "Apartamento con los pies en el agua, Tamaris"
+  },
+  "71": {
+   "name": "Casa de playa en 2 ha con 200 m de frente al mar"
+  },
+  "72": {
+   "name": "On The Beach Villa, 4 dormitorios con 50 pies de frente"
+  },
+  "73": {
+   "name": "ARYA SUMBA, villa en un resort ecológico de lujo frente a la playa"
+  },
+  "74": {
+   "name": "Villas de playa con vistas al océano, Abra de Ilog (BF-7940)"
+  },
+  "75": {
+   "name": "Sobre la playa, apartamento de 1 dormitorio en primera línea, Sunny Beach"
+  },
+  "76": {
+   "name": "Estudio junto al agua, Limni"
+  },
+  "77": {
+   "name": "Apartamento con los pies en el agua en Asilah"
+  },
+  "78": {
+   "name": "Frente al mar, Condominio Sabbia d'Oro"
+  },
+  "79": {
+   "name": "Apartamentos familiares en primera línea de mar, Erdemli (MRS-2350)"
+  },
+  "80": {
+   "name": "Casa Stella, villa de 2 dormitorios con piscina en primera línea de playa"
+  },
+  "81": {
+   "name": "Garden of Eden, apartamento de 1 dormitorio en primera línea de playa"
+  },
+  "82": {
+   "name": "Apartamento frente al mar, Shkëmbi i Kavajës (ALD112)"
+  },
+  "84": {
+   "name": "Apartamento de 2 dormitorios en planta baja con porche, Marina Cape"
+  },
+  "85": {
+   "name": "Apartamento de 2 dormitorios en primera línea de playa, centro de Cabarete (245-AC)"
+  },
+  "86": {
+   "name": "Apartamentos en primera línea de playa, Kuşadası"
+  },
+  "87": {
+   "name": "Sunrise Point, villa y resort, Mentawai"
+  },
+  "88": {
+   "name": "Casa adosada con vistas al océano, La Boquita"
+  },
+  "89": {
+   "name": "Villa de 2 dormitorios en primera línea de playa, Tembo Court"
+  },
+  "90": {
+   "name": "TAWAYA Sahl Hasheesh, apartamento en primera línea de playa"
+  },
+  "91": {
+   "name": "Apartamento de 2 dormitorios con acceso directo a la playa, Rich 1"
+  },
+  "92": {
+   "name": "Apartamento de 1 dormitorio en primera línea de playa, Club Tropicana"
+  },
+  "93": {
+   "name": "Apartamento de tres habitaciones reformado frente al mar, Reggio Calabria"
+  },
+  "94": {
+   "name": "Casa de 5 dormitorios en primera línea de playa, Isla Verde (BF-7012)"
+  },
+  "95": {
+   "name": "Apartamento de 1 dormitorio en residencial frente al mar, Agioi Theodoroi (LL372)"
+  },
+  "96": {
+   "name": "Apartamento de 1 dormitorio en primera línea de playa, Grand Hotel Sveti Vlas"
+  },
+  "97": {
+   "name": "Residencia de dos plantas en la playa de Logari"
+  },
+  "98": {
+   "name": "PE 339, apartamento de tres habitaciones frente al mar, Montesilvano"
+  },
+  "99": {
+   "name": "Frente al mar con terraza, Vasto Marina"
+  },
+  "100": {
+   "name": "Apartamento en primera línea de Playa Norte"
+  },
+  "101": {
+   "name": "Primera línea absoluta, vivienda sobre la arena"
+  },
+  "102": {
+   "name": "Casa de playa de lujo de 2 dormitorios, False Bluff"
+  },
+  "103": {
+   "name": "Apartamento 2+1 en primera línea de mar con gran terraza, Side"
+  },
+  "104": {
+   "name": "Complejo Oasis, apartamento reformado en primera línea de playa"
+  },
+  "105": {
+   "name": "Casa en primera línea de playa, costa sur de Brač"
+  },
+  "106": {
+   "name": "Casa pabellón en primera línea de playa, Tangalan (BF-7205)"
+  },
+  "107": {
+   "name": "Casa independiente a medio terminar con acceso a la playa, Perachora"
+  },
+  "108": {
+   "name": "Apartamento de lujo en Orikum, Vlorë (ALVS1318)"
+  },
+  "109": {
+   "name": "Apartamento en primera línea de la playa de La Roqueta"
+  },
+  "110": {
+   "name": "Apartamento exclusivo de 5 piezas a 10 metros del mar, Spadafora"
+  },
+  "111": {
+   "name": "Frente al mar, Marina delle Nereidi"
+  },
+  "112": {
+   "name": "Estudio en primera fila al mar, Marina Veruda"
+  },
+  "113": {
+   "name": "Casa de descanso en primera línea de playa, Agdangan (BF-7336)"
+  },
+  "114": {
+   "name": "Apartamento de 2 dormitorios en primera línea de playa, en obra gris, Orchid Bay Resort"
+  },
+  "115": {
+   "name": "Apartamento frente al mar, Marina Orikum (ALVS1382)"
+  },
+  "116": {
+   "name": "SOLARIS, villas de lujo autosuficientes en primera línea de playa, Brufut Heights"
+  },
+  "117": {
+   "name": "Estudio T0 en primera línea del mar"
+  },
+  "118": {
+   "name": "Apartamento de lujo de 3 habitaciones en primera línea, Akrotiria Beach"
+  },
+  "119": {
+   "name": "Casa reformada en primera línea de playa con casita (BF-7222)"
+  },
+  "120": {
+   "name": "Residencia en playa de arena blanca con 3 cabañas (BF-7065)"
+  },
+  "121": {
+   "name": "Amplia casa en primera línea de playa, isla de Popototan (BF-7270)"
+  },
+  "122": {
+   "name": "Apartamento de 3 dormitorios con acceso privado a la playa, Playa Salguero"
+  },
+  "123": {
+   "name": "Villa de 5 dormitorios en primera línea de playa, Simeri Crichi"
+  },
+  "124": {
+   "name": "Apartamento reformado en primera línea de playa, Francavilla al Mare"
+  },
+  "125": {
+   "name": "Edificios contemporáneos de obra reciente en primera línea de playa (BF-7204)"
+  },
+  "126": {
+   "name": "Propiedad en primera línea de playa con potencial de desarrollo, Azua"
+  },
+  "127": {
+   "name": "Villa de 8 dormitorios y casa de huéspedes en primera línea de playa, Cabarete (292-VC)"
+  },
+  "128": {
+   "name": "Bar, apartamento en primera línea de mar con garaje"
+  },
+  "129": {
+   "name": "Kruce, villa frente al mar con piscina y escalera a la playa"
+  },
+  "130": {
+   "name": "Rafailovici, apartamento de 2 dormitorios en primera línea de playa"
+  },
+  "131": {
+   "name": "Mellieha Bay, apartamento esquinero frente al mar"
+  },
+  "132": {
+   "name": "Esentepe, villa de 5 dormitorios frente al mar con piscina"
+  },
+  "133": {
+   "name": "Coral Bay, bungaló frente al mar en Sandy Beach"
+  },
+  "134": {
+   "name": "Aljezur, casita de 1965 en primera línea de mar"
+  },
+  "135": {
+   "name": "Armação de Pera, apartamento de 1 dormitorio en primera línea de playa con piscina"
+  },
+  "136": {
+   "name": "Corbara, casa frente al mar con piscina y acceso directo a la playa"
+  },
+  "137": {
+   "name": "West Mersea, casa de 4 dormitorios en Kingsland Beach"
+  },
+  "138": {
+   "name": "Sandymount, villa victoriana frente al mar en la bahía de Dublín"
+  },
+  "139": {
+   "name": "Kolgrov, casa con orilla propia y embarcadero flotante"
+  },
+  "140": {
+   "name": "Averøy, finca de 1880 en la orilla con playa de arena y muelle propios"
+  },
+  "141": {
+   "name": "Rødvig, villa en primera fila frente al Báltico y el acantilado de Stevns"
+  },
+  "142": {
+   "name": "Revsøre, villa para todo el año en primera fila al agua"
+  },
+  "143": {
+   "name": "Savusavu, villa con piscina en propiedad plena frente al océano"
+  },
+  "144": {
+   "name": "Navilaca, casa sobre pilotes en propiedad plena en primerísima línea de playa"
+  },
+  "145": {
+   "name": "Taveuni, villa de playa en terreno frente al océano en propiedad plena"
+  },
+  "146": {
+   "name": "Whitianga, casa en primerísima línea de playa en Buffalo Beach"
+  },
+  "147": {
+   "name": "Bangalee, casa en primerísima línea de playa en Farnborough Beach"
+  },
+  "148": {
+   "name": "Onslow, casa en primera línea de playa en una parcela de 1.012 m²"
+  },
+  "149": {
+   "name": "Coledale, casa de arquitecto en primerísima línea frente al océano"
+  },
+  "150": {
+   "name": "Da Nang, villa de tres dormitorios en primera línea de playa en el Mandarin Oriental Da Nang"
+  },
+  "151": {
+   "name": "Cha-am, villa de cuatro dormitorios frente al mar en Vimanlay"
+  },
+  "152": {
+   "name": "Hua Hin, Sunsky Villa, casa de cinco dormitorios en primera línea de playa en 1 rai"
+  },
+  "153": {
+   "name": "Cha-am, Sunkissed Retreat, villa con piscina en primerísima línea de playa"
+  },
+  "154": {
+   "name": "Kuala Penyu, 6,32 acres de terreno de playa con 380 m de frente"
+  },
+  "155": {
+   "name": "Sungai Karang, 3,2 acres de terreno en primera línea de playa en propiedad plena, Kuantan"
+  },
+  "156": {
+   "name": "Guinjata, casa en primerísima línea de playa en Cumbini Lodge"
+  },
+  "157": {
+   "name": "Praia da Barra, casa en primera línea sobre la arena dorada"
+  },
+  "158": {
+   "name": "Linga Linga, refugio en primera línea de playa con un sendero hasta la arena"
+  },
+  "159": {
+   "name": "Tamarin, apartamento en planta baja directamente en primera línea de playa"
+  },
+  "160": {
+   "name": "Poste Lafayette, apartamento en primera línea frente a la laguna de la costa este"
+  },
+  "161": {
+   "name": "Jacobs Bay, casa en primera línea sobre la costa rocosa"
+  },
+  "162": {
+   "name": "Zanzíbar, última villa en primera línea de playa de una finca de doce villas"
+  },
+  "163": {
+   "name": "Zanzíbar, casa de playa en una orilla de banco de arena"
+  },
+  "164": {
+   "name": "Zanzíbar, ático con 70 m de playa privada"
+  },
+  "165": {
+   "name": "Bel Ombre, villa modernista suspendida sobre el océano"
+  },
+  "515": {
+   "note": "Convertido a EUR/USD 1,095, el tipo que usa este índice en noviembre de 2026. A 1.040 USD por metro cuadrado queda por debajo de la mediana de 1.787 USD de los 99 candidatos en primera línea verificados en Bulgaria el 22 de noviembre. El anuncio dice que el complejo está cerca de Balchik y no dentro, y nombra la provincia de Dobrich, así que pida a la agencia la dirección exacta. OLX Bulgaria no publica la ubicación del anuncio, así que el pin del mapa es el centro de Balchik, no el edificio."
+  },
+  "209": {
+   "note": "Es una vivienda en la planta 33 de una torre, así que lo que está en primera línea es el edificio, no el apartamento. La publicamos porque las palabras del propio vendedor ponen el edificio en la playa, la misma prueba que aplicamos a todos los bloques del índice, pero si quiere una puerta que dé a la arena, no es esta. La única foto publicada de esta vivienda muestra un dormitorio con la ventana hacia el interior, así que nada en la galería confirma las vistas al mar desde este apartamento en concreto. Pregunte hacia dónde da. Convertido a THB/USD 33,9447, el tipo que este índice ya usa para Tailandia."
+  },
+  "413": {
+   "note": "El pin del portal está en Phuket; el texto del anuncio nombra la playa de Natai, en Phang Nga, así que el marcador está en Natai. El agente da el precio como “Guide Price” (precio orientativo). Convertido a GBP/USD 1,31, el tipo de referencia del 19 de noviembre de 2026."
+  },
+  "352": {
+   "note": "Es una parcela en lo alto de un acantilado sobre el Atlántico: en el límite hay roca, no arena. Convertido a EUR/USD 1,0992, el tipo de referencia del 19 de noviembre de 2026."
+  },
+  "349": {
+   "note": "La afirmación de primera línea aparece dentro de una lista de características exteriores, no como una frase sobre el límite de la parcela. Es la redacción de la propia agencia y la publicamos, pero es más débil que la mayoría de las fichas de este índice. Convertido a EUR/USD 1,0992, el tipo de referencia del 19 de noviembre de 2026."
+  },
+  "207": {
+   "note": "Dos cosas que la página no nos deja resolver, y una que la foto resuelve por nosotros. El cuerpo de la descripción todavía contiene una etiqueta de plantilla sin rellenar, “%description1%”, así que lo único que sitúa la propiedad es el titular, y la página avisa de que puede que no se haya dado la ubicación exacta. La foto que publica la agencia muestra la casa sobre un promontorio, en lo alto de un acantilado encima de una cala, no sobre la arena, así que “acceso directo a la playa” aquí casi seguro significa escaleras abajo y no una puerta a la playa. Pida el plano topográfico. A 14.000.000 EUR es la ficha más cara del índice. Convertido a EUR/USD 1,095, el tipo medio de mercado del 21 de noviembre de 2026."
+  },
+  "435": {
+   "note": "Toda la prueba aquí es una viñeta de tres palabras, “Direct beach Access!”, y nada en la descripción sitúa el edificio junto al agua. Pasa nuestra prueba con las palabras de la propia agencia y nada más, así que confirme el límite antes de viajar. El agente da el precio como “Guide Price” (precio orientativo). Convertido a GBP/USD 1,31, el tipo de referencia del 19 de noviembre de 2026. El pin del mapa es la zona aproximada del portal, no la parcela exacta."
+  },
+  "316": {
+   "note": "El vendedor nombra un paseo junto a la playa. Es un paseo peatonal, pero el anuncio no dice si pasa entre los jardines y la arena; compruébelo en la vista de satélite antes de ir. El portal coloca esta ficha en el centro de la provincia de Málaga; la descripción la sitúa en Cancelada, Estepona, y el marcador es aproximado. Convertido a EUR/USD 1,0992, el tipo de referencia del 19 de noviembre de 2026."
+  },
+  "315": {
+   "note": "La frase en la que nos apoyamos es una lista de servicios, no una frase que sitúe la propiedad, y habla de “acceso privado directo a la playa y al paseo marítimo”. En este tramo de la Costa del Sol el paseo suele pasar entre los edificios y la arena, así que tómelo como un complejo en primera línea con un camino público delante y no como una puerta a la playa, y pida el plano de la urbanización. Convertido a EUR/USD 1,0992, el tipo de referencia del 19 de noviembre de 2026."
+  },
+  "305": {
+   "note": "Se llega a la playa y al paseo a través de los jardines comunes. En este tramo de Calahonda el paseo es una pasarela peatonal sobre la arena, no una carretera; compruebe en la vista de satélite por qué lado de los jardines pasa. Convertido a EUR/USD 1,0992, el tipo de referencia del 19 de noviembre de 2026. El pin del mapa es la zona aproximada del portal, no la parcela exacta."
+  },
+  "380": {
+   "note": "Se vende dentro de una promoción de obra nueva con fecha de entrega; pida la licencia de obra y el aval de terminación. Convertido a EUR/USD 1,0992, el tipo de referencia del 19 de noviembre de 2026."
+  },
+  "364": {
+   "note": "Al mar se llega por el parque propio de la finca y un camino peatonal privado, sin pasar por terrenos ajenos. Convertido a EUR/USD 1,0992, el tipo de referencia del 19 de noviembre de 2026."
+  },
+  "363": {
+   "note": "Aquí la orilla es roca, no arena: las olas rompen contra las rocas bajo la villa. Convertido a EUR/USD 1,0992, el tipo de referencia del 19 de noviembre de 2026."
+  },
+  "561": {
+   "note": "El titular del anuncio lo llama apartamento en primera línea de playa y dice que el precio se ha rebajado; el propietario también estudiaría un cambio por un apartamento en Ciudad de Panamá de hasta 180.000 dólares más dinero. El pin del mapa es el del propio portal para el anuncio, no un límite de parcela medido."
+  },
+  "562": {
+   "note": "El anuncio incluye “Oceanfront location with direct beach access” (ubicación frente al océano con acceso directo a la playa) entre sus puntos. Da la cuota de comunidad como 0 dólares, algo raro en un edificio con piscina y ascensores, así que pregunte al agente cuáles son los gastos mensuales. El pin del mapa es el del propio portal para el anuncio, no un límite de parcela medido."
+  },
+  "564": {
+   "note": "El titular dice cuatro dormitorios y la ficha del portal, tres; la descripción cuenta un cuarto de servicio con baño propio, que probablemente es el cuarto. Publicamos tres. El pin del mapa es el del propio portal para el anuncio, no un límite de parcela medido."
+  },
+  "560": {
+   "note": "El anuncio dice además que el edificio tiene acceso directo a la playa y un ascensor que baja hasta ella. Precio y cuota de comunidad tal como los publicaba el portal el 23 de noviembre de 2026. El pin del mapa es el del propio portal para el anuncio, no un límite de parcela medido."
+  },
+  "565": {
+   "note": "Las fotos aéreas del anuncio muestran el campo de golf y el lago de la urbanización además de la costa, y el anuncio dice que la casa está frente al océano. Pida al agente que confirme en un plano qué lado de la villa da a la arena. El pin del mapa es el del propio portal para el anuncio, no un límite de parcela medido."
+  },
+  "563": {
+   "note": "Terminado en 2024 y se vende amueblado, así que está listo para entrar a vivir. Superficie construida de 75,74 metros cuadrados, tal como se publica. El pin del mapa es el del propio portal para el anuncio, no un límite de parcela medido."
+  },
+  "203": {
+   "note": "La descripción dice también “Justo detrás, el encantador carril bici Imperia-Bordighera, que recorre todo el frente marítimo, pasa por Sanremo”. El vendedor sitúa ese carril detrás de la villa, y no pudimos confirmar en la página si alguna parte de él pasa entre el jardín y el agua. En esta costa el carril bici sigue la antigua vía del tren y en algunos tramos queda del lado del mar, así que pida el plano topográfico antes de comprometerse. La ficha dice dos dormitorios y la descripción cuatro con baño; publicamos la cifra de la descripción y lo señalamos. Las fotos llevan la marca de agua de Lionard Luxury Real Estate, así que el anuncio llega a Holprop a través de más de una agencia. Convertido a EUR/USD 1,095, el tipo medio de mercado del 21 de noviembre de 2026."
+  },
+  "359": {
+   "note": "La villa está a 25 o 30 m sobre el agua, en el promontorio de Monte 'e Moro, y baja a la arena por un camino propio, así que la playa queda debajo y no delante de la puerta. Se llega por un camino privado desde la carretera principal, por el lado de tierra. El agente da el precio como “Guide Price” (precio orientativo). Convertido a EUR/USD 1,0992, el tipo de referencia del 19 de noviembre de 2026."
+  },
+  "202": {
+   "note": "Aquí no hay arena. El límite es la costa rocosa de la reserva de Plemmirio, a la que se llega por la puerta propia de la villa, y por eso cumple nuestro criterio de costa rocosa frente al mar. Si quiere salir de su puerta y pisar una playa, no es esta propiedad. Convertido a EUR/USD 1,095, el tipo medio de mercado del 21 de noviembre de 2026."
+  },
+  "201": {
+   "note": "La ficha del anuncio dice dos dormitorios y la descripción dice “Los tres dormitorios tienen baño propio”. Publicamos la cifra de la descripción y señalamos la discrepancia en vez de elegir la que más favorece. Convertido a EUR/USD 1,095, el tipo medio de mercado del 21 de noviembre de 2026."
+  },
+  "1020": {
+   "note": "Convertido a EUR/USD 1,095, el tipo que usa este índice en noviembre de 2026. A 1.300 USD por metro cuadrado queda por debajo de la mediana de 2.709 USD de las 20 casas italianas en primera línea que este índice ya había verificado y valorado cuando se añadió. El vendedor sitúa el propio edificio sobre el agua y dice que no hay ninguna calle entre él y la arena, y también da la playa a 5 metros; este índice normalmente rechaza una distancia declarada, y esta se publica porque la distancia que da es el frente del propio edificio, no una separación de la orilla. Lea la cita y juzgue usted. El pin del mapa es el centro de Bova Marina, no el edificio: el anuncio nombra el barrio de Stella Maris y el portal no publica coordenadas."
+  },
+  "384": {
+   "note": "Promoción nueva que se vende sobre plano; la cifra es el precio de salida de una vivienda de un dormitorio. Convertido a EUR/USD 1,0992, el tipo de referencia del 19 de noviembre de 2026. El pin del mapa es la zona aproximada del portal, no la parcela exacta."
+  },
+  "385": {
+   "note": "El pantalán delante de la casa es un derecho de uso de 400 m² que va con la venta, no suelo en propiedad. El agente da el precio como “Guide Price” (precio orientativo). Convertido a EUR/USD 1,0992, el tipo de referencia del 19 de noviembre de 2026."
+  },
+  "388": {
+   "note": "El acceso en coche es desde la carretera de la costa, más arriba, y a la casa se baja por escaleras. El vendedor dice que esta casa no depende de la estrecha carretera baja que tienen delante muchas casas junto al agua en Dobrota; pida al topógrafo que lo confirme en el plano. Convertido a EUR/USD 1,0992, el tipo de referencia del 19 de noviembre de 2026."
+  },
+  "346": {
+   "note": "La prueba es una de las características clave que da el propio agente; la descripción añade dos restaurantes en primera línea a poca distancia a pie. Convertido a EUR/USD 1,0992, el tipo de referencia del 19 de noviembre de 2026. El pin del mapa es la zona aproximada del portal, no la parcela exacta."
+  },
+  "208": {
+   "note": "La redacción del vendedor es concreta, una playa de arena privada con su propio embarcadero, pero la foto que publica la agencia está hecha desde un balcón alto y muestra edificios bajos y césped entre este bloque y el agua. No podemos saber por ella si esos edificios son del mismo complejo y la playa queda detrás, o si hay algo entre usted y la arena. Pida un plano de la urbanización antes de viajar. La página dice también que puede que no se haya dado la ubicación exacta, así que el pin está en Alanya y no en el edificio, y la ficha da un baño para un ático de tres dormitorios y 230 m², que publicamos tal como aparece. Convertido a EUR/USD 1,095, el tipo medio de mercado del 21 de noviembre de 2026."
   }
  },
  "tenure": {
@@ -290,7 +851,18 @@
   "Freehold condominium, Foreign Quota or Thai Quota available": "Condominio en pleno dominio, con cuota extranjera o cuota tailandesa disponible",
   "Freehold, listing states “Clear Deed”": "Pleno dominio; el anuncio dice “Clear Deed”, escritura limpia",
   "Freehold, “Green Contract” available to foreign nationals": "Pleno dominio, con “Green Contract” disponible para extranjeros",
-  "Freehold; listing status “For Sale”": "Pleno dominio; estado del anuncio “For Sale”"
+  "Freehold; listing status “For Sale”": "Pleno dominio; estado del anuncio “For Sale”",
+  "Freehold; building holds a usage permit (uporabna dozvola) and is mortgageable": "Pleno dominio; el edificio tiene licencia de uso (uporabna dozvola) y se puede hipotecar",
+  "Freehold, within a subdivision with protective covenants": "Pleno dominio, dentro de una urbanización con normas de protección",
+  "The seller writes: Ownership, Freehold (check applicable conditions). That is the Thai-name Chanote title, not a title a foreigner can hold on land.": "El vendedor escribe: propiedad, pleno dominio (comprobar condiciones). Es el título Chanote a nombre tailandés, no un título que un extranjero pueda tener sobre suelo.",
+  "The seller writes: Ownership, Freehold. That is the Thai-name Chanote title; a foreign buyer does not take the land on it.": "El vendedor escribe: propiedad, pleno dominio. Es el título Chanote a nombre tailandés; un comprador extranjero no recibe el suelo con él.",
+  "Freehold “fração autónoma” with an Alojamento Local short-let licence": "Pleno dominio, “fração autónoma” con licencia de alquiler turístico (Alojamento Local)",
+  "Freehold, direct from developer, 21% VAT included": "Pleno dominio, directo del promotor, IVA del 21% incluido",
+  "Freehold. Listing notes “price plus taxes”": "Pleno dominio. El anuncio indica “precio más impuestos”",
+  "Freehold via a CRECI-licensed agent; trade or finance accepted": "Pleno dominio, a través de un agente con licencia CRECI; acepta permuta o financiación",
+  "The agency states freehold, foreign ownership allowed. Freehold is available to a non-Seychellois, but only once government sanction is granted for that specific transaction.": "La agencia dice pleno dominio y que se permite la propiedad extranjera. Un no seychellense puede tener pleno dominio, pero solo cuando el Gobierno autoriza esa compraventa en concreto.",
+  "Freehold; tapu status not stated on the listing page": "Pleno dominio; el anuncio no dice la clase de tapu (escritura)",
+  "Freehold, Kat Mülkiyeti (full condominium title, the strongest Turkish deed status)": "Pleno dominio, Kat Mülkiyeti (título de propiedad horizontal completo, la clase de escritura más fuerte en Turquía)"
  },
  "fac": {
   "balcony": "Balcón",

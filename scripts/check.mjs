@@ -420,6 +420,8 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
     const marks = [
       ["Lo que no hemos podido confirmar", /(Converted at|The map pin is the portal|publishes no location for the ad|per square metre it sits)/],
       ["Título y tenencia", /(Not stated on the listing|confirm with the agent|Freehold)/],
+      ["¿Puede comprarla un extranjero?", /(No restriction|needs an Alien|Freehold for foreigners|Non-nationals)/],
+      ['<div class="k">Tipo</div>', /^<div class="k">Tipo<\/div><div class="v">(Apartment|Studio apartment|House|Penthouse|Townhouse|Land|Condominium)\b/],
     ];
     let mixed = 0; const where = [];
     for (const f of pages) {
@@ -433,6 +435,23 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
     }
     if (mixed) warn.push(`pages under /es/ still showing a field in English: ${mixed} (${where.join(", ")})`);
     console.log(`spanish side: ${mixed} page(s) under /es/ still show one of our own fields in English`);
+  }
+
+  /* 8e — a stated distance in the evidence ──────────────────────────────
+     "a soli 30 metri dal mare", "10 metres from the beach", "less than 50
+     meters from the beach": a seller who gives a distance has told us the
+     building is not on the water, and a stated distance governs over every
+     adjective on the page. Six published listings said so in their own quote
+     until 23 November 2026, because nothing read the quote for it. A listing
+     the index publishes anyway, with the reason in its note (1020: the
+     distance is the building's own frontage), goes in DISTANCE_OK. A warning,
+     because the judgement is a reader's, but it names the listing. */
+  {
+    const DISTANCE_OK = new Set([1020]);
+    const rx = /\b\d+\s*(m|metres?|meters?|metri|metros|метра?|metrów|μέτρα)\b[^.;]{0,12}\b(from|to|dal(?:la)?|del(?:la)?|de(?: la)?|от|od|από)\s+(the\s+)?(sea|beach|shore|water|sand|mare|spiaggia|mar|playa|plaja|морето|плажа|morza|plaży|θάλασσα)/i;
+    const hits = INV.filter(p => !DISTANCE_OK.has(p.id) && rx.test(String(p.evid || "") + " " + String(p.name || "")));
+    if (hits.length) warn.push(`${hits.length} listing(s) whose own quote or name gives a distance to the water: ${hits.slice(0, 6).map(p => p.id).join(", ")}`);
+    console.log(`distances: ${hits.length} published listing(s) state a distance to the water in their quote`);
   }
 
   /* 9 — every listing must have its own page, or it is invisible to search */

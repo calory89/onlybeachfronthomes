@@ -96,5 +96,71 @@
   "reason": "duplicate",
   "replacement": 468,
   "note": "The same 195 square metre front-line apartment in Pomorie, at the same price, was advertised twice on OLX Bulgaria. Listing 468 is the one we keep."
+ },
+ {
+  "id": 8,
+  "name": "Studio prima linie la mare, Ștefan Building",
+  "country": "Romania",
+  "loc": "Mamaia Nord (Mamaia-Sat), Constanța",
+  "usd": 65291,
+  "retired": "2026-11-23",
+  "reason": "fails the criterion",
+  "replacement": null,
+  "note": "The seller's own sentence is “un studio la numai 10 metri de plaja, in a prima linie”: ten metres from the beach. A stated distance governs over every adjective on a page, which is our own published rule; it retired the same building's other advert (9) and the Pelješac studio (20). Ten metres from the sand is a fine address and it is not a building on the beach."
+ },
+ {
+  "id": 56,
+  "name": "1-bedroom apartment, Majestic Beach Resort",
+  "country": "Bulgaria",
+  "loc": "Sunny Beach, Black Sea",
+  "usd": 97094,
+  "retired": "2026-11-23",
+  "reason": "fails the criterion",
+  "replacement": null,
+  "note": "The only sentence we had is about the complex, not the building: “known for its beautiful grounds and beachfront location”, and the seller's own advert address calls it “just steps from the beach”. That is reputation and distance, not position. Re-read on 23 November 2026 under the rule of 22 November."
+ },
+ {
+  "id": 62,
+  "name": "Bilocale fronte mare sul lungomare, Crotone",
+  "country": "Italy",
+  "loc": "Crotone lungomare, Calabria",
+  "usd": 108891,
+  "retired": "2026-11-23",
+  "reason": "fails the criterion",
+  "replacement": null,
+  "note": "The seller writes “direttamente sul lungomare… a soli 20 metri dalla spiaggia”: on the promenade, twenty metres from the beach. A stated distance governs over every adjective on a page, our own rule, the one that retired listings 20, 67 and 83."
+ },
+ {
+  "id": 94,
+  "name": "5-bed beachfront house, Isla Verde (BF-7012)",
+  "country": "Philippines",
+  "loc": "Isla Verde, San Antonio, Batangas",
+  "usd": 177907,
+  "retired": "2026-11-23",
+  "reason": "fails the criterion",
+  "replacement": null,
+  "note": "The seller writes “Less than 50 meters from the beach with direct access”. A stated distance governs over every adjective on a page, our own rule, the one that retired listings 20, 67 and 83."
+ },
+ {
+  "id": 110,
+  "name": "Esclusivo 5 vani a 10 metri dal mare, Spadafora",
+  "country": "Italy",
+  "loc": "Spadafora lungomare, Messina, Sicily",
+  "usd": 207100,
+  "retired": "2026-11-23",
+  "reason": "fails the criterion",
+  "replacement": null,
+  "note": "The seller's headline is “a 10 metri dal mare” and the text “A SOLI 10 METRI DAL MARE”: ten metres from the sea, on the promenade of Spadafora. A stated distance governs over every adjective on a page, our own rule, the one that retired listings 20, 67 and 83."
+ },
+ {
+  "id": 111,
+  "name": "Frontemare, Marina delle Nereidi",
+  "country": "Italy",
+  "loc": "Quartu Sant'Elena, Cagliari, Sardinia",
+  "usd": 216910,
+  "retired": "2026-11-23",
+  "reason": "fails the criterion",
+  "replacement": null,
+  "note": "The seller writes “A soli 30 metri dal mare”: thirty metres from the sea. The same distance retired listing 83 this morning. A stated distance governs over every adjective on a page, our own rule."
  }
 ]

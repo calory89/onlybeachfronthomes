@@ -145,6 +145,9 @@ if (NEW_REJECTIONS.length) {
     if (!pin.why) { console.error(`pin ${id}: say why, the next person needs to know what was wrong`); process.exit(1) }
     /* A correction for a listing that is not published is a correction aimed
        at nothing, and the usual way that happens is a typo in the id. */
+    /* A retired listing keeps its correction on file, so bringing it back
+       from data/retired.json brings its pin back with it. */
+    if (!have.has(+id) && retiredIds.has(+id)) continue;
     if (!have.has(+id)) { console.error(`pin ${id}: no listing with that id is in the index`); process.exit(1) }
     COORDS.byId[id] = { lat: pin.lat, lon: pin.lon };
     repinned++;
