@@ -700,7 +700,17 @@ html[data-theme="dark"] .t-new{color:#68d268}
 .chip:focus-visible{outline-color:#fff}
 .hcol{display:none}
 @media(min-width:1100px){
-  .hero .wrap.hasCol{display:grid;grid-template-columns:minmax(0,1fr) 420px;column-gap:44px;align-items:center}
+  /* The photograph column is appended by the application, and until round 10
+     the grid it lives in only existed once it was there: the hero grew from
+     238 px to 324 px a few hundred milliseconds in and pushed the whole page
+     down, which Lighthouse measured as a layout shift of 0.102 on the one page
+     that matters most for search. The grid and the column's height are now
+     reserved from the first byte, so appending the photographs moves nothing.
+     With the column absent the right third of the hero is simply empty, which
+     is what a wide hero already looked like before round 2 added it. */
+  .hero .wrap,
+  .hero .wrap.hasCol{display:grid;grid-template-columns:minmax(0,1fr) 420px;column-gap:44px;align-items:center;min-height:262px}
+  .hero .wrap>*:not(.hcol),
   .hero .wrap.hasCol>*:not(.hcol){grid-column:1;min-width:0}
   .hcol{grid-column:2;grid-row:1/span 4;display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:1fr 1fr;gap:10px;height:262px}
   .hc{position:relative;display:block;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.08);
@@ -801,7 +811,7 @@ html[data-theme="dark"] .top{background:rgba(22,22,21,.92);backdrop-filter:blur(
     <h1>Beachfront homes, <em id="heroFrom">from $34,500</em></h1>
     <p><b id="heroN">127</b> listings in <b id="heroC">27</b> countries. Every one proves the sea is in front of it, quoted from the seller's own page, and says whether a foreigner can legally own it.</p>
     <p class="herolinks" style="margin-top:14px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px"><a href="/beachfront-criteria/">What counts as beachfront</a><a href="/how-to-check-a-beachfront-claim/">Check a claim in ten minutes</a><a href="/glossary/">The words, in 14 languages</a><a href="/costs/">Buying costs by country</a><a href="/ownership/">Who can own what</a><a href="/rejected/">What we turned down</a><a href="/coast/">By stretch of coast</a></p>
-    <div class="chips" id="quickChips"></div>
+    <div class="chips" id="quickChips" style="min-height:31px"></div>
   </div></div>
 
   <div class="wrap"><div class="browse">
