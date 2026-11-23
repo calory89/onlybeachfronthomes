@@ -104,6 +104,46 @@ FRONT = [
     (re.compile(r"beach ?front|sea ?front", re.I), "on the sea front"),
 ]
 
+# The same name in Spanish. The index publishes a Spanish page for every
+# listing, and until now the Spanish page carried the English name: "2-bedroom
+# apartment facing the sea, Vagos" under a heading that said "Por que esta
+# cuenta como primera linea". The name is built from parts, so the Spanish one
+# is built from the same parts rather than translated afterwards.
+FRONT_ES = {
+    "on the front row": "en primera línea",
+    "on the sea shore": "en la orilla del mar",
+    "on the beach": "en la playa",
+    "facing the sea": "frente al mar",
+    "with its feet in the sand": "con los pies en la arena",
+    "with direct access to the beach": "con acceso directo a la playa",
+    "right at the beach": "junto a la playa",
+    "right on the sea": "justo sobre el mar",
+    "with its own way onto the beach": "con salida propia a la playa",
+    "on the sea front": "en primera línea de mar",
+    "on the shore": "en la orilla",
+}
+
+KIND_ES = {
+    "Villa": "Villa", "House": "Casa", "Studio apartment": "Estudio",
+    "Maisonette": "Dúplex", "Penthouse": "Ático", "Apartment": "Apartamento",
+    "Residence": "Residencia", "Land": "Terreno",
+}
+
+
+def name_es_of(k, bd, front, where):
+    """Casa de 3 dormitorios en primera linea, Caminha."""
+    noun = KIND_ES.get(k, k)
+    if bd == 0:
+        noun = "Estudio"
+        beds = ""
+    elif bd:
+        beds = f"de {bd} dormitorio{'s' if bd != 1 else ''}"
+    else:
+        beds = ""
+    out = " ".join(x for x in [noun, beds, FRONT_ES.get(front, front)] if x)
+    return (out + ", " + where) if where else out
+
+
 EXTRAS = {
     "lift": "Lift", "balcony": "Balcony", "air_conditioning": "Air conditioning",
     "terrace": "Terrace", "garage": "Garage", "basement": "Basement",
@@ -389,6 +429,7 @@ def build(rows, start_id, bars):
         out.append({
             "id": nid,
             "name": name,
+            "name_es": name_es_of(k, bd, front, where),
             "country": r["country"],
             "flag": c["flag"],
             "region": c["region"],

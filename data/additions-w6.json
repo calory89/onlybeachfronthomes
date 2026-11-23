@@ -43,7 +43,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.30047,
-  "lon": 28.6123
+  "lon": 28.6123,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Navodari"
  },
  {
   "id": 901,
@@ -89,7 +90,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.33271,
-  "lon": 28.63307
+  "lon": 28.63307,
+  "name_es": "Apartamento de 1 dormitorio en la playa, Navodari"
  },
  {
   "id": 903,
@@ -135,7 +137,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.274982,
-  "lon": 28.621288
+  "lon": 28.621288,
+  "name_es": "Estudio en primera línea, Navodari"
  },
  {
   "id": 904,
@@ -182,7 +185,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.309944,
-  "lon": 28.630316
+  "lon": 28.630316,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Navodari (63 m2)"
  },
  {
   "id": 905,
@@ -228,7 +232,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.302864,
-  "lon": 28.62628
+  "lon": 28.62628,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Navodari (60 m2)"
  },
  {
   "id": 906,
@@ -274,7 +279,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.301945,
-  "lon": 28.625572
+  "lon": 28.625572,
+  "name_es": "Estudio en primera línea, Navodari (38 m2)"
  },
  {
   "id": 907,
@@ -321,7 +327,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.296204,
-  "lon": 28.624622
+  "lon": 28.624622,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Navodari (40 m2)"
  },
  {
   "id": 908,
@@ -368,7 +375,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.27571,
-  "lon": 28.621666
+  "lon": 28.621666,
+  "name_es": "Estudio en primera línea, Navodari (43 m2)"
  },
  {
   "id": 909,
@@ -415,7 +423,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.29655,
-  "lon": 28.62491
+  "lon": 28.62491,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Navodari (56 m2)"
  },
  {
   "id": 910,
@@ -462,7 +471,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.27493,
-  "lon": 28.62078
+  "lon": 28.62078,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Navodari (50 m2)"
  },
  {
   "id": 911,
@@ -508,7 +518,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.296616,
-  "lon": 28.624908
+  "lon": 28.624908,
+  "name_es": "Estudio en primera línea, Navodari (35 m2)"
  },
  {
   "id": 912,
@@ -555,7 +566,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.27339,
-  "lon": 28.619713
+  "lon": 28.619713,
+  "name_es": "Apartamento en primera línea, Navodari"
  },
  {
   "id": 913,
@@ -602,7 +614,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.294365,
-  "lon": 28.6235
+  "lon": 28.6235,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Navodari (56 m2), listing 2"
  },
  {
   "id": 914,
@@ -649,7 +662,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.27806,
-  "lon": 28.621489
+  "lon": 28.621489,
+  "name_es": "Estudio en primera línea, Navodari (32 m2)"
  },
  {
   "id": 915,
@@ -696,6 +710,7 @@
   "metres": null,
   "frontage": null,
   "lat": 44.27552,
-  "lon": 28.61803
+  "lon": 28.61803,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Navodari (54 m2)"
  }
 ]

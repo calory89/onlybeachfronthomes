@@ -39,7 +39,8 @@
   "metres": null,
   "frontage": null,
   "lat": 43.4049361,
-  "lon": 28.1681094
+  "lon": 28.1681094,
+  "name_es": "Apartamento de 2 dormitorios en primera línea, Balchik"
  },
  {
   "id": 559,
@@ -81,7 +82,8 @@
   "metres": null,
   "frontage": null,
   "lat": 43.2718953,
-  "lon": 28.0133419
+  "lon": 28.0133419,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Golden Sands"
  },
  {
   "id": 516,
@@ -123,7 +125,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.703969,
-  "lon": 27.8100651
+  "lon": 27.8100651,
+  "name_es": "Apartamento en primera línea, Elenite"
  },
  {
   "id": 519,
@@ -165,7 +168,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.703969,
-  "lon": 27.8100651
+  "lon": 27.8100651,
+  "name_es": "Estudio en la playa, Elenite"
  },
  {
   "id": 521,
@@ -207,7 +211,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.703969,
-  "lon": 27.8100651
+  "lon": 27.8100651,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Elenite (78 m2)"
  },
  {
   "id": 525,
@@ -249,7 +254,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.6445091,
-  "lon": 27.6783594
+  "lon": 27.6783594,
+  "name_es": "Apartamento en primera línea, Ravda"
  },
  {
   "id": 528,
@@ -291,7 +297,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.6445091,
-  "lon": 27.6783594
+  "lon": 27.6783594,
+  "name_es": "Apartamento en primera línea, Ravda (95 m2)"
  },
  {
   "id": 530,
@@ -333,7 +340,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.6486312,
-  "lon": 27.6477519
+  "lon": 27.6477519,
+  "name_es": "Apartamento de 2 dormitorios en primera línea, Aheloy"
  },
  {
   "id": 538,
@@ -375,7 +383,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.6486312,
-  "lon": 27.6477519
+  "lon": 27.6477519,
+  "name_es": "Estudio en primera línea, Aheloy (42 m2)"
  },
  {
   "id": 541,
@@ -417,7 +426,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.6486312,
-  "lon": 27.6477519
+  "lon": 27.6477519,
+  "name_es": "Apartamento en la playa, Aheloy"
  },
  {
   "id": 542,
@@ -459,7 +469,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.5684133,
-  "lon": 27.6167754
+  "lon": 27.6167754,
+  "name_es": "Estudio en primera línea, Pomorie"
  },
  {
   "id": 544,
@@ -501,7 +512,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.5684133,
-  "lon": 27.6167754
+  "lon": 27.6167754,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Pomorie (84 m2)"
  },
  {
   "id": 545,
@@ -543,7 +555,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.5684133,
-  "lon": 27.6167754
+  "lon": 27.6167754,
+  "name_es": "Apartamento de 3 dormitorios en primera línea, Pomorie"
  },
  {
   "id": 546,
@@ -585,7 +598,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.96382,
-  "lon": 27.8770999
+  "lon": 27.8770999,
+  "name_es": "Apartamento de 1 dormitorio en la playa, Shkorpilovtsi"
  },
  {
   "id": 547,
@@ -627,7 +641,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.96382,
-  "lon": 27.8770999
+  "lon": 27.8770999,
+  "name_es": "Apartamento en primera línea, Shkorpilovtsi"
  },
  {
   "id": 548,
@@ -669,7 +684,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.96382,
-  "lon": 27.8770999
+  "lon": 27.8770999,
+  "name_es": "Ático en primera línea, Shkorpilovtsi"
  },
  {
   "id": 551,
@@ -711,7 +727,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.8766305,
-  "lon": 27.8845354
+  "lon": 27.8845354,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Byala"
  },
  {
   "id": 554,
@@ -753,7 +770,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.8766305,
-  "lon": 27.8845354
+  "lon": 27.8845354,
+  "name_es": "Apartamento en primera línea, Byala (89 m2)"
  },
  {
   "id": 555,
@@ -795,7 +813,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.8766305,
-  "lon": 27.8845354
+  "lon": 27.8845354,
+  "name_es": "Apartamento en primera línea, Byala (199 m2)"
  },
  {
   "id": 556,
@@ -837,7 +856,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.7265278,
-  "lon": 27.6246111
+  "lon": 27.6246111,
+  "name_es": "Estudio en la playa, Sunny Beach"
  },
  {
   "id": 557,
@@ -879,7 +899,8 @@
   "metres": null,
   "frontage": null,
   "lat": 42.7265278,
-  "lon": 27.6246111
+  "lon": 27.6246111,
+  "name_es": "Apartamento de 1 dormitorio en la playa, Sunny Beach"
  },
  {
   "id": 558,
@@ -921,6 +942,7 @@
   "metres": null,
   "frontage": null,
   "lat": 42.7265278,
-  "lon": 27.6246111
+  "lon": 27.6246111,
+  "name_es": "Dúplex en la playa, Sunny Beach"
  }
 ]

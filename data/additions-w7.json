@@ -44,7 +44,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.386005,
-  "lon": -8.771887
+  "lon": -8.771887,
+  "name_es": "Apartamento de 6 dormitorios en primera línea, Póvoa de Varzim"
  },
  {
   "id": 952,
@@ -88,7 +89,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.357986,
-  "lon": -8.752933
+  "lon": -8.752933,
+  "name_es": "Villa de 6 dormitorios en la orilla del mar, Vila do Conde"
  },
  {
   "id": 953,
@@ -135,7 +137,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.385868,
-  "lon": -8.771938
+  "lon": -8.771938,
+  "name_es": "Casa de 6 dormitorios en primera línea, Póvoa de Varzim"
  },
  {
   "id": 954,
@@ -181,7 +184,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.357704,
-  "lon": -8.754416
+  "lon": -8.754416,
+  "name_es": "Villa de 4 dormitorios en primera línea, Primeira Linha, Vila do Conde"
  },
  {
   "id": 956,
@@ -228,7 +232,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.329525,
-  "lon": -8.737666
+  "lon": -8.737666,
+  "name_es": "Apartamento de 3 dormitorios en la orilla, Vila do Conde"
  },
  {
   "id": 957,
@@ -274,7 +279,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.020058,
-  "lon": -8.640333
+  "lon": -8.640333,
+  "name_es": "Apartamento de 2 dormitorios en primera línea, Vila Nova de Gaia"
  },
  {
   "id": 958,
@@ -321,7 +327,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.385834,
-  "lon": -8.771951
+  "lon": -8.771951,
+  "name_es": "Casa de 6 dormitorios en primera línea, Póvoa de Varzim (268 m2)"
  },
  {
   "id": 959,
@@ -365,7 +372,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.19911,
-  "lon": -8.71022
+  "lon": -8.71022,
+  "name_es": "Apartamento de 4 dormitorios en primera línea, Matosinhos"
  },
  {
   "id": 960,
@@ -412,7 +420,8 @@
   "metres": null,
   "frontage": null,
   "lat": 40.87294,
-  "lon": -8.675726
+  "lon": -8.675726,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Ovar"
  },
  {
   "id": 961,
@@ -459,7 +468,8 @@
   "metres": null,
   "frontage": null,
   "lat": 40.872154,
-  "lon": -8.675116
+  "lon": -8.675116,
+  "name_es": "Apartamento de 3 dormitorios en primera línea, Ovar"
  },
  {
   "id": 962,
@@ -505,7 +515,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.221714,
-  "lon": -8.714287
+  "lon": -8.714287,
+  "name_es": "Casa de 6 dormitorios en primera línea, Matosinhos"
  },
  {
   "id": 963,
@@ -551,7 +562,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.226635,
-  "lon": -8.717648
+  "lon": -8.717648,
+  "name_es": "Casa de 3 dormitorios en primera línea, Matosinhos"
  },
  {
   "id": 964,
@@ -597,7 +609,8 @@
   "metres": null,
   "frontage": null,
   "lat": 40.171772,
-  "lon": -8.870978
+  "lon": -8.870978,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Figueira da Foz"
  },
  {
   "id": 965,
@@ -643,7 +656,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.006718,
-  "lon": -8.643837
+  "lon": -8.643837,
+  "name_es": "Casa de 3 dormitorios en primera línea, Espinho"
  },
  {
   "id": 966,
@@ -690,7 +704,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.15709,
-  "lon": -8.68168
+  "lon": -8.68168,
+  "name_es": "Apartamento de 4 dormitorios en primera línea, Porto"
  },
  {
   "id": 968,
@@ -737,7 +752,8 @@
   "metres": null,
   "frontage": null,
   "lat": 39.368473,
-  "lon": -9.327688
+  "lon": -9.327688,
+  "name_es": "Apartamento de 4 dormitorios en la orilla, Peniche"
  },
  {
   "id": 970,
@@ -783,6 +799,7 @@
   "metres": null,
   "frontage": null,
   "lat": 38.442364,
-  "lon": -9.09422
+  "lon": -9.09422,
+  "name_es": "Apartamento de 1 dormitorio en la orilla del mar, Sesimbra"
  }
 ]

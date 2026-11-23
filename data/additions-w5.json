@@ -44,7 +44,8 @@
   "metres": null,
   "frontage": null,
   "lat": 40.56444,
-  "lon": -8.765106
+  "lon": -8.765106,
+  "name_es": "Apartamento de 2 dormitorios frente al mar, Vagos"
  },
  {
   "id": 801,
@@ -90,7 +91,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.040882,
-  "lon": -8.650163
+  "lon": -8.650163,
+  "name_es": "Casa de 5 dormitorios en primera línea, Vila Nova de Gaia"
  },
  {
   "id": 802,
@@ -136,7 +138,8 @@
   "metres": null,
   "frontage": null,
   "lat": 39.355087,
-  "lon": -9.388961
+  "lon": -9.388961,
+  "name_es": "Casa en primera línea, Peniche"
  },
  {
   "id": 804,
@@ -182,7 +185,8 @@
   "metres": null,
   "frontage": null,
   "lat": 40.12383,
-  "lon": -8.861406
+  "lon": -8.861406,
+  "name_es": "Casa de 2 dormitorios en primera línea, Figueira da Foz"
  },
  {
   "id": 805,
@@ -228,7 +232,8 @@
   "metres": null,
   "frontage": null,
   "lat": 40.087753,
-  "lon": -8.866577
+  "lon": -8.866577,
+  "name_es": "Casa de 4 dormitorios frente al mar, Figueira da Foz"
  },
  {
   "id": 806,
@@ -274,7 +279,8 @@
   "metres": null,
   "frontage": null,
   "lat": 38.64763,
-  "lon": -27.12044
+  "lon": -27.12044,
+  "name_es": "Casa de 3 dormitorios en primera línea, Angra do Heroísmo"
  },
  {
   "id": 807,
@@ -320,7 +326,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.13199,
-  "lon": -8.666907
+  "lon": -8.666907,
+  "name_es": "Apartamento de 3 dormitorios frente al mar, Vila Nova de Gaia"
  },
  {
   "id": 808,
@@ -367,7 +374,8 @@
   "metres": null,
   "frontage": null,
   "lat": 40.562508,
-  "lon": -8.762837
+  "lon": -8.762837,
+  "name_es": "Apartamento de 2 dormitorios frente al mar, Vagos (90 m2)"
  },
  {
   "id": 809,
@@ -411,7 +419,8 @@
   "metres": null,
   "frontage": null,
   "lat": 38.403706,
-  "lon": -28.190954
+  "lon": -28.190954,
+  "name_es": "Casa de 4 dormitorios en primera línea, Lajes do Pico"
  },
  {
   "id": 810,
@@ -455,7 +464,8 @@
   "metres": null,
   "frontage": null,
   "lat": 40.60801,
-  "lon": -8.75191
+  "lon": -8.75191,
+  "name_es": "Casa de 5 dormitorios en primera línea, Ílhavo"
  },
  {
   "id": 811,
@@ -502,7 +512,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.124477,
-  "lon": -8.665178
+  "lon": -8.665178,
+  "name_es": "Apartamento de 3 dormitorios en primera línea, Vila Nova de Gaia"
  },
  {
   "id": 812,
@@ -546,7 +557,8 @@
   "metres": null,
   "frontage": null,
   "lat": 37.744816,
-  "lon": -25.646
+  "lon": -25.646,
+  "name_es": "Casa de 2 dormitorios en primera línea, Ponta Delgada"
  },
  {
   "id": 813,
@@ -592,7 +604,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.85497,
-  "lon": -8.84362
+  "lon": -8.84362,
+  "name_es": "Casa de 3 dormitorios en primera línea, Caminha"
  },
  {
   "id": 814,
@@ -639,7 +652,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.38899,
-  "lon": -8.772758
+  "lon": -8.772758,
+  "name_es": "Dúplex de 3 dormitorios en primera línea, Póvoa de Varzim"
  },
  {
   "id": 815,
@@ -683,7 +697,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.34746,
-  "lon": -8.75232
+  "lon": -8.75232,
+  "name_es": "Villa de 2 dormitorios en primera línea, Vila do Conde"
  },
  {
   "id": 816,
@@ -730,7 +745,8 @@
   "metres": null,
   "frontage": null,
   "lat": 40.954773,
-  "lon": -8.653845
+  "lon": -8.653845,
+  "name_es": "Apartamento de 3 dormitorios frente al mar, Ovar"
  },
  {
   "id": 817,
@@ -774,7 +790,8 @@
   "metres": null,
   "frontage": null,
   "lat": 37.747646,
-  "lon": -25.634853
+  "lon": -25.634853,
+  "name_es": "Casa de 2 dormitorios frente al mar, Ponta Delgada"
  },
  {
   "id": 818,
@@ -821,7 +838,8 @@
   "metres": null,
   "frontage": null,
   "lat": 40.171772,
-  "lon": -8.870978
+  "lon": -8.870978,
+  "name_es": "Apartamento de 2 dormitorios en primera línea, Figueira da Foz"
  },
  {
   "id": 819,
@@ -867,7 +885,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.812393,
-  "lon": -8.861993
+  "lon": -8.861993,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Caminha"
  },
  {
   "id": 820,
@@ -914,7 +933,8 @@
   "metres": null,
   "frontage": null,
   "lat": 37.103287,
-  "lon": -8.367807
+  "lon": -8.367807,
+  "name_es": "Apartamento de 2 dormitorios en la orilla del mar, Silves"
  },
  {
   "id": 821,
@@ -960,7 +980,8 @@
   "metres": null,
   "frontage": null,
   "lat": 40.08999,
-  "lon": -8.876352
+  "lon": -8.876352,
+  "name_es": "Casa de 4 dormitorios frente al mar, Figueira da Foz (137 m2)"
  },
  {
   "id": 822,
@@ -1006,7 +1027,8 @@
   "metres": null,
   "frontage": null,
   "lat": 40.150784,
-  "lon": -8.851213
+  "lon": -8.851213,
+  "name_es": "Apartamento de 3 dormitorios en primera línea, Figueira da Foz"
  },
  {
   "id": 823,
@@ -1050,7 +1072,8 @@
   "metres": null,
   "frontage": null,
   "lat": 39.2091,
-  "lon": -9.33851
+  "lon": -9.33851,
+  "name_es": "Casa de 4 dormitorios en primera línea, Lourinhã"
  },
  {
   "id": 824,
@@ -1097,7 +1120,8 @@
   "metres": null,
   "frontage": null,
   "lat": 40.15474,
-  "lon": -8.866641
+  "lon": -8.866641,
+  "name_es": "Apartamento de 2 dormitorios frente al mar, Figueira da Foz"
  },
  {
   "id": 825,
@@ -1143,7 +1167,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.626133,
-  "lon": -8.81716
+  "lon": -8.81716,
+  "name_es": "Casa de 5 dormitorios en primera línea, Viana do Castelo"
  },
  {
   "id": 826,
@@ -1190,7 +1215,8 @@
   "metres": null,
   "frontage": null,
   "lat": 40.9573,
-  "lon": -8.65335
+  "lon": -8.65335,
+  "name_es": "Apartamento de 2 dormitorios en primera línea, Ovar"
  },
  {
   "id": 827,
@@ -1237,7 +1263,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.626728,
-  "lon": -8.81798
+  "lon": -8.81798,
+  "name_es": "Apartamento de 3 dormitorios frente al mar, Viana do Castelo"
  },
  {
   "id": 828,
@@ -1283,7 +1310,8 @@
   "metres": null,
   "frontage": null,
   "lat": 39.369263,
-  "lon": -9.394548
+  "lon": -9.394548,
+  "name_es": "Apartamento de 3 dormitorios frente al mar, Peniche"
  },
  {
   "id": 829,
@@ -1329,7 +1357,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.85497,
-  "lon": -8.84362
+  "lon": -8.84362,
+  "name_es": "Casa de 3 dormitorios en primera línea, Caminha (99 m2)"
  },
  {
   "id": 830,
@@ -1375,7 +1404,8 @@
   "metres": null,
   "frontage": null,
   "lat": 38.950645,
-  "lon": -9.409039
+  "lon": -9.409039,
+  "name_es": "Casa de 4 dormitorios en primera línea, Mafra"
  },
  {
   "id": 831,
@@ -1421,7 +1451,8 @@
   "metres": null,
   "frontage": null,
   "lat": 38.445755,
-  "lon": -9.091844
+  "lon": -9.091844,
+  "name_es": "Casa de 6 dormitorios en primera línea, Sesimbra"
  },
  {
   "id": 832,
@@ -1467,7 +1498,8 @@
   "metres": null,
   "frontage": null,
   "lat": 39.35298,
-  "lon": -9.35622
+  "lon": -9.35622,
+  "name_es": "Casa de 4 dormitorios en primera línea, Peniche"
  },
  {
   "id": 833,
@@ -1511,7 +1543,8 @@
   "metres": null,
   "frontage": null,
   "lat": 39.60605,
-  "lon": -9.07884
+  "lon": -9.07884,
+  "name_es": "Casa de 4 dormitorios en primera línea, Nazaré"
  },
  {
   "id": 834,
@@ -1557,7 +1590,8 @@
   "metres": null,
   "frontage": null,
   "lat": 32.64768,
-  "lon": -16.87987
+  "lon": -16.87987,
+  "name_es": "Casa de 7 dormitorios en primera línea, Funchal"
  },
  {
   "id": 835,
@@ -1603,7 +1637,8 @@
   "metres": null,
   "frontage": null,
   "lat": 41.62633,
-  "lon": -8.817338
+  "lon": -8.817338,
+  "name_es": "Casa de 5 dormitorios en primera línea, Viana do Castelo (200 m2)"
  },
  {
   "id": 836,
@@ -1649,7 +1684,8 @@
   "metres": null,
   "frontage": null,
   "lat": 39.05706,
-  "lon": -9.414
+  "lon": -9.414,
+  "name_es": "Casa de 5 dormitorios en primera línea, Primeira Linha, Torres Vedras"
  },
  {
   "id": 837,
@@ -1695,7 +1731,8 @@
   "metres": null,
   "frontage": null,
   "lat": 37.11849,
-  "lon": -8.539745
+  "lon": -8.539745,
+  "name_es": "Casa en primera línea, Portimão"
  },
  {
   "id": 838,
@@ -1739,7 +1776,8 @@
   "metres": null,
   "frontage": null,
   "lat": 37.75182,
-  "lon": -25.62602
+  "lon": -25.62602,
+  "name_es": "Apartamento de 2 dormitorios en la orilla, Ponta Delgada"
  },
  {
   "id": 839,
@@ -1785,7 +1823,8 @@
   "metres": null,
   "frontage": null,
   "lat": 38.694756,
-  "lon": -9.3727
+  "lon": -9.3727,
+  "name_es": "Apartamento de 5 dormitorios en primera línea, Cascais"
  },
  {
   "id": 840,
@@ -1831,6 +1870,7 @@
   "metres": null,
   "frontage": null,
   "lat": 38.973972,
-  "lon": -9.417577
+  "lon": -9.417577,
+  "name_es": "Casa de 2 dormitorios en primera línea, Mafra"
  }
 ]

@@ -36,7 +36,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.270313,
-  "lon": 28.619259
+  "lon": 28.619259,
+  "name_es": "Estudio en primera línea, Constanta"
  },
  {
   "id": 701,
@@ -76,7 +77,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.063244,
-  "lon": 28.638962
+  "lon": 28.638962,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Eforie"
  },
  {
   "id": 702,
@@ -115,7 +117,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.33271,
-  "lon": 28.63307
+  "lon": 28.63307,
+  "name_es": "Apartamento de 3 dormitorios en la playa, Navodari"
  },
  {
   "id": 703,
@@ -155,7 +158,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.276318,
-  "lon": 28.619171
+  "lon": 28.619171,
+  "name_es": "Apartamento en primera línea, Navodari"
  },
  {
   "id": 704,
@@ -195,7 +199,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.29623,
-  "lon": 28.624796
+  "lon": 28.624796,
+  "name_es": "Apartamento de 2 dormitorios en primera línea, Navodari (82 m2)"
  },
  {
   "id": 705,
@@ -234,7 +239,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.29472,
-  "lon": 28.62377
+  "lon": 28.62377,
+  "name_es": "Estudio en primera línea, Navodari (50 m2)"
  },
  {
   "id": 706,
@@ -274,7 +280,8 @@
   "metres": null,
   "frontage": null,
   "lat": 44.27588,
-  "lon": 28.62102
+  "lon": 28.62102,
+  "name_es": "Apartamento de 2 dormitorios en primera línea, Navodari (124 m2)"
  },
  {
   "id": 707,
@@ -314,6 +321,7 @@
   "metres": null,
   "frontage": null,
   "lat": 44.309746,
-  "lon": 28.629799
+  "lon": 28.629799,
+  "name_es": "Apartamento de 2 dormitorios en primera línea, Navodari (87 m2)"
  }
 ]

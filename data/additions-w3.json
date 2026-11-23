@@ -37,7 +37,8 @@
   "metres": null,
   "frontage": null,
   "lat": 54.145927,
-  "lon": 15.295677
+  "lon": 15.295677,
+  "name_es": "Apartamento de 1 dormitorio junto a la playa, Mrzeżyno"
  },
  {
   "id": 605,
@@ -77,7 +78,8 @@
   "metres": null,
   "frontage": null,
   "lat": 54.057274,
-  "lon": 14.916163
+  "lon": 14.916163,
+  "name_es": "Apartamento de 1 dormitorio junto a la playa, Pobierowo"
  },
  {
   "id": 607,
@@ -117,7 +119,8 @@
   "metres": null,
   "frontage": null,
   "lat": 54.50506,
-  "lon": 18.546865
+  "lon": 18.546865,
+  "name_es": "Apartamento de 1 dormitorio justo sobre el mar, Gdynia"
  },
  {
   "id": 608,
@@ -157,7 +160,8 @@
   "metres": null,
   "frontage": null,
   "lat": 54.583168,
-  "lon": 16.856499
+  "lon": 16.856499,
+  "name_es": "Apartamento de 4 dormitorios justo sobre el mar, Ustka"
  },
  {
   "id": 609,
@@ -197,7 +201,8 @@
   "metres": null,
   "frontage": null,
   "lat": 54.21554,
-  "lon": 15.75683
+  "lon": 15.75683,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Ustronie Morskie"
  },
  {
   "id": 610,
@@ -237,7 +242,8 @@
   "metres": null,
   "frontage": null,
   "lat": 54.08597,
-  "lon": 15.0281
+  "lon": 15.0281,
+  "name_es": "Estudio en primera línea, Rewal"
  },
  {
   "id": 611,
@@ -277,7 +283,8 @@
   "metres": null,
   "frontage": null,
   "lat": 54.085983,
-  "lon": 15.028306
+  "lon": 15.028306,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Rewal"
  },
  {
   "id": 612,
@@ -316,7 +323,8 @@
   "metres": null,
   "frontage": null,
   "lat": 54.830433,
-  "lon": 18.077923
+  "lon": 18.077923,
+  "name_es": "Casa de 4 dormitorios en primera línea, Dębki"
  },
  {
   "id": 613,
@@ -356,7 +364,8 @@
   "metres": null,
   "frontage": null,
   "lat": 54.062477,
-  "lon": 14.935468
+  "lon": 14.935468,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Pobierowo"
  },
  {
   "id": 615,
@@ -395,7 +404,8 @@
   "metres": null,
   "frontage": null,
   "lat": 53.928307,
-  "lon": 14.440234
+  "lon": 14.440234,
+  "name_es": "Casa en primera línea, Międzyzdroje"
  },
  {
   "id": 616,
@@ -434,7 +444,8 @@
   "metres": null,
   "frontage": null,
   "lat": 54.250996,
-  "lon": 16.018972
+  "lon": 16.018972,
+  "name_es": "Casa de 3 dormitorios en primera línea, Mielenko"
  },
  {
   "id": 618,
@@ -474,7 +485,8 @@
   "metres": null,
   "frontage": null,
   "lat": 54.01015,
-  "lon": 14.694514
+  "lon": 14.694514,
+  "name_es": "Apartamento de 2 dormitorios junto a la playa, Międzywodzie"
  },
  {
   "id": 621,
@@ -514,7 +526,8 @@
   "metres": null,
   "frontage": null,
   "lat": 54.631798,
-  "lon": 18.512001
+  "lon": 18.512001,
+  "name_es": "Apartamento de 1 dormitorio justo sobre el mar, Rewa"
  },
  {
   "id": 622,
@@ -554,7 +567,8 @@
   "metres": null,
   "frontage": null,
   "lat": 54.27053,
-  "lon": 16.109114
+  "lon": 16.109114,
+  "name_es": "Apartamento de 2 dormitorios justo sobre el mar, Mielno"
  },
  {
   "id": 625,
@@ -594,7 +608,8 @@
   "metres": null,
   "frontage": null,
   "lat": 54.26279,
-  "lon": 16.0591
+  "lon": 16.0591,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Mielno (52 m2)"
  },
  {
   "id": 629,
@@ -633,7 +648,8 @@
   "metres": null,
   "frontage": null,
   "lat": 54.26279,
-  "lon": 16.0591
+  "lon": 16.0591,
+  "name_es": "Estudio en primera línea, Mielno"
  },
  {
   "id": 633,
@@ -673,6 +689,7 @@
   "metres": null,
   "frontage": null,
   "lat": 53.93332,
-  "lon": 14.451539
+  "lon": 14.451539,
+  "name_es": "Apartamento de 1 dormitorio en primera línea, Międzyzdroje"
  }
 ]
