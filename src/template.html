@@ -1011,7 +1011,7 @@ html[data-theme="dark"] .top{background:rgba(22,22,21,.92);backdrop-filter:blur(
   <button class="btno sm" id="cClear">Clear</button><button class="btnp sm" id="cGo">Compare side by side</button>
 </div></div>
 <div class="lb" id="lb"><button class="pv" id="lbP">‹</button><img id="lbI" alt=""><button class="nx" id="lbN">›</button><span class="n" id="lbN2"></span></div>
-<div class="toasts" id="toasts"></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
 <script>window.BOOT_HASH=location.hash;window.BOOT_SEARCH=location.search;</script>
 <script>
@@ -1461,7 +1461,7 @@ function bindSubmit(){
       ["sUrl","sEvid","sLoc"].forEach(id=>{$(id).classList.remove("bad");const e=$("e"+id.slice(1));if(e)e.classList.remove("on")});
       const u=$("sUrl").value.trim(),ev=$("sEvid").value.trim();
       if(!/^https?:\/\/.+\..+/.test(u))bad("sUrl","Paste a full link starting with https://");
-      else if(INVENTORY.some(p=>p.url.replace(/\/$/,"")===u.replace(/\/$/,"")))bad("sUrl","That link is already on the marketplace — find it in search.");
+      else if(INVENTORY.some(p=>p.url.replace(/\/$/,"")===u.replace(/\/$/,"")))bad("sUrl","That link is already on the marketplace. Find it in search.");
       if(ev.length<12)bad("sEvid","Paste the seller's own wording, not a summary.");
       else if(/\b(minute|minutos|min from|walk|walking|steps from|close to|near the beach|cerca de la playa)\b/i.test(ev)&&
               !/(beachfront|beach front|pé na areia|pe na areia|fronte mare|denize sıfır|prima linie|pied dans l'eau|frente al mar|frente ao mar|beira[- ]mar|direct beach|absolute beach|beach frontage)/i.test(ev))
@@ -1515,25 +1515,12 @@ function bindSubmit(){
 /* ══════════ panel ══════════ */
 function renderPanel(){
   const w=document.getElementById("panelWrap");
-  if(!S.user){w.innerHTML=`<div class="empty" style="margin-top:20px"><h3>Sign in to open your panel</h3>
-    <p>Your shortlist, your saved searches and any listing you add all live here.</p>
-    <button class="btnp" onclick="openAuth(()=>renderPanel())">Sign in</button></div>`;return}
-  const T=[["saved","Saved",S.fav.size],["searches","Searches & alerts",S.searches.length],
-    ["mine","My listings",S.mine.length],["recent","Recently viewed",S.recent.length],["profile","Profile",null]];
+  const T=[["saved","Shortlist",S.fav.size],["searches","Saved searches",S.searches.length],
+    ["recent","Recently viewed",S.recent.length],["mine","My listings",S.mine.length],["profile","Profile",null]];
   let body="";
-  if(S.panelTab==="saved")body=S.fav.size
-    ? `<p><button class="btno sm" type="button" onclick="exportFav()">Download the shortlist (CSV)</button> <button class="btno sm" type="button" onclick="S.cmp=new Set([...S.fav].slice(0,4));renderCmp();showCompare()">Compare ${Math.min(4,S.fav.size)} of them</button></p><div class="grid">${[...S.fav].map(i=>INVENTORY.find(p=>p.id===i)).filter(Boolean).map(card).join("")}</div>`
-    : empty("Nothing saved yet","Tap the star on any listing to keep it here. Saved homes survive filter changes so you can compare across countries.","Browse listings","nav('browse')");
-  if(S.panelTab==="searches")body=S.searches.length
-    ? S.searches.map((s,i)=>`<div class="srow"><span style="font-size:20px"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-.15em"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><div class="m"><b>${esc(s.label)}</b>
-        <div>${s.count} matches when saved · alerts ${s.alert?"on":"off"}</div></div>
-        <button class="btno sm" data-runs="${i}">Run</button>
-        <button class="btno sm" data-alert="${i}">${s.alert?"Turn alerts off":"Turn alerts on"}</button>
-        <button class="btno sm" data-dels="${i}">Delete</button></div>`).join("")
-    : empty("No saved searches","Set the filters you care about, then hit “Save search”. Turn alerts on and we tell you when a home matching it appears — which, in the €90–130k band, happens most weeks.","Browse listings","nav('browse')");
   if(S.panelTab==="mine")body=S.mine.length
     ? S.mine.map(i=>INVENTORY.find(p=>p.id===i)).filter(Boolean).map(p=>`<div class="srow">
-        <span style="font-size:22px">${p.flag}</span><div class="m"><b>${money(p.usd)}</b> — ${esc(p.name)}
+        <span style="font-size:22px">${p.flag}</span><div class="m"><b>${money(p.usd)}</b>, ${esc(p.name)}
         <div>${esc(p.loc)}, ${esc(p.country)} · ${p.facN} facilities · added ${p.added}</div></div>
         <span class="tag t-pend">${esc(p.status||"In review")}</span>
         <button class="btno sm" data-id="${p.id}">Preview</button></div>`).join("")
@@ -1612,7 +1599,7 @@ function drawCharts(){
   const g={};P.filter(p=>p.ppm).forEach(p=>(g[p.country]=g[p.country]||[]).push(p.ppm));
   const med=a=>{a.sort((x,y)=>x-y);return a.length%2?a[(a.length-1)/2]:Math.round((a[a.length/2-1]+a[a.length/2])/2)};
   const pb=Object.entries(g).filter(([,a])=>a.length>=2).map(([c,a])=>({lab:c,v:med(a),disp:money(med(a)),
-    tip:`${c} — median ${money(med(a))} per built m² across ${a.length} listings`})).sort((a,b)=>a.v-b.v);
+    tip:`${c}: median ${money(med(a))} per built m² across ${a.length} listings`})).sort((a,b)=>a.v-b.v);
   bars("chPpm",pb,Math.max(...pb.map(x=>x.v)),-1);
 }
 
@@ -1653,7 +1640,7 @@ function drawAgents(){
 
 Hello,
 
-I run onlybeachfronthomes.com — a marketplace with one rule: the property has to
+I run onlybeachfronthomes.com, a marketplace with one rule: the property has to
 front the sea, evidenced in the seller's own words. Nothing else gets listed.
 
 ${P.length} listings across ${new Set(P.map(p=>p.country)).size} countries are live today, and ${list.length} of your
@@ -1766,14 +1753,7 @@ document.getElementById("clearF").onclick=()=>{
   ["fMin","fMax","q"].forEach(i=>document.getElementById(i).value="");
   ["fRegion","fCountry","fType","fBeds"].forEach(i=>document.getElementById(i).value="");
   document.getElementById("fFac").value="0";syncChecks();S.page=1;renderResults();toast("Filters cleared")};
-document.getElementById("saveSearch").onclick=()=>{
-  if(!S.user){openAuth(()=>document.getElementById("saveSearch").click());return}
-  const bits=[S.f.q&&`“${S.f.q}”`,S.f.country,S.f.region,S.f.type,S.f.max&&"under "+money(+S.f.max),
-    S.f.min&&"over "+money(+S.f.min),S.f.beds&&S.f.beds+"+ beds",S.f.fac&&S.f.fac+"+ facilities",
-    ...[...S.f.own].map(o=>OWN[o][1]),...[...S.f.must]].filter(Boolean);
-  S.searches.push({label:bits.length?bits.join(" · "):"All beachfront homes",count:results().length,
-    alert:true,f:JSON.parse(JSON.stringify({...S.f,own:[...S.f.own],seller:[...S.f.seller],must:[...S.f.must],link:[...S.f.link]}))});
-  toast("Search saved — alerts on");renderPanel()};
+/* the "Save search" button is wired further down (round 5): no account, no e-mail promise */
 document.addEventListener("click",e=>{
   const t=e.target;
   const n=t.closest("[data-nav]");if(n){e.preventDefault();nav(n.dataset.nav);return}
@@ -1796,14 +1776,6 @@ document.addEventListener("click",e=>{
   const cl=t.closest("[data-clr]");if(cl){if(cl.dataset.clr==="all")document.getElementById("clearF").click();
     else{CLR[+cl.dataset.clr]();S.page=1;renderResults()}return}
   const pt=t.closest("[data-pt]");if(pt){S.panelTab=pt.dataset.pt;renderPanel();return}
-  const ra=t.closest("[data-runs]");if(ra){const s=S.searches[+ra.dataset.runs];
-    S.f={...s.f,own:new Set(s.f.own),seller:new Set(s.f.seller),must:new Set(s.f.must),link:new Set(s.f.link)};
-    nav("browse");document.getElementById("q").value=S.f.q||"";document.getElementById("fMin").value=S.f.min||"";
-    document.getElementById("fMax").value=S.f.max||"";["fRegion","fCountry","fType","fBeds"].forEach(i=>
-      document.getElementById(i).value=S.f[i.slice(1).toLowerCase()]||"");
-    document.getElementById("fFac").value=S.f.fac||"0";syncChecks();S.page=1;renderResults();return}
-  const al=t.closest("[data-alert]");if(al){const s=S.searches[+al.dataset.alert];s.alert=!s.alert;
-    toast(s.alert?"Alerts on for that search":"Alerts off");renderPanel();return}
   const ds=t.closest("[data-dels]");if(ds){S.searches.splice(+ds.dataset.dels,1);renderPanel();toast("Search deleted");return}
   const row=t.closest("[data-id]");if(row&&!t.closest("a")&&!t.closest("input")){openDetail(+row.dataset.id);return}
 });
@@ -2075,7 +2047,7 @@ window.__heroCol();
 function priceSanity(){
   const h=$("priceHint");if(!h)return;
   if(S.f.min&&S.f.max&&+S.f.min>+S.f.max){
-    h.textContent="Your minimum is above your maximum — no home can match both.";
+    h.textContent="Your minimum is above your maximum, so no home can match both.";
     h.style.color="var(--crit)";
   }else{h.style.color="";h.textContent=h.dataset.base||""}
 }
@@ -2318,7 +2290,7 @@ window.openDetail=function(id,skipHash){
     const staticPath=pagePath(p);
     if(location.hash!==h)history.pushState({pid:p.id},"",location.pathname+location.search+h);
   }
-  document.title=p.name+" — "+money(p.usd)+" · OnlyBeachfrontHomes";
+  document.title=p.name+", "+money(p.usd)+" · OnlyBeachfrontHomes";
   decorateDrawer(p);
 };
 openDetail=window.openDetail;
@@ -2367,7 +2339,7 @@ function decorateDrawer(p){
     const share=location.href;
     const mail="mailto:?subject="+encodeURIComponent(p.name)+"&body="+encodeURIComponent(
       p.name+"\n"+p.loc+", "+p.country+"\n"+money(p.usd)+"\n\nSource: "+p.url+"\nSeen on "+share);
-    const wa="https://wa.me/?text="+encodeURIComponent(p.name+" — "+money(p.usd)+" — "+share);
+    const wa="https://wa.me/?text="+encodeURIComponent(p.name+", "+money(p.usd)+": "+share);
     const row=document.createElement("div");row.className="dracts";
     row.innerHTML=`
       <a href="${maps}" target="_blank" rel="noopener"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.15em"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg> See the location on a map</a>
@@ -2648,30 +2620,13 @@ document.addEventListener("click",function(e){
   const had=S.fav.has(id);
   had?S.fav.delete(id):S.fav.add(id);
   store.patch({fav:[...S.fav]});
-  toast(had?"Removed from your shortlist":"Saved — kept on this device");
+  toast(had?"Removed from your shortlist":"Saved, kept on this device");
   renderResults();
   if(S.view==="panel")renderPanel();
   document.querySelectorAll("[data-fav2]").forEach(b=>b.textContent=S.fav.has(id)?"★ Saved":"☆ Save");
   syncFavBadge();
 },true);
 
-/* ── 92 · saving a search no longer demands an account ─────────── */
-(function(){
-  const b=$("saveSearch");if(!b)return;
-  b.onclick=()=>{
-    const bits=[S.f.q&&"“"+S.f.q+"”",S.f.country,S.f.region,S.f.type,
-      S.f.max&&"under "+money(+S.f.max),S.f.min&&"over "+money(+S.f.min),
-      S.f.beds&&S.f.beds+"+ beds",S.f.fac&&S.f.fac+"+ facilities",
-      ...[...S.f.own].map(o=>OWN[o][1]),...[...S.f.must]].filter(Boolean);
-    S.searches.push({label:bits.length?bits.join(" · "):"All beachfront homes",
-      count:results().length,alert:!!S.user,
-      f:JSON.parse(JSON.stringify({...S.f,own:[...S.f.own],seller:[...S.f.seller],
-        must:[...S.f.must],link:[...S.f.link]}))});
-    store.patch({searches:S.searches});
-    toast(S.user?"Search saved — alerts on":"Search saved on this device. Sign in to get email alerts.");
-    if(S.view==="panel")renderPanel();
-  };
-})();
 
 /* ── 93 · shortlist counter in the header ──────────────────────── */
 function syncFavBadge(){
@@ -2753,7 +2708,7 @@ window.renderRecent=renderRecent;
 /* ── 100 · say what the exchange rates are ─────────────────────── */
 (function(){
   const c=$("cur");
-  if(c)c.title="Display currency — converted at July 2026 mid-market rates, for comparison only. Sellers quote in the local currency.";
+  if(c)c.title="Display currency, converted at July 2026 mid-market rates, for comparison only. Sellers quote in the local currency.";
 })();
 
 /* ── mobile: an explicit "show results" button in the filter rail ─ */

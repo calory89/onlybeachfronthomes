@@ -270,6 +270,14 @@ for (const p of INVENTORY) {
    be applied to the text that gets embedded too, not only to the array the
    pages are built from. Otherwise the search and the pages would disagree. */
 let dataOut;
+/* The research written after the INVENTORY array (buying costs, the foreign
+   ownership rules, the rejected list) reaches the application as source text,
+   not through the objects the pass above cleaned, so the search page still
+   showed a dozen of our own em dashes that the static pages no longer had.
+   Same rule on the text: a gloss after a closing quote mark takes a colon,
+   any other spaced dash a comma. A lone "—" (an empty table cell) has no
+   spaces round it and stays. Nothing here is a seller's quote. */
+const tailNoDash = t => t.replace(/([”"])\s+—\s+/g, "$1: ").split(" — ").join(", ");
 {
   const head0 = "const INVENTORY = ";
   const i0 = data.indexOf(head0);
@@ -346,7 +354,7 @@ let dataOut;
   };
   console.log(`inventory: ${(invJSON.length / 1024).toFixed(0)} KB in public/inventory.json, ${seed.length} of ${slimmed.length} listings inline`);
   dataOut = data.slice(0, i0 + head0.length) + "[\n" +
-    seed.map(p => JSON.stringify(p)).join(",\n") + "\n];\nconst INVENTORY_META = " + JSON.stringify(META) + ";\nconst TENURE_DEFAULT = " + JSON.stringify(TD) + ";\nconst OWNNOTES = " + JSON.stringify(OWNNOTES) + data.slice(close0 + 1);
+    seed.map(p => JSON.stringify(p)).join(",\n") + "\n];\nconst INVENTORY_META = " + JSON.stringify(META) + ";\nconst TENURE_DEFAULT = " + JSON.stringify(TD) + ";\nconst OWNNOTES = " + JSON.stringify(OWNNOTES) + tailNoDash(data.slice(close0 + 1));
 }
 
 const n = INVENTORY.length;

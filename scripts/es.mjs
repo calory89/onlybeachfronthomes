@@ -1,6 +1,8 @@
 /* La versión en español del índice. No es una traducción automática de la
    versión inglesa: la frase del vendedor se queda en su idioma original,
    porque es la prueba, y todo lo demás está escrito en español. */
+import fs from "node:fs";
+import path from "node:path";
 import { esc, slug, OWN, TYPES, BANDS, bandOf, typeOf, countryPath, listingPath, regionPath, bandPath, typePath, SITE, BRAND, airportsNear } from "./lib.mjs";
 import { layout, breadcrumbLD, COASTS, coastPath, COAST_ES, ppmOf } from "./pages.mjs";
 import { countryAlts, homeAlts } from "./defr.mjs";
@@ -43,7 +45,7 @@ const NAV_ES = [
 const FOOTER_ES = `<footer class="ft"><div class="wrap">
 <div class="ftgrid">
 <div><h2 class="fh">${BRAND}</h2><p class="note">Un índice de inmuebles en primera línea de playa, y solo eso. Cada ficha cita las palabras del propio vendedor que prueban que el mar está delante.</p></div>
-<div><h2 class="fh">Buscar</h2><div><a href="/es/mapa/">Mapa de todas las fichas</a></div><div><a href="/es/paises/">Todos los países</a></div><div><a href="/es/novedades/">Novedades</a></div><div><a href="/es/presupuesto/">Qué entra en mi presupuesto</a></div><div><a href="/es/vigilancia-de-precios/">Vigilancia de precios</a></div><div><a href="/es/indice-primera-linea/">Índice de primera línea</a></div><div><a href="/es/que-se-compra-con-100000-dolares/">Qué se compra con 100.000 $</a></div><div><a href="/es/comprobar-anuncio/">Comprobar un anuncio</a></div><div><a href="/es/tipo/villas/">Villas</a> · <a href="/es/tipo/houses/">Casas</a> · <a href="/es/tipo/apartments/">Apartamentos</a></div><div><a href="/es/mapa-del-sitio/">Todas las páginas</a></div><div><a href="/es/precio/under-100k/">Primera línea por menos de 100.000</a></div><div><a href="/es/tipo/land/">Suelo</a></div></div>
+<div><h2 class="fh">Buscar</h2><div><a href="/es/mapa/">Mapa de todas las fichas</a></div><div><a href="/es/paises/">Todos los países</a></div><div><a href="/es/novedades/">Novedades</a></div><div><a href="/es/presupuesto/">Qué entra en mi presupuesto</a></div><div><a href="/es/vigilancia-de-precios/">Vigilancia de precios</a></div><div><a href="/es/indice-primera-linea/">Índice de primera línea</a></div><div><a href="/es/que-se-compra-con-100000-dolares/">Qué se compra con 100.000 $</a></div><div><a href="/es/comprobar-anuncio/">Comprobar un anuncio</a></div><div><a href="/es/tipo/villas/">Villas</a> · <a href="/es/tipo/casas/">Casas</a> · <a href="/es/tipo/apartamentos/">Apartamentos</a></div><div><a href="/es/mapa-del-sitio/">Todas las páginas</a></div><div><a href="/es/precio/under-100k/">Primera línea por menos de 100.000</a></div><div><a href="/es/tipo/terrenos/">Terrenos</a></div></div>
 <div><h2 class="fh">Antes de comprar</h2><div><a href="/es/como-comprobar-primera-linea/">Compruébelo usted en diez minutos</a></div><div><a href="/es/glosario/">El vocabulario, en 14 idiomas</a></div><div><a href="/es/preguntas-al-agente/">Qué preguntar al agente</a></div><div><a href="/es/costes/">Qué cuesta comprar, por país</a></div><div><a href="/es/propiedad-extranjera/">Qué puede tener un extranjero</a></div><div><a href="/es/roca-o-arena/">Roca o arena</a></div><div><a href="/es/descartes/">Lo que descartamos</a></div><div><a href="/es/metodo/">Cómo comprobamos cada ficha</a></div></div>
 <div><h2 class="fh">En inglés</h2><div><a href="/">The index in English</a></div><div><a href="/es/datos/">Datos abiertos</a></div><div><a href="/press/">Press and data</a></div><div><a href="/submit/">Submit a property</a></div><div><a href="/contact/">Contact</a></div></div>
 </div>
@@ -169,7 +171,7 @@ ${p.down ? `<p><span class="chip">Anuncio del vendedor no encontrado desde el ${
 ${specEs(p)}
 <p class="tp">${usd(p.usd)}${p.local && !/^from/i.test(p.local) && !/^USD/.test(p.local) ? ` <span class="note">${esc(localEs(p.local))}</span>` : ""}</p>
 </div></article>`;
-  const gridEs = l => l.length > 90 ? `<div class="grid">${l.slice().sort((a, b) => a.usd - b.usd).slice(0, 90).map(tileEs).join("")}</div><p class="note">Se muestran las 90 más asequibles de ${l.length}. <a href="/es/">Todas están en el buscador</a>.</p>` : `<div class="grid">${l.map(tileEs).join("")}</div>`;
+  const gridEs = l => l.length > 90 ? `<div class="grid">${l.slice().sort((a, b) => a.usd - b.usd).slice(0, 90).map(tileEs).join("")}</div><p class="note">Se muestran las 90 más asequibles de ${l.length}. <a href="/es/#buscar">Todas están en el buscador</a>.</p>` : `<div class="grid">${l.map(tileEs).join("")}</div>`;
   const shoreEs = p => {
     const t = `${p.evid || ""} ${p.note || ""} ${p.name || ""}`.toLowerCase();
     if (/cliff|rock shore|rocky shore|on the rocks|\brock\b|\bcove\b|roca|acantilado/.test(t) && !/sand|arena|playa/.test(t)) return "roca";
@@ -192,6 +194,93 @@ ${specEs(p)}
   const H = ["/es/", "Inicio"];
 
   /* ── portada ── */
+  /* ── el buscador de la portada española (ronda continua, 23 Nov 16:00) ──
+     /es/ era una página estática: para buscar había que irse a la aplicación
+     inglesa, y la nota de las rejillas largas decía "todas están en el
+     buscador" enlazando a una página sin buscador. Ahora /es/ busca entre todas
+     las fichas. Los datos van aparte, en /es/fichas.json, y solo se piden al
+     usar la caja, así que la página no pesa más para quien no busca.
+     Cada fila: id, nombre, país, lugar, precio en USD, tipo, dirección de la
+     ficha, foto pequeña, dormitorios, m² construidos, sobre plano (1/0),
+     fecha de alta y el nombre inglés (para quien lo busque así). */
+  {
+    const TW = { villas: "villa", houses: "casa", apartments: "piso apartamento", land: "terreno parcela", "resort-units": "complejo" };
+    const rows = inv.slice().sort((a, b) => a.usd - b.usd).map(p => [p.id, p.name_es || p.name, esCountry(p.country), String(p.loc || ""), p.usd,
+      TW[(typeOf(p) || {}).slug] || "", esListingPath(p), p.img ? p.img.replace(/\.webp$/, "@480.webp") : "", p.bd == null ? null : p.bd, p.built || null, p.np ? 1 : 0, p.added || "", p.name_es ? p.name : "", p.flag || ""]);
+    const out = path.join(path.resolve(import.meta.dirname, ".."), "public/es/fichas.json");
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, JSON.stringify(rows));
+  }
+  const esSearch = `<section class="esq" id="buscar" aria-labelledby="esq-h">
+<h2 id="esq-h">Buscar entre las ${inv.length} fichas</h2>
+<form class="esqf" role="search" action="/es/" method="get">
+<div class="esqq"><label for="esq">Lugar, país o tipo</label><input id="esq" name="q" type="search" placeholder="Algarve, Bulgaria, villa…" autocomplete="off" enterkeyhint="search"></div>
+<div><label for="esmax">Precio máximo</label><select id="esmax" name="max"><option value="">Sin límite</option><option value="100000">100.000 USD</option><option value="250000">250.000 USD</option><option value="500000">500.000 USD</option><option value="1000000">1.000.000 USD</option></select></div>
+<div><label for="esord">Orden</label><select id="esord" name="o"><option value="p">Precio, de menor a mayor</option><option value="pd">Precio, de mayor a menor</option><option value="m">Precio por m², más bajo</option><option value="n">Más recientes</option></select></div>
+<div class="esqc"><input type="checkbox" id="esready" name="listas" value="1"><label for="esready">Solo listas para entrar</label></div>
+</form>
+<p id="esqn" class="note" role="status" aria-live="polite">Escriba para buscar. Sin JavaScript, <a href="/es/paises/">vea las fichas país por país</a>.</p>
+<div id="esqr" class="grid"></div>
+<p id="esqm" hidden><button type="button" class="btn ghost" id="esqmb">Ver más</button></p>
+</section>
+<style>
+.esq{margin:26px 0 8px;padding:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.esq h2{margin-top:0}
+.esqf{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.esqf>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.esqf .esqq{flex:1 1 240px}
+.esqf label{font-size:13.5px;font-weight:650}
+.esqf input[type=search],.esqf select{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--sunk2);color:var(--ink);min-width:0;max-width:100%}
+.esqf .esqc{flex-direction:row;align-items:center;gap:8px;padding-bottom:10px}
+.esqf .esqc input{width:20px;height:20px;margin:0}
+#esqr{margin-top:14px}
+#esqr:empty{display:none}
+</style>
+<script>
+(function(){
+  var q=document.getElementById("esq"),mx=document.getElementById("esmax"),od=document.getElementById("esord"),rd=document.getElementById("esready"),
+      n=document.getElementById("esqn"),r=document.getElementById("esqr"),more=document.getElementById("esqm"),mb=document.getElementById("esqmb");
+  if(!q||!window.fetch)return;
+  var D=null,loading=null,shown=24,t=null,last="";
+  var norm=function(s){return String(s||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase()};
+  var fmt=function(v){return Number(v).toLocaleString("es-ES")+" USD"};
+  var e=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+  function load(){if(D)return Promise.resolve(D);if(loading)return loading;
+    n.textContent="Cargando las fichas…";
+    loading=fetch("/es/fichas.json").then(function(x){if(!x.ok)throw 0;return x.json()}).then(function(d){
+      D=d.map(function(a){return {id:a[0],n:a[1],c:a[2],l:a[3],u:a[4],t:a[5],h:a[6],g:a[7],bd:a[8],m:a[9],np:a[10],ad:a[11],en:a[12],f:a[13],hay:norm([a[1],a[2],a[3],a[5],a[12]].join(" "))}});return D})
+      .catch(function(){loading=null;n.innerHTML='No se han podido cargar las fichas. <a href="/es/paises/">Vea las fichas país por país</a>.';throw 0});
+    return loading}
+  function card(p){
+    var s=[];if(p.bd===0)s.push("Estudio");else if(p.bd>0)s.push(p.bd+(p.bd===1?" dormitorio":" dormitorios"));if(p.m)s.push(p.m+" m²");
+    var ov=[];if(p.m)ov.push('<span class="ov">'+Math.round(p.u/p.m).toLocaleString("es-ES")+' USD/m²</span>');if(p.np)ov.push('<span class="ov ovw">Sobre plano u obra nueva</span>');
+    return '<article class="tile"><a href="'+e(p.h)+'" tabindex="-1" aria-hidden="true">'+(p.g?'<img src="/'+e(p.g)+'" alt="" width="380" height="253" loading="lazy" decoding="async">':"")+(ov.length?'<span class="ovs">'+ov.join("")+"</span>":"")+'</a><div class="tb"><h3 class="tn"><a href="'+e(p.h)+'">'+e(p.n)+'</a></h3><p class="tl">'+e(p.f)+" "+e(p.l)+", "+e(p.c)+'</p>'+(s.length?'<p class="ts">'+s.join(" · ")+"</p>":"")+'<p class="tp">'+fmt(p.u)+"</p></div></article>"}
+  function run(push){
+    var words=norm(q.value).split(/\\s+/).filter(Boolean),max=+mx.value||0,o=od.value,ready=rd.checked;
+    var key=words.join(" ")+"|"+max+"|"+o+"|"+ready;
+    if(!words.length&&!max&&!ready&&o==="p"){r.innerHTML="";more.hidden=true;n.textContent="Escriba para buscar entre las "+${inv.length}+" fichas.";last="";if(push)sync();return}
+    load().then(function(d){
+      var l=d.filter(function(p){if(max&&p.u>max)return false;if(ready&&p.np)return false;for(var i=0;i<words.length;i++)if(p.hay.indexOf(words[i])<0)return false;return true});
+      if(o==="pd")l.sort(function(a,b){return b.u-a.u});else if(o==="m")l.sort(function(a,b){return (a.m?a.u/a.m:1e12)-(b.m?b.u/b.m:1e12)});else if(o==="n")l.sort(function(a,b){return a.ad<b.ad?1:a.ad>b.ad?-1:0});
+      if(key!==last)shown=24;last=key;
+      r.innerHTML=l.slice(0,shown).map(card).join("");
+      more.hidden=l.length<=shown;
+      n.textContent=l.length?(l.length===1?"1 ficha":l.length+" fichas")+(l.length>shown?", se muestran "+shown:""):"Ninguna ficha coincide. Pruebe con menos palabras o sin límite de precio.";
+      if(push)sync();
+      if(window.gtag&&words.length)clearTimeout(run.g),run.g=setTimeout(function(){gtag("event","es_search",{q:words.join(" ").slice(0,60),n:l.length})},1500);
+    }).catch(function(){})}
+  function sync(){try{var u=new URLSearchParams();if(q.value.trim())u.set("q",q.value.trim());if(mx.value)u.set("max",mx.value);if(od.value!=="p")u.set("o",od.value);if(rd.checked)u.set("listas","1");var s=u.toString();history.replaceState(null,"",location.pathname+(s?"?"+s:"")+"#buscar")}catch(x){}}
+  q.form.addEventListener("submit",function(ev){ev.preventDefault();run(true)});
+  q.addEventListener("input",function(){clearTimeout(t);t=setTimeout(function(){run(true)},180)});
+  q.addEventListener("focus",function(){load().catch(function(){})},{once:true});
+  [mx,od,rd].forEach(function(x){x.addEventListener("change",function(){run(true)})});
+  mb.addEventListener("click",function(){shown+=24;run(false)});
+  var p=new URLSearchParams(location.search);
+  if(p.get("q"))q.value=p.get("q");if(p.get("max"))mx.value=p.get("max");if(p.get("o"))od.value=p.get("o");if(p.get("listas"))rd.checked=true;
+  if(p.get("q")||p.get("max")||p.get("listas")||(p.get("o")&&p.get("o")!=="p"))run(false);
+  else n.textContent="Escriba para buscar entre las ${inv.length} fichas.";
+})();
+</script>`;
   page("/es/", {
     title: `Casas en primera línea de playa en venta: ${inv.length} fichas en ${countries.length} países`,
     desc: `Un índice de inmuebles en primera línea de playa y solo eso. ${inv.length} fichas en ${countries.length} países desde ${usd(cheapest)}, cada una con la frase del vendedor que prueba que el mar está delante.`,
@@ -199,6 +288,7 @@ ${specEs(p)}
     body: `<h1>Primera línea de playa, y solo eso</h1>
 <p class="lead">${inv.length} inmuebles en ${countries.length} países, desde ${usd(cheapest)}. De cada uno publicamos la frase del propio vendedor que dice que el inmueble está sobre la playa, qué puede tener legalmente un extranjero y cuánto cuesta cerrar la compra. Lo que no publicamos es nada que esté "a cinco minutos de la playa".</p>
 <p><a class="btn" href="/es/paises/">Ver los ${countries.length} países</a> <a class="btn ghost" href="/es/mapa/">Abrir el mapa</a> <a class="btn ghost" href="/">Use the full search in English</a></p>
+${esSearch}
 
 <h2>Por qué esto existe</h2>
 <p>Busque "primera línea de playa" y le saldrán decenas de miles de resultados que no están en la playa. La palabra la ha gastado el sector: los portales la aplican como etiqueta automática y las agencias la estiran hasta significar "cerca del mar". No había ningún índice que se comprometiera con una definición y mostrara su prueba. Este es ese índice.</p>
@@ -221,7 +311,7 @@ ${regions.map(r => {
       return `<tr><td><a href="${esRegionPath(r)}">${esc(esRegion(r))}</a></td><td>${l.length}</td><td>${new Set(l.map(p => p.country)).size}</td><td>${usd(Math.min(...l.map(p => p.usd)))}</td></tr>`;
     }).join("")}
 </tbody></table></div>
-<p class="note" style="margin-top:20px">La búsqueda con filtros, el panel de favoritos y las alertas están en la versión inglesa, que es la aplicación completa. Esta sección en español cubre lo que hay que leer antes de comprar y el inventario entero país por país.</p>`,
+<p class="note" style="margin-top:20px">Arriba puede buscar entre todas las fichas. La lista de favoritos, el comparador y las búsquedas guardadas están en la versión inglesa, que es la aplicación completa. Esta sección en español cubre lo que hay que leer antes de comprar y el inventario entero país por país.</p>`,
   });
 
   /* ── índice de países ── */

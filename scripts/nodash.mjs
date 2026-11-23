@@ -46,7 +46,6 @@ export const NO_DASH = [
   ["get more views — buyers filter on this", "get more views. Buyers filter on this"],
   ["in your panel either way — and if it's rejected", "in your panel either way, and if it's rejected"],
   ["what is being sold — freehold, leasehold", "what is being sold: freehold, leasehold"],
-  ["matching it appears — which, in the", "matching it appears, which, in the"],
   ["in the browser tab — no account is created", "in the browser tab. No account is created"],
   ["You are offline — photos and source links", "You are offline. Photos and source links"],
   ["to non-residents at all — check before you count", "to non-residents at all. Check before you count"],

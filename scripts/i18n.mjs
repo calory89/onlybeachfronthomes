@@ -15,7 +15,12 @@ export const esRegion = r => ES.regions[r] || r;
 export const esCountryPath = c => `/es/pais/${slug(esCountry(c))}/`;
 export const esRegionPath = r => `/es/region/${slug(esRegion(r))}/`;
 export const esBandPath = b => `/es/precio/${b.slug}/`;
-export const esTypePath = t => `/es/tipo/${t.slug}/`;
+/* The Spanish type pages went out under the English slug (/es/tipo/houses/)
+   until 23 Nov 2026. They take the Spanish word now, the same one the
+   per-country subpages already use, and scripts/redirects.mjs answers the old
+   addresses with a 301. */
+export const ES_TYPE_SLUG = { villas: "villas", houses: "casas", apartments: "apartamentos", land: "terrenos", "resort-units": "en-complejos" };
+export const esTypePath = t => `/es/tipo/${ES_TYPE_SLUG[t.slug] || t.slug}/`;
 export const esListingPath = p => `/es/casa/${slug(esCountry(p.country))}/${slug(p.name)}-${p.id}/`;
 
 /* the written pages that exist in both languages */

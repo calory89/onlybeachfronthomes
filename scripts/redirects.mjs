@@ -16,7 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { slug, listingPath, countryPath, TYPES, typeOf } from "./lib.mjs";
-import { esCountry } from "./i18n.mjs";
+import { esCountry, ES_TYPE_SLUG } from "./i18n.mjs";
 
 /* The slug rule as it stood before the letters that NFD does not decompose
    were folded by hand: ł, đ, ø, ß, ș and ț survived the accent strip and were
@@ -92,6 +92,15 @@ export function generateRedirects(ctx) {
     for (const t of TYPES) {
       if (all.length >= 3 && all.every(p => typeOf(p)?.slug === t.slug)) { add(`${countryPath(c)}${t.slug}/`, countryPath(c)); wholeType++; }
     }
+  }
+
+  /* 5. the Spanish type pages, published under the English slug until
+        23 Nov 2026 (/es/tipo/houses/), now under the Spanish word. */
+  for (const t of TYPES) {
+    const es = ES_TYPE_SLUG[t.slug];
+    /* only where the Spanish page is built (es.mjs needs two listings) */
+    const built = INVENTORY.filter(p => typeOf(p)?.slug === t.slug).length >= 2;
+    if (es && es !== t.slug && built) add(`/es/tipo/${t.slug}/`, `/es/tipo/${es}/`);
   }
 
   const out = [

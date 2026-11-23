@@ -112,6 +112,11 @@ else {
     inv.forEach(p => { const c = C[p.id] || C[String(p.id)]; if (c) (byC[p.country] = byC[p.country] || []).push([p, c]); });
     const med = a => a.slice().sort((x, y) => x - y)[Math.floor((a.length - 1) / 2)];
     const far = [];
+    /* Pins someone has opened and found right, with the reason, so the warning
+       stays useful for the next one instead of repeating a settled case. */
+    const PIN_READ = {
+      154: "Kuala Penyu is in Sabah, on Borneo; the pin is the town the seller names (5.44 N, 115.49 E), and the other Malaysian listings are on the peninsula",
+    };
     const apart = (a, b) => Math.hypot((a.lat - b.lat) * 111,
       (((a.lon - b.lon + 540) % 360) - 180) * 111 * Math.cos(a.lat * Math.PI / 180));
     for (const [k, l] of Object.entries(byC)) {
@@ -129,7 +134,7 @@ else {
       const typical = med(nn.map(x => x[1]).filter(Number.isFinite)) || 0;
       const limit = Math.max(800, typical * 25);
       nn.forEach(([p, nearest]) => {
-        if (nearest > limit) far.push(`${p.id} (${k}, ${Math.round(nearest)} km from the nearest other listing there, where the usual gap is ${Math.round(typical)} km)`);
+        if (nearest > limit && !PIN_READ[p.id]) far.push(`${p.id} (${k}, ${Math.round(nearest)} km from the nearest other listing there, where the usual gap is ${Math.round(typical)} km)`);
       });
       l.forEach(([p, c]) => { if (Math.abs(c.lat) < 0.01 && Math.abs(c.lon) < 0.01) far.push(`${p.id} at 0,0`); });
     }
