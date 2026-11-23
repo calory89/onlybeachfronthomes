@@ -16,7 +16,7 @@ that passed the beachfront test in that same country, and each record carries
 both its own figure and the bar it was measured against, so a reader can
 disagree with us using our own numbers.
 """
-import json, sys, re, statistics, argparse, datetime
+import json, sys, re, os, glob, statistics, argparse, datetime
 
 EURUSD = 1.095  # mid-market rate, 21 November 2026, the rate the index already uses
 
@@ -342,6 +342,15 @@ def quote_of(r):
     # before it ended in one: "350.000 € Apartamento T2 em frente à praia"
     # reads as a typo on a published page. Drop the fragment, keep the words.
     ev = re.sub(r"^[\d\s.,]{1,12}(?:€|\$|zł|lei|лв\.?|EUR|USD|PLN|RON)\s*", "", ev).strip()
+    # Three ways a quote starts in the wrong place, all of them from the
+    # sentence before it rather than from the seller's carelessness:
+    # an HTML attribute that survived the text extraction, the word the portal
+    # prints above every description, and the tail of a measurement -
+    # "...кв.м на първа линия" cut after the м.
+    ev = re.sub(r'^[^>]{0,160}?(?:data-testid|class)="[^"]*"[^>]{0,80}>\s*', "", ev)
+    ev = re.sub(r"^(?:Описание|Description|Descri[cç][aã]o|Descriere|Opis)\b[\s:.-]*", "", ev)
+    ev = re.sub(r"^(?:м|m|кв|mp|m2|м²)\b[\s.,]*", "", ev)
+    ev = ev.strip()
     # An advert's sunshine and sparkle emoji belong to the advert, not to an
     # index of evidence. The flags on this site are set by the index itself.
     ev = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u2B00-\u2BFF]", "", ev)
@@ -354,17 +363,46 @@ def quote_of(r):
     return "“" + ev + "”"
 
 
-def build(rows, start_id, bars):
+def build(rows, start_id, bars, out_path=""):
     out = []
     nid = start_id
     # Two agencies often carry the same flat. Same country, same town, same
     # price and the same floor area is the same home twice, so it is listed once.
+    # What the index already holds, so a re-advertised home is not published a
+    # second time under a new id. An agency reposts a house that has not sold
+    # and the new advert has a new address, so the URL alone does not catch it:
+    # one Balchik house came back with a slightly different headline and the
+    # same price and floor area, and only the duplicate-title check in the
+    # build stopped it going live.
     seen_home = set()
+    already = set()
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    mine = os.path.abspath(out_path) if out_path else ""
+    for f in sorted(glob.glob(os.path.join(here, "data", "additions*.json"))
+                    + [os.path.join(here, "data", x) for x in
+                       ("held-back.json", "retired.json", "rejections.json", "above-the-bar.json")]):
+        if os.path.abspath(f) == mine or not os.path.exists(f):
+            continue
+        try:
+            for x in json.load(open(f, encoding="utf8")):
+                if not isinstance(x, dict):
+                    continue
+                if isinstance(x.get("url"), str):
+                    already.add(("url", x["url"].split("?")[0]))
+                if x.get("country") and x.get("usd") and x.get("built"):
+                    already.add(("home", x["country"], int(x["usd"]), round(float(x["built"]))))
+        except Exception as e:
+            sys.stderr.write(f"could not read {f}: {e}\n")
+    if already:
+        sys.stderr.write(f"the index already holds {len(already)} url(s) and price/area pairs\n")
     for r in rows:
         blurb = f"{r.get('title','')} {r.get('ad_title','')}"
         if NOT_A_HOME.search(blurb):
             continue
         fp = (r["country"], (r.get("town_latin") or ""), int(r["price"]), round(float(r["area"])))
+        if ("url", str(r.get("url") or "").split("?")[0]) in already:
+            sys.stderr.write(f"{r.get('id')}: this advert is already in the index\n")
+            continue
         if fp in seen_home:
             continue
         seen_home.add(fp)
@@ -378,6 +416,14 @@ def build(rows, start_id, bars):
             continue
         rate = RATES[cur]
         usd = round(price * rate)
+        # The same home, re-advertised. An agency reposts what has not sold and
+        # the new advert has a new address, so the URL does not catch it; the
+        # price and the floor area do. One Balchik house came back this way and
+        # only the duplicate-title check in the build stopped it going live.
+        if area and ("home", r["country"], usd, round(area)) in already:
+            sys.stderr.write(f"{r.get('id')}: the index already holds a {r['country']} listing "
+                             f"at ${usd:,} of {round(area)} m2, so this is the same home again\n")
+            continue
         ppm = round(usd / area) if area else None
         bar = bars[r["country"]]["bar_usd"]
         front = front_phrase(f"{r.get('title','')} {r.get('evid','')} {r.get('desc','')}")
@@ -601,7 +647,7 @@ def main():
     sys.stderr.write(f"{len(rows)} verified, {len(keep)} below their country's bar\n")
 
 
-    recs = build(keep, a.start_id, bars)
+    recs = build(keep, a.start_id, bars, a.out)
     json.dump(recs, open(a.out, "w", encoding="utf8"), ensure_ascii=False, indent=1)
     sys.stderr.write(f"wrote {len(recs)} records to {a.out}\n")
 

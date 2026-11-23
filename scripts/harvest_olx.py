@@ -62,7 +62,7 @@ PL_DISQUAL = re.compile(
     # a front row however warmly the rest of the advert reads.
     r"|\b\d+(?:[.,]\d+)?\s*km\b"
     r"|oddalon\w*\s+o\s+\d"
-    r"|\b\d+\s*(?:min|minut\w*)\s*(?:do|od|spacer\w*|pieszo)"
+    r"|(?:\b\d+|kilka)\s*(?:min|minut\w*)[^.]{0,26}?(?:plaż\w*|plaz\w*|morz\w*)|(?:plaż\w*|plaz\w*|morz\w*)[^.]{0,26}?(?:\b\d+|kilka)\s*(?:min|minut\w*)"
     r"|druga linia|drugiej linii"
     r"|blisko (?:plaż\w*|morz\w*)|w pobliżu (?:plaż\w*|morz\w*)"
     r"|kilka minut|spacerem do)", re.I)
@@ -113,7 +113,7 @@ RO_DISQUAL = re.compile(
     # "langa intrarea pe plaja" is next to the way onto the beach, which is a
     # claim about a path and not about where the building stands.
     r"|l[âa]ng[ăa]\s+(?:intrarea|intrare|accesul|acces)\b"
-    r"|\b\d+\s*minut\w*"
+    r"|(?:\b\d+|c[âa]teva|cativa)\s*minut\w*[^.]{0,26}?(?:plaj\w*|mare\b)|(?:plaj\w*|mare\b)[^.]{0,26}?(?:\b\d+|c[âa]teva|cativa)\s*minut\w*"
     r"|a doua linie|linia a doua"
     r"|aproape de (?:plaj\w*|mare)|in apropiere de (?:plaj\w*|mare)"
     r"|la câțiva pași|cativa pasi)", re.I)
@@ -215,7 +215,7 @@ BG_BOUNDARY = re.compile(
 
 BG_DISQUAL = re.compile(
     r"(\b\d{2,4}\s*(?:м|метра|m|metres?)\s*(?:от|до|from|to)\s*(?:плаж|море|beach|sea)"
-    r"|\b\d+\s*(?:мин|минути|min|minutes)"
+    r"|(?:\b\d+|няколко)\s*(?:мин|минути|min|minutes)[^.]{0,26}?(?:плаж|море|beach|sea)|(?:плаж|море|beach|sea)[^.]{0,26}?(?:\b\d+|няколко)\s*(?:мин|минути|min|minutes)"
     r"|втора линия|second line|walking distance|близо до плажа)", re.I)
 
 BG_DWELLING = re.compile(
