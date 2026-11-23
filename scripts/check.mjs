@@ -65,17 +65,37 @@ else {
   const dash = inv.filter(p => p.id >= 300 && /—/.test(p.name + p.loc + (p.note || "")));
   if (dash.length) fail.push(`${dash.length} new listing(s) with an em dash in the copy: ${dash.slice(0, 3).map(p => p.id).join(", ")}`);
   /* a pin far from every other pin of its country is usually a portal that
-     put the listing at a province centroid or in the wrong country */
+     put the listing at a province centroid or in the wrong country.
+     Measured against the nearest other listing in the same country, not
+     against the country's middle: an Azores flat is 1,600 km from the middle
+     of Portugal and 300 metres from the next Azores flat, and it was the
+     middle that made it look wrong. That is also why this no longer needs a
+     list of countries to skip. */
   try {
     const C = JSON.parse(fs.readFileSync(path.join(root, "src/coords.json"), "utf8")).byId || {};
     const byC = {};
     inv.forEach(p => { const c = C[p.id] || C[String(p.id)]; if (c) (byC[p.country] = byC[p.country] || []).push([p, c]); });
     const med = a => a.slice().sort((x, y) => x - y)[Math.floor((a.length - 1) / 2)];
     const far = [];
+    const apart = (a, b) => Math.hypot((a.lat - b.lat) * 111,
+      (((a.lon - b.lon + 540) % 360) - 180) * 111 * Math.cos(a.lat * Math.PI / 180));
     for (const [k, l] of Object.entries(byC)) {
-      if (l.length < 3 || /United States|Australia|Indonesia|Brazil|France|Philippines|Malaysia/.test(k)) continue;
-      const la = med(l.map(x => x[1].lat)), lo = med(l.map(x => x[1].lon));
-      l.forEach(([p, c]) => { const d = Math.hypot((c.lat - la) * 111, (((c.lon - lo + 540) % 360) - 180) * 111 * Math.cos(la * Math.PI / 180)); if (d > 1500) far.push(`${p.id} (${k}, ${Math.round(d)} km)`); });
+      if (l.length < 3) continue;
+      /* and measured against how spread out that country's listings already
+         are. Australia has four, over a coast 35,000 km long, and every one of
+         them is a thousand kilometres from the next: that is Australia, not a
+         mistake. A country whose listings sit two kilometres apart has a
+         problem when one of them is eight hundred. */
+      const nn = l.map(([p, c]) => {
+        let nearest = Infinity;
+        l.forEach(([q, d]) => { if (q.id !== p.id) nearest = Math.min(nearest, apart(c, d)) });
+        return [p, nearest];
+      });
+      const typical = med(nn.map(x => x[1]).filter(Number.isFinite)) || 0;
+      const limit = Math.max(800, typical * 25);
+      nn.forEach(([p, nearest]) => {
+        if (nearest > limit) far.push(`${p.id} (${k}, ${Math.round(nearest)} km from the nearest other listing there, where the usual gap is ${Math.round(typical)} km)`);
+      });
       l.forEach(([p, c]) => { if (Math.abs(c.lat) < 0.01 && Math.abs(c.lon) < 0.01) far.push(`${p.id} at 0,0`); });
     }
     if (far.length) warn.push(`pins far from the rest of their country: ${far.slice(0, 6).join(", ")}`);

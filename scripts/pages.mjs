@@ -89,6 +89,8 @@ function layout({ title, desc, canonical, body, jsonld = [], crumbs = [], image,
      future): titles fit in 60, descriptions sit between 70 and 160, every
      indexable page carries JSON-LD (a WebPage at least) and a BreadcrumbList
      when it has crumbs, and og:locale follows the page language. */
+  /* What a street is called, in the languages this index publishes in. */
+  const STREET = /^(rua|avenida|avinguda|alameda|travessa|pra[c\u00e7]eta|largo|estrada|calle|carrer|paseo|plaza|avenue|street|road|via|viale|piazza|corso|strada|soseaua|bulevardul|str\.|bd\.|aleja|ulica|ul\.)\b/i;
   const serpTitle = (() => {
     let t = title.length > 60 && title.endsWith(SUFFIX) ? title.slice(0, -SUFFIX.length) : title;
     if (t.length <= 60) return t;
@@ -101,6 +103,48 @@ function layout({ title, desc, canonical, body, jsonld = [], crumbs = [], image,
     /* Past this point a title is not cut: cutting turned distinct listings
        into identical titles (same building, same street). Google shows the
        first ~60 characters, so names are written with the distinctive part first. */
+    /* Last resort, and the one that matters for a listing: the title reads
+       "name, place, street, $price" and the figure at the end is the part a
+       searcher is looking for. Google shows about sixty characters, so the
+       figure was the first thing it cut. Keep the start of the name and the
+       figure, and drop the middle of it. */
+    if (t.length > 60) {
+      const parts = t.split(", ");
+      /* The part before the figure is the one that tells two listings apart:
+         "Navodari (56 m2)" against "Navodari (54 m2)". Dropping it to make
+         room gave two different homes the same title, which the duplicate
+         check refused, and rightly. So the middle goes and the ends stay. */
+      if (parts.length > 3) {
+        const out = [parts[0], parts[parts.length - 2], parts[parts.length - 1]].join(", ");
+        if (out.length < t.length) t = out;
+      } else if (parts.length === 3 && STREET.test(parts[1])) {
+        /* three parts, and the middle one is a street: "4-bedroom maisonette
+           on the first line, Rua Simplicio dos Passos Gouveia, Sao Martinho:
+           1.697.250 USD". The street is in the h1, the breadcrumb and the
+           URL; what a reader scanning results needs is the town and the
+           figure. The test matters: where the middle is "Navodari (60 m2)" it
+           is the only thing telling that listing from the one next door, and
+           dropping it gave two of them the same title. */
+        const out = [parts[0], parts[2]].join(", ");
+        if (out.length < t.length) t = out;
+      }
+      /* Still too long, and the long part is the description at the front:
+         "Apartamento esquinero de 2 dormitorios en planta 19, comunidad Bahia
+         en primera linea, Nueva Gorgona: 325.000 USD". Shorten the front, word
+         by word, and keep the place and the figure, which are both what the
+         reader is looking for and what tells two listings apart. */
+      const again = t.split(", ");
+      if (t.length > 66 && again.length > 1) {
+        const rest = ", " + again.slice(1).join(", ");
+        let head = again[0];
+        while (head.length > 24 && (head.length + rest.length) > 66) {
+          const cut = head.replace(/\s+\S+$/, "");
+          if (cut === head) break;
+          head = cut;
+        }
+        if (head.length >= 24 && head.length < again[0].length) t = head + rest;
+      }
+    }
     return t;
   })();
   const serpDesc = (() => {
