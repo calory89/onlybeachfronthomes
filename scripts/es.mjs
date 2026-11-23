@@ -47,6 +47,7 @@ export function generateEs(ctx) {
 <div class="tb">
 <h3 class="tn"><a href="${esListingPath(p)}">${esc(p.name_es || p.name)}</a></h3>
 <p class="tl">${p.flag} ${esc(p.loc)}</p>
+${p.down ? `<p><span class="chip">Anuncio del vendedor no encontrado desde el ${esc(p.down)}</span></p>` : ""}
 <p class="tp">${usd(p.usd)}</p>
 </div></article>`;
   const gridEs = l => l.length > 90 ? `<div class="grid">${l.slice().sort((a, b) => a.usd - b.usd).slice(0, 90).map(tileEs).join("")}</div><p class="note">Se muestran las 90 más asequibles de ${l.length}. <a href="/es/">Todas están en el buscador</a>.</p>` : `<div class="grid">${l.map(tileEs).join("")}</div>`;

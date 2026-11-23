@@ -59,13 +59,25 @@ function layout({ title, desc, canonical, body, jsonld = [], crumbs = [], image,
   const alternates = alt.length
     ? alt.map(a => `<link rel="alternate" hreflang="${a.lang}" href="${esc(SITE + a.href)}">`).join("\n") + "\n"
     : "";
+  /* Google shows about 60 characters of a title and 155 to 160 of a
+     description. 622 titles and 641 descriptions ran past that on 23 November,
+     so the brand suffix gives way first, and a long description is cut at a
+     word, never in the middle of one. Social cards keep the full text. */
+  const SUFFIX = " | " + BRAND;
+  const serpTitle = title.length > 62 && title.endsWith(SUFFIX) ? title.slice(0, -SUFFIX.length) : title;
+  const serpDesc = (() => {
+    if (!desc || desc.length <= 160) return desc;
+    const head = desc.slice(0, 158), stop = head.lastIndexOf(". ");
+    if (stop >= 100) return head.slice(0, stop + 1);
+    return head.slice(0, 157).replace(/[\s,;:.\u2013-]+\S*$/, "").replace(/[\s,;:]+$/, "") + "\u2026";
+  })();
   return `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title>
-<meta name="description" content="${esc(desc)}">
+<title>${esc(serpTitle)}</title>
+<meta name="description" content="${esc(serpDesc)}">
 <link rel="canonical" href="${esc(SITE + canonical)}">
 ${alternates}
 ${noindex ? '<meta name="robots" content="noindex,follow">\n' : '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">\n'}<meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
@@ -118,6 +130,8 @@ ${STAMP ? `<p class="note" style="margin-top:22px">${STAMP}</p>` : ""}
 <script>
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 gtag('js',new Date());gtag('config','G-FJKJE77K4V');
+/* Cloudflare Zaraz adds a second Clarity tag (wqn50nb6kp) after ours. Without this, Clarity's own duplicate guard misses it and throws "reading 'unshift'" on every page. This keeps the loaded flag when clarity.js swaps its function, so the second tag stands down as Clarity intends. */
+(function(w){var f;try{Object.defineProperty(w,'clarity',{configurable:true,get:function(){return f},set:function(n){if(typeof n=='function'&&f&&(f.t||f.v)&&!n.t&&!n.v){n.t=1}f=n}})}catch(e){}})(window);
 (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","z4eqcmaic7");
 /* Which listing sends someone to a seller, and which page makes them ask us a
    question. Without these two events there is no way to tell which of the 165
@@ -199,15 +213,16 @@ const tile = p => `<article class="tile" data-usd="${p.usd}" data-type="${esc((t
 ${(Date.now() - Date.parse(p.added || "2000-01-01")) < 14 * 864e5 ? '<span class="badge-new">New</span>' : ""}
 <h3 class="tn"><a href="${listingPath(p)}">${esc(p.name)}</a></h3>
 ${p.featured ? '<p><span class="chip warn">Featured placement, paid for</span></p>' : ""}
+${p.down ? `<p><span class="chip">Seller's advert down since ${esc(p.down)}</span></p>` : ""}
 <p class="tl">${p.flag} ${esc(p.loc)}</p>
 <p class="tp">${money(p.usd)}${p.local && !/^from/i.test(p.local) ? ` <span class="note">${esc(p.local)}</span>` : ""}</p>
 </div></article>`;
 
 /* Index pages cap at 90 tiles so none passes the 160 KB page budget as the
    inventory grows; the full set is one click away in the search. */
-const grid = list => list.length > 90
+const grid = list0 => { const list = list0.slice().sort((a, b) => (a.down ? 1 : 0) - (b.down ? 1 : 0)); return list.length > 90
   ? `<div class="grid">${list.slice().sort((a, b) => a.usd - b.usd).slice(0, 90).map(tile).join("")}</div><p class="note">Showing the 90 most affordable of ${list.length}. <a href="/">All of them are in the search</a>, with every filter.</p>`
-  : `<div class="grid">${list.map(tile).join("")}</div>`;
+  : `<div class="grid">${list.map(tile).join("")}</div>`; };
 
 function costBlock(country, COSTS) {
   const c = COSTS[country];
@@ -289,7 +304,7 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
   X-Frame-Options: SAMEORIGIN
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self' https:; upgrade-insecure-requests
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.clarity.ms https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.clarity.ms https://api.indexnow.org; font-src 'self' data:; frame-src https://www.google.com
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.clarity.ms https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.clarity.ms https://api.indexnow.org; font-src 'self' data:; frame-src https://www.google.com
 /img/*
   Cache-Control: public, max-age=2592000
 /site.css
@@ -489,7 +504,7 @@ ${similar.length ? `<div class="noprint"><h2>Similar</h2>${grid(similar)}</div>`
           ...(coordOf(p) ? { geo: { "@type": "GeoCoordinates", latitude: coordOf(p).lat, longitude: coordOf(p).lon } } : {}),
           ...(p.built ? { floorSize: { "@type": "QuantitativeValue", value: p.built, unitCode: "MTK" } } : {}),
           ...(p.bd ? { numberOfRooms: p.bd } : {}),
-          offers: { "@type": "Offer", price: p.usd, priceCurrency: "USD", availability: "https://schema.org/InStock", url: p.url, priceValidUntil: today, seller: { "@type": "Organization", name: p.seller || p.src } },
+          offers: { "@type": "Offer", price: p.usd, priceCurrency: "USD", availability: p.down ? "https://schema.org/Discontinued" : "https://schema.org/InStock", url: p.url, ...(p.down ? {} : { priceValidUntil: today }), seller: { "@type": "Organization", name: p.seller || p.src } },
         },
         {
           "@context": "https://schema.org", "@type": "RealEstateListing",
@@ -546,6 +561,7 @@ ${(() => {
 <div><div class="k">Cheapest</div><div class="v">${money(v[0])}</div></div>
 <div><div class="k">Median</div><div class="v">${money(mid)}</div><div class="s">half are below this</div></div>
 ${m2.length >= 3 ? `<div><div class="k">Median per m² built</div><div class="v">${money(Math.round(m2[Math.floor((m2.length - 1) / 2)]))}</div><div class="s">across ${m2.length} with a stated size</div></div>` : ""}
+<div><div class="k">Ready to move in</div><div class="v">${list.filter(p => !p.np).length} of ${list.length}</div><div class="s">${(() => { const d = list.filter(p => p.down).length; const n = list.filter(p => p.np).length; return [n ? `${n} off-plan or new build` : "none sold off-plan", d ? `${d} advert${d === 1 ? "" : "s"} gone on the last daily check` : ""].filter(Boolean).join(", "); })()}</div></div>
 <div><div class="k">Newest here</div><div class="v" style="font-size:15px"><a href="${listingPath(newest)}">${esc(newest.name.length > 48 ? newest.name.slice(0, 46) + "…" : newest.name)}</a></div><div class="s">added ${esc(newest.added || "")}</div></div>
 </div>`;
 })()}

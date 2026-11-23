@@ -122,6 +122,8 @@ export function generateExtras(ctx) {
       lon: COORDS.byId[p.id] ? COORDS.byId[p.id].lon : null,
       coordinate_precision: COORDS.byId[p.id] ? "locality, not plot" : null,
       added: p.added, caveat: p.note || null,
+      seller_advert: p.down ? "not found on " + p.down : "live or not yet checked",
+      ready_to_move_in: !p.np,
     })),
   }, null, 1));
 

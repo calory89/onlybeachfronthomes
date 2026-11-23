@@ -116,6 +116,19 @@ if (NEW_REJECTIONS.length) {
   for (const r of REJECTED) { if (r.why) r.why = nodash(r.why); if (r.price) r.price = nodash(r.price) }
 }
 
+/* A seller's advert that our daily check found gone (404/410) stays in the
+   index with its page, because the record is still useful, but the search has
+   to say so and stop showing it first. The date is the day the check missed it. */
+for (const p of INVENTORY) {
+  const lc = (LINK.results || {})[p.id];
+  if (lc && (lc.state === "gone" || lc.state === "error")) p.down = lc.at; else delete p.down;
+  /* Off-plan, still being built, sold as a shell or as a new development from a
+     starting price: the search can then offer "ready to move in only". Read
+     from the type and the caveat, both of which quote what the seller says. */
+  if (/under construction|completion|new development|new build|shell|semi-finished/i.test(p.type || "")
+    || /^off-plan|^under construction|sold off plan|delivery scheduled|delivery date/i.test(p.note || "")) p.np = 1; else delete p.np;
+}
+
 /* The application ships the inventory as a literal, so every edit above has to
    be applied to the text that gets embedded too, not only to the array the
    pages are built from. Otherwise the search and the pages would disagree. */

@@ -246,6 +246,9 @@ html[data-theme="dark"] .t-cond{color:#fac74f}
 html[data-theme="dark"] .t-struct{color:#f0a483}
 .t-pend{background:rgba(250,178,25,.16);color:#7a5200;border-color:rgba(250,178,25,.5)}
 html[data-theme="dark"] .t-pend{color:#fac74f}
+.t-down{background:rgba(120,120,120,.14);color:#4a4a4a;border-color:rgba(120,120,120,.45)}
+html[data-theme="dark"] .t-down{color:#d0d0d0}
+.lc:has(.t-down) .tile img.tp{filter:grayscale(.6) opacity(.85)}
 .t-plain{background:var(--sunk);color:var(--ink2);border-color:transparent}
 .cmpbox{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink2);padding-top:2px}
 .cmpbox input{accent-color:var(--s1)}
@@ -729,6 +732,8 @@ html[data-theme="dark"] .t-new{color:#68d268}
       <div class="fgrp">
         <div class="flab">Trust</div>
         <label class="chk"><input type="checkbox" id="fVer"> Verified listings only <span class="c" id="verN"></span></label>
+        <label class="chk"><input type="checkbox" id="fReady"> Ready to move in only <span class="c" id="readyN"></span></label>
+        <div class="hint">Hides off-plan units, homes still being built and new developments sold from a starting price.</div>
       </div>
       <div class="fgrp">
         <div class="flab">Facilities on site (min)</div>
@@ -901,7 +906,7 @@ const GAPS = "Panama, Costa Rica, Belize, Colombia, Peru, Uruguay, Puerto Rico a
 /* ══════════ state ══════════ */
 const S={
   cur:"USD", units:"m2", view:"browse", gridView:true, page:1, per:24,
-  verOnly:false, dist:"", user:null, fav:new Set(), cmp:new Set(), searches:[], mine:[], recent:[],
+  verOnly:false, readyOnly:false, dist:"", user:null, fav:new Set(), cmp:new Set(), searches:[], mine:[], recent:[],
   f:{min:"",max:"",region:"",country:"",type:"",beds:"",own:new Set(),seller:new Set(),fac:0,must:new Set(),link:new Set(),q:""},
   sort:"usd", panelTab:"saved"
 };
@@ -970,6 +975,7 @@ function match(p){
   if(p.facN<f.fac)return false;
   if(S.dist){ if(p.metres==null)return false; if(S.dist!=="1"&&p.metres>+S.dist)return false; }
   if(S.verOnly&&!p.verified)return false;
+  if(S.readyOnly&&p.np)return false;
   for(const m of f.must){if(!p.fac.some(x=>x.toLowerCase().includes(m.toLowerCase())))return false}
   if(f.q){const h=(p.country+" "+p.loc+" "+p.name+" "+p.type+" "+p.tenure+" "+p.fac.join(" ")+" "+p.src).toLowerCase();
     if(!f.q.toLowerCase().split(/\s+/).every(t=>h.includes(t)))return false}
@@ -984,6 +990,8 @@ function results(){
     const av=key==="fac"?a.facN:(a[key]==null?(desc?-1:Infinity):a[key]);
     const bv=key==="fac"?b.facN:(b[key]==null?(desc?-1:Infinity):b[key]);
     return desc?bv-av:av-bv});
+  /* adverts our daily check found gone go last, whatever the sort */
+  out.sort((a,b)=>(a.down?1:0)-(b.down?1:0));
   return out;
 }
 
@@ -1017,6 +1025,8 @@ function card(p){
         ${p.hideTenure?"":`<span class="tag ${cls}">${ic} ${lab}</span>`}
         ${(p.badges||[]).map(b=>`<span class="tag t-dev">${esc(b)}</span>`).join("")}
         ${p.pending?'<span class="tag t-pend">Pending review</span>':""}
+        ${p.np?'<span class="tag t-pend">Off-plan or new build</span>':""}
+        ${p.down?`<span class="tag t-down" title="Our daily check could not find the seller's advert on ${esc(p.down)}">Advert down</span>`:""}
       </div>
       <label class="cmpbox" onclick="event.stopPropagation()">
         <input type="checkbox" data-cmp="${p.id}" ${S.cmp.has(p.id)?"checked":""}> Compare</label>
@@ -1592,7 +1602,9 @@ document.getElementById("rail").addEventListener("change",e=>{
 });
 document.getElementById("fDist").onchange=e=>{S.dist=e.target.value;S.page=1;renderResults()};
 document.getElementById("fVer").onchange=e=>{S.verOnly=e.target.checked;S.page=1;renderResults()};
+document.getElementById("fReady").onchange=e=>{S.readyOnly=e.target.checked;S.page=1;renderResults()};
 document.getElementById("verN").textContent=INVENTORY.filter(p=>p.verified).length;
+document.getElementById("readyN").textContent=INVENTORY.filter(p=>!p.np).length;
 document.getElementById("q").oninput=e=>{S.f.q=e.target.value.trim();S.page=1;renderResults()};
 document.getElementById("sort").onchange=e=>{S.sort=e.target.value;S.page=1;renderResults()};
 document.getElementById("clearF").onclick=()=>{
@@ -1736,6 +1748,7 @@ function filtersToURL(){
   if(S.f.own.size)p.set("own",[...S.f.own].join(","));
   if(S.f.must.size)p.set("must",[...S.f.must].join("|"));
   if(S.verOnly)p.set("ver","1");
+  if(S.readyOnly)p.set("ready","1");
   if(S.dist)p.set("dist",S.dist);
   if(S.sort&&S.sort!=="usd")p.set("sort",S.sort);
   if(S.page>1)p.set("page",S.page);
@@ -1751,6 +1764,7 @@ function urlToFilters(){
   if(p.get("own"))p.get("own").split(",").filter(Boolean).forEach(v=>S.f.own.add(v));
   if(p.get("must"))p.get("must").split("|").filter(Boolean).forEach(v=>S.f.must.add(v));
   if(p.get("ver"))S.verOnly=true;
+  if(p.get("ready"))S.readyOnly=true;
   if(p.get("dist"))S.dist=p.get("dist");
   if(p.get("sort"))S.sort=p.get("sort");
   if(p.get("page"))S.page=Math.max(1,+p.get("page")||1);
@@ -1759,7 +1773,7 @@ function urlToFilters(){
   set("fMin",S.f.min);set("fMax",S.f.max);set("q",S.f.q);set("fRegion",S.f.region);
   set("fCountry",S.f.country);set("fType",S.f.type);set("fBeds",S.f.beds);
   set("fFac",S.f.fac||"0");set("sort",S.sort);set("fDist",S.dist);
-  const v=document.getElementById("fVer");if(v)v.checked=S.verOnly;
+  const v=document.getElementById("fVer");if(v)v.checked=S.verOnly;const rd=document.getElementById("fReady");if(rd)rd.checked=S.readyOnly;
   if(typeof syncChecks==="function")syncChecks();
   return true;
 }
@@ -1785,7 +1799,7 @@ const _results=results;
 let rcKey=null,rcVal=null;
 window.results=function(){
   const k=JSON.stringify([S.f.min,S.f.max,S.f.region,S.f.country,S.f.type,S.f.beds,S.f.q,S.f.fac,
-    [...S.f.own],[...S.f.seller],[...S.f.must],S.dist,S.verOnly,S.sort,INVENTORY.length]);
+    [...S.f.own],[...S.f.seller],[...S.f.must],S.dist,S.verOnly,S.readyOnly,S.sort,INVENTORY.length]);
   if(k===rcKey&&rcVal)return rcVal;
   rcKey=k;rcVal=_results();return rcVal;
 };
@@ -2009,7 +2023,7 @@ window.renderResults=function(){
 
   /* 30 · active filter count on the mobile button */
   const n=[S.f.min,S.f.max,S.f.region,S.f.country,S.f.type,S.f.beds,S.f.q,S.dist].filter(Boolean).length
-    +S.f.own.size+S.f.seller.size+S.f.must.size+(S.f.fac?1:0)+(S.verOnly?1:0);
+    +S.f.own.size+S.f.seller.size+S.f.must.size+(S.f.fac?1:0)+(S.verOnly?1:0)+(S.readyOnly?1:0);
   const of=$("openRail");
   if(of){of.innerHTML="⚟ Filters"+(n?`<span class="fcount">${n}</span>`:"");
     of.setAttribute("aria-expanded",String(document.getElementById("rail").classList.contains("open")))}
@@ -2493,5 +2507,6 @@ renderResults();
 })();
 
 </script>
-<script>if(!window.clarity)(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","z4eqcmaic7");</script></body>
+<script>/* Cloudflare Zaraz adds a second Clarity tag (wqn50nb6kp) after ours. Without this, Clarity's own duplicate guard misses it and throws "reading 'unshift'" on every page. This keeps the loaded flag when clarity.js swaps its function, so the second tag stands down as Clarity intends. */ (function(w){var f;try{Object.defineProperty(w,'clarity',{configurable:true,get:function(){return f},set:function(n){if(typeof n=='function'&&f&&(f.t||f.v)&&!n.t&&!n.v){n.t=1}f=n}})}catch(e){}})(window);
+if(!window.clarity)(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","z4eqcmaic7");</script></body>
 </html>
