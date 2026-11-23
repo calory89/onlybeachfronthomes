@@ -4,7 +4,7 @@
    is what makes someone trust the listings. */
 import { spaceHeadline, SPACE_EN } from "./space.mjs";
 import { WRITTEN } from "./i18n.mjs";
-import { esc, slug, money, OWN, TYPES, BANDS, bandOf, typeOf, countryPath, listingPath, regionPath, bandPath, SITE, BRAND } from "./lib.mjs";
+import { esc, slug, money, OWN, TYPES, BANDS, bandOf, typeOf, countryPath, listingPath, regionPath, bandPath, SITE, BRAND, median } from "./lib.mjs";
 
 const MAIL = "hello@onlybeachfronthomes.com";
 
@@ -97,7 +97,7 @@ ${g[k].map(r => `<tr><td data-l="Property">${esc(r.p)}</td><td data-l="Asking">$
 ${(() => {
   const los = rows.map(c => COSTS[c].lo), his = rows.map(c => COSTS[c].hi);
   const cheap = rows[0], dear = rows.slice().sort((a, b) => COSTS[b].hi - COSTS[a].hi)[0];
-  const med = los.slice().sort((a, b) => a - b)[Math.floor(los.length / 2)];
+  const med = median(los, false);
   return `<div class="stat">
 <div><div class="k">Countries costed</div><div class="v">${rows.length}</div></div>
 <div><div class="k">Cheapest to close</div><div class="v">${esc(cheap)}</div><div class="s">from ${COSTS[cheap].lo}%</div></div>

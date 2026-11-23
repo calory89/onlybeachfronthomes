@@ -47,6 +47,29 @@ export const BANDS = [
   { slug: "over-1m", label: "over $1,000,000", lo: 1000000, hi: Infinity },
 ];
 
+/* One median for the whole site. Until 23 Nov 2026 the country page used the
+   lower-middle value in its top cards and the mean of the two middle values
+   further down, so a country with an even count showed two different
+   "medians" on one page (Spain: $989,280 and $1,016,760). */
+export const median = (a, round = true) => { const v = a.slice().sort((x, y) => x - y), n = v.length; if (!n) return null; const m = n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2; return round ? Math.round(m) : m; };
+
+/* How a set of listings spreads across the five price bands, as bars. Every
+   figure is a count of our own listings; linkFor(band) may return a page. */
+export function spreadHtml(list, { label = b => b.label, linkFor = () => null, caption = "" } = {}) {
+  const rows = BANDS.map(b => [b, list.filter(p => p.usd >= b.lo && p.usd < b.hi).length]);
+  const max = Math.max(...rows.map(r => r[1]));
+  if (!max) return "";
+  return `<div class="spread" role="list">${rows.map(([b, n]) => { const href = n ? linkFor(b) : null, lab = esc(label(b)); return `<div class="sp-row${n ? "" : " sp-zero"}" role="listitem"><span class="sp-l">${href ? `<a href="${href}">${lab}</a>` : lab}</span><span class="sp-bar" aria-hidden="true"><span style="width:${n ? Math.max(4, Math.round(100 * n / max)) : 0}%"></span></span><span class="sp-n">${n}</span></div>`; }).join("")}</div>${caption ? `<p class="note">${caption}</p>` : ""}`;
+}
+
+/* Towns as chips with how many listings each has, most first. */
+export function placesHtml(list, aria = "Towns") {
+  const m = new Map();
+  for (const p of list) { const t = p.loc.split(",")[0].trim(); m.set(t, (m.get(t) || 0) + 1); }
+  const rows = [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  return `<ul class="places" aria-label="${esc(aria)}">${rows.map(([t, n]) => `<li>${esc(t)}${n > 1 ? ` <span>${n}</span>` : ""}</li>`).join("")}</ul>`;
+}
+
 export const bandOf = p => BANDS.find(b => p.usd >= b.lo && p.usd < b.hi) || BANDS[BANDS.length - 1];
 export const typeOf = p => TYPES.find(t => t.match(p.type || "")) || null;
 
@@ -102,6 +125,8 @@ p{margin:0 0 12px;max-width:72ch}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 18px;margin:0 0 14px}
 .kv .k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .kv .v{font-size:15px;font-weight:600}
+.kv .kvw{grid-column:span 2}.kv .kvw .v{font-weight:500}
+@media(max-width:360px){.kv .kvw{grid-column:auto}}
 .chip{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);color:var(--ink2);margin:0 5px 5px 0}
 .chip.ok{background:#eafaea;border-color:#bfe8bf;color:#136a13}
 .chip.warn{background:#fff6e0;border-color:#f3dba4;color:#7a5600}
@@ -118,6 +143,10 @@ tr:last-child td{border-bottom:0}
 ul.plain{list-style:none;padding:0;margin:0 0 12px}
 ul.plain li{padding:5px 0;border-bottom:1px solid var(--line)}
 ul.cols{columns:2;column-gap:28px;padding-left:18px}
+.spread{display:grid;gap:6px;margin:4px 0 10px;max-width:640px}.sp-row{display:grid;grid-template-columns:minmax(150px,210px) 1fr 34px;align-items:center;gap:10px;font-size:14px}.sp-zero{color:var(--muted)}.sp-bar{height:12px;background:var(--sunk);border-radius:999px;overflow:hidden}.sp-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--s1),#4fa0f0);border-radius:999px}.sp-n{text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
+@media(max-width:520px){.sp-row{grid-template-columns:1fr 30px;row-gap:2px}.sp-bar{grid-column:1/-1;grid-row:2}}
+.places{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0 0 12px}.places li{font-size:14px;padding:4px 11px;border-radius:999px;background:var(--surface);border:1px solid var(--line2)}.places li span{display:inline-block;min-width:18px;margin-left:3px;padding:0 6px;border-radius:999px;background:var(--sunk);font-size:12px;font-weight:650;text-align:center;font-variant-numeric:tabular-nums}
+ul.facts{list-style:none;display:flex;flex-wrap:wrap;gap:7px;padding:0;margin:0 0 14px}ul.facts li{font-size:14px;padding:5px 12px 5px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line2)}ul.facts li::before{content:"\\2713";color:var(--good);font-weight:700;margin-right:6px}
 footer.ft{background:var(--nav1);color:#cfd9e6;padding:30px 0;font-size:14px}
 footer.ft a{color:#cfd9e6}
 footer.ft .fh{color:#fff;font-size:13px;text-transform:uppercase;letter-spacing:.07em;margin:0 0 8px}
@@ -273,7 +302,7 @@ main p a,main li a,main td a{text-decoration:underline}
 .actionbar .ab-price{flex:0 0 auto;align-self:center;font-weight:700;font-size:15px}
 @media(max-width:760px){.actionbar{display:flex}}
 .sharebar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
-.sharebar button,.sharebar a{font:inherit;font-size:14px;background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:999px;padding:7px 14px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.sharebar button,.sharebar a{font:inherit;font-size:14px;background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:999px;padding:7px 12px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .sharebar button:hover,.sharebar a:hover{background:var(--sunk)}
 .sharebar [hidden]{display:none}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--page);padding:9px 16px;border-radius:999px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}

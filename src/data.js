@@ -137,7 +137,7 @@ const OWN_RULES = [
 ["🇵🇭","Philippines","structure","Foreigners cannot own land, full stop. A house-and-lot needs a Philippine corporation (max 40% foreign equity) or a Filipino spouse."],
 ["🇵🇹","Portugal","direct","No restrictions. You need only a NIF number. Check whether the unit carries an Alojamento Local licence if you plan to short-let."],
 ["🇷🇴","Romania","direct","EU citizens buy freely. Non-EU buyers may own buildings and apartments outright, though land title is restricted."],
-["🇪🇸","Spain","direct","No restrictions. Non-EU buyers need only an NIE number. Budget ~10–13% on top for transfer tax and fees."],
+["🇪🇸","Spain","direct","No restrictions. Non-EU buyers need only an NIE number. Budget ~10–14% on top for transfer tax and fees."],
 ["🇱🇰","Sri Lanka","conditional","No freehold land for foreigners since 2013. Condo units above the ground floor, a 99-year lease, or a Sri Lankan company."],
 ["🇹🇭","Thailand","direct","The cleanest route on this list: a condo unit inside the building's 49% foreign freehold quota, in your own name. Land and houses remain off-limits."],
 ["🇹🇷","Turkey","direct","Freehold tapu, subject to military clearance and a 10%-of-district cap on foreign holdings. Kat Mülkiyeti is the strongest deed class — ask for it."],

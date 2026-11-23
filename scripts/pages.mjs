@@ -7,7 +7,7 @@ import path from "node:path";
 import {
   esc, slug, money, OWN, TYPES, BANDS, bandOf, typeOf,
   listingPath, countryPath, regionPath, bandPath, typePath,
-  SITE, BRAND, CSS, airportsNear ,
+  SITE, BRAND, CSS, airportsNear , median, spreadHtml, placesHtml,
 } from "./lib.mjs";
 import { esCountryPath, esRegionPath, esBandPath, esTypePath, esListingPath } from "./i18n.mjs";
 import { countryAlts } from "./defr.mjs";
@@ -376,6 +376,18 @@ function costBlock(country, COSTS) {
 <p class="note">Recurring: ${esc(c.annual)}</p>`;
 }
 
+/* A listing's own ownership note often restates the country rule in other
+   words ("No restrictions on foreign ownership of Spanish property; non-EU
+   buyers simply need an NIE number" under "No restrictions. Non-EU buyers need
+   only an NIE number."). Printing both reads as padding. */
+export function sameGist(a, b) {
+  const w = t => new Set(String(t).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(x => x.length > 3));
+  if (/\b(this|here|the listing|the seller)\b/i.test(a)) return false; /* says something about this home */
+  const A = w(a), B = w(b); if (!A.size) return true;
+  let k = 0; for (const x of A) if (B.has(x)) k++;
+  return k / A.size >= 0.6;
+}
+
 function ownBlock(country, OWN_RULES) {
   const r = OWN_RULES.find(x => x[1] === country);
   if (!r) return "";
@@ -568,7 +580,7 @@ ${(p.gal || []).length ? `<ul class="lgal" aria-label="More photos">${p.gal.map(
 <div><div class="k">Asking</div><div class="v">${money(p.usd)}</div><div class="s">${esc(p.local || "price as published")}</div></div>
 <div><div class="k">What the shore is</div><div class="v">${shore === "sand" ? "Sand" : shore === "rock" ? "Rock" : "Not stated"}</div><div class="s">${shore === "sand" ? "the seller's words say sand or beach" : shore === "rock" ? "the water is the boundary, not a beach" : "the listing does not say"}</div></div>
 ${here.length > 1 ? `<div><div class="k">Among our ${here.length} in ${esc(p.country)}</div><div class="v">${cheapestHere ? "The cheapest" : dearestHere ? "The dearest" : `${rank}${rank % 10 === 1 && rank % 100 !== 11 ? "st" : rank % 10 === 2 && rank % 100 !== 12 ? "nd" : rank % 10 === 3 && rank % 100 !== 13 ? "rd" : "th"} of ${here.length}`}</div><div class="s">dearer than ${pct(p.usd, hereUsd)}% of what we list there</div></div>` : ""}
-${here.length > 2 ? (() => { const v = hereUsd.slice().sort((a, b) => a - b), med = v[Math.floor((v.length - 1) / 2)], d = Math.round(100 * (p.usd - med) / med); return `<div><div class="k">Against the ${esc(p.country)} median</div><div class="v">${d === 0 ? "At the median" : (d > 0 ? "+" : "") + d + "%"}</div><div class="s">median of our ${v.length} there: ${money(med)}</div></div>`; })() : ""}
+${here.length > 2 ? (() => { const v = hereUsd, med = median(hereUsd), d = Math.round(100 * (p.usd - med) / med); return `<div><div class="k">Against the ${esc(p.country)} median</div><div class="v">${d === 0 ? "At the median" : (d > 0 ? "+" : "") + d + "%"}</div><div class="s">median of our ${v.length} there: ${money(med)}</div></div>`; })() : ""}
 ${perM2 ? `<div><div class="k">Per m² built</div><div class="v">${money(perM2)}</div><div class="s">${m2Here.length > 1 ? `${pct(perM2, m2Here)}% of our ${esc(p.country)} listings are cheaper per m²` : "the only one here we can price per m²"}</div></div>` : ""}
 ${p.frontage ? `<div><div class="k">Beach frontage</div><div class="v">${p.frontage} m</div><div class="s">${money(Math.round(p.usd / p.frontage))} a metre</div></div>` : ""}
 ${age != null ? `<div><div class="k">On this index</div><div class="v">${age === 0 ? "Added today" : age === 1 ? "1 day" : `${age} days`}</div><div class="s">since ${esc(p.added)}</div></div>` : ""}
@@ -578,18 +590,18 @@ ${here.length > 2 ? `<p class="note">Where it sits on price among the ${here.len
 <p class="note">${money(Math.min(...hereUsd))} at the left, ${money(Math.max(...hereUsd))} at the right. This is our inventory, not the ${esc(p.country)} market.</p>` : ""}
 
 <h2 id="numbers">The numbers</h2>
-<div class="kv">${facts.map(([k, v]) => `<div><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>
+<div class="kv">${facts.map(([k, v]) => `<div${String(v).length > 44 ? ' class="kvw"' : ""}><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>
 
 ${p.tenure ? `<h2>Title and tenure</h2><p>${esc(p.tenure)}</p>` : ""}
 ${rule ? `<h2 id="owning">Can a foreigner own this?</h2><p><strong>${esc(ownLabel)}.</strong> ${esc(ownExplain)}</p><p>${esc(rule[3])}</p>` : ""}
-${p.ownNote ? `<p>${esc(p.ownNote)}</p>` : ""}
+${p.ownNote && !(rule && sameGist(p.ownNote, rule[3])) ? `<p>${esc(p.ownNote)}</p>` : ""}
 ${ask.length ? `<h3>What to ask before you pay anything</h3><div class="card">${ask.map(q => `<div class="ok-row"><b>→</b><span>${esc(q)}</span></div>`).join("")}<p style="margin:10px 0 0"><button type="button" class="btn ghost" data-act="copyq" data-q="${esc("About your listing: " + p.url + "\n\n" + ask.map((q, i) => (i + 1) + ". " + q + "?").join("\n"))}">Copy these questions for the agent</button></p></div>` : ""}
 ${cost ? `<h3 id="calc">What it costs you, with a mortgage</h3><div class="card calc" data-price="${p.usd}" data-lo="${cost.lo}" data-hi="${cost.hi}">
 <div class="calcrow"><label>Deposit % <input type="number" name="dep" value="30" min="0" max="100" inputmode="decimal"></label><label>Interest % <input type="number" name="rate" value="4.5" min="0" max="20" step="0.1" inputmode="decimal"></label><label>Years <input type="number" name="yrs" value="20" min="1" max="40" inputmode="numeric"></label></div>
 <p class="calcout" aria-live="polite"></p><p class="note" style="margin:0">Purchase costs at the midpoint of ${cost.lo} to ${cost.hi}%. A foreign buyer's lender will often want 30 to 50% down; this is arithmetic, not an offer.</p></div>` : ""}
 ${p.note ? `<div class="card"><h3 style="margin-top:0">What we could not confirm</h3><p style="margin:0">${esc(p.note)}</p></div>` : ""}
 ${cost ? `<h2 id="costs">What you pay on top</h2><p>A foreign buyer in ${esc(p.country)} should budget <strong>${cost.lo}% to ${cost.hi}%</strong> of the price in acquisition costs, which on ${money(p.usd)} is roughly ${money(Math.round(p.usd * cost.lo / 100))} to ${money(Math.round(p.usd * cost.hi / 100))}.</p><ul class="plain">${cost.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul><p class="note">Recurring: ${esc(cost.annual)}</p>` : ""}
-${(p.fac || []).length ? `<h2>What the listing names</h2><ul class="cols">${p.fac.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+${(p.fac || []).length ? `<h2>What the listing names</h2><ul class="facts">${p.fac.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
 
 ${(() => {
   const lc = (LINK.results || {})[p.id];
@@ -718,7 +730,7 @@ ${(() => {
   return G[c] ? `<h2>Before you look at ${esc(c)}</h2><p>${esc(G[c])}</p>` : "";
 })()}
 ${(() => {
-  const v = list.map(p => p.usd).sort((x, y) => x - y), mid = v[Math.floor((v.length - 1) / 2)];
+  const v = list.map(p => p.usd).sort((x, y) => x - y), mid = median(v);
   const m2 = list.filter(p => p.built).map(p => p.usd / p.built).sort((x, y) => x - y);
   const newest = list.slice().sort((x, y) => (y.added || "").localeCompare(x.added || ""))[0];
   return `<div class="stat">
@@ -731,26 +743,21 @@ ${m2.length >= 3 ? `<div><div class="k">Median per m² built</div><div class="v"
 })()}
 ${ownBlock(c, OWN_RULES)}
 ${costBlock(c, COSTS)}
-<h2>What it costs here, in numbers</h2>
+<h2>How the prices spread</h2>
 ${(() => {
-  const v = list.map(p => p.usd).sort((a, b) => a - b);
-  const med = v.length % 2 ? v[(v.length - 1) / 2] : Math.round((v[v.length / 2 - 1] + v[v.length / 2]) / 2);
-  const withBuilt = list.filter(p => p.built);
-  const perM2 = withBuilt.length ? Math.round(withBuilt.reduce((a, p) => a + p.usd / p.built, 0) / withBuilt.length) : null;
+  const subs = subsetsOf(list);
   const withFront = list.filter(p => p.frontage);
   const perFront = withFront.length ? Math.round(withFront.reduce((a, p) => a + p.usd / p.frontage, 0) / withFront.length) : null;
-  return `<div class="kv">
-<div><div class="k">Cheapest</div><div class="v">${money(lo)}</div></div>
-<div><div class="k">Median of what we list</div><div class="v">${money(med)}</div></div>
+  return `${spreadHtml(list, { linkFor: b => { const s = subs.find(x => x.kind === "band" && x.key === b.slug); return s ? enSubPath(c, s) : null; } })}
+<div class="kv">
 <div><div class="k">Dearest</div><div class="v">${money(hi)}</div></div>
-${perM2 ? `<div><div class="k">Average per m² built</div><div class="v">${money(perM2)}</div></div>` : ""}
-${perFront ? `<div><div class="k">Average per metre of beach front</div><div class="v">${money(perFront)}</div></div>` : ""}
+${perFront ? `<div><div class="k">Average per metre of beach front</div><div class="v">${money(perFront)}</div><div class="s">across ${withFront.length} that state a frontage</div></div>` : ""}
 </div>
-<p class="note">These describe the ${list.length} ${list.length === 1 ? "property" : "properties"} we have verified in ${esc(c)}, not the whole market. We publish price per metre of beach frontage because it is the figure that actually prices a beachfront plot, and no portal in this niche publishes it.</p>`;
+<p class="note">These describe the ${list.length} ${list.length === 1 ? "property" : "properties"} we have verified in ${esc(c)}, not the whole market.${perFront ? " We publish price per metre of beach frontage because it is the figure that actually prices a beachfront plot, and no portal in this niche publishes it." : ""}</p>`;
 })()}
 
 <h2>Where on the coast</h2>
-<p>${places.map(x => esc(x)).join(" · ")}</p>
+${placesHtml(list, `Towns in ${c} and how many listings each has`)}
 ${coastsFor(inv, c).length ? `<p><strong>By stretch of coast:</strong> ${coastsFor(inv, c).map(n => `<a href="${coastPath(n)}">${esc(n)}</a>`).join(" · ")}</p>` : ""}
 <h2>The ${list.length === 1 ? "listing" : "listings"}</h2>
 ${list.length >= 6 ? (() => { const ts = TYPES.filter(t => list.some(p => (typeOf(p) || {}).slug === t.slug)); const caps = [250000, 500000, 1000000].filter(m => list.some(p => p.usd <= m) && list.some(p => p.usd > m)); return `<div class="fbar" data-filter-grid="cgrid" role="group" aria-label="Filter these listings"><button type="button" aria-pressed="true">All</button>${ts.length > 1 ? ts.map(t => `<button type="button" data-t="${t.slug}" aria-pressed="false">${esc(t.label)}</button>`).join("") : ""}${caps.map(m => `<button type="button" data-max="${m}" aria-pressed="false">Under ${money(m)}</button>`).join("")}${list.some(p => p.np) && list.some(p => !p.np) ? `<button type="button" data-ready="1" aria-pressed="false">Ready to move in</button>` : ""}<span class="fcount" aria-live="polite"></span><label class="fsort">Sort <select data-sort-grid="cgrid"><option value="">As listed</option><option value="usd">Price, low to high</option><option value="-usd">Price, high to low</option><option value="ppm">Price per m², lowest</option><option value="-added">Newest on the index</option></select></label></div>`; })() : ""}

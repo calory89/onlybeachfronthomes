@@ -3,7 +3,7 @@
    porque es la prueba, y todo lo demás está escrito en español. */
 import fs from "node:fs";
 import path from "node:path";
-import { esc, slug, OWN, TYPES, BANDS, bandOf, typeOf, countryPath, listingPath, regionPath, bandPath, typePath, SITE, BRAND, airportsNear } from "./lib.mjs";
+import { esc, slug, OWN, TYPES, BANDS, bandOf, typeOf, countryPath, listingPath, regionPath, bandPath, typePath, SITE, BRAND, airportsNear, median, spreadHtml, placesHtml } from "./lib.mjs";
 import { layout, breadcrumbLD, COASTS, coastPath, COAST_ES, ppmOf } from "./pages.mjs";
 import { countryAlts, homeAlts } from "./defr.mjs";
 import { esType } from "./es-types.mjs";
@@ -347,12 +347,25 @@ ${regions.map(r => {
       image: "/" + list[0].img,
       body: `<h1>Primera línea de playa en ${esc(esCountry(c))}</h1>
 <p class="lead">${flag} ${list.length} ${list.length === 1 ? "inmueble" : "inmuebles"} sobre la orilla en ${esc(esCountry(c))}, de ${usd(lo)} a ${usd(hi)}. De cada uno citamos las palabras del vendedor que prueban que el mar está delante.</p>
+${(() => {
+  const m2 = list.filter(p => p.built > 0).map(p => p.usd / p.built), nd = list.filter(p => p.np).length, dn = list.filter(p => p.down).length;
+  const nueva = list.slice().sort((x, y) => (y.added || "").localeCompare(x.added || ""))[0], nn = nueva.name_es || nueva.name;
+  return `<div class="stat">
+<div><div class="k">La más barata</div><div class="v">${usd(lo)}</div></div>
+${list.length > 1 ? `<div><div class="k">Mediana</div><div class="v">${usd(median(list.map(p => p.usd)))}</div><div class="s">la mitad cuesta menos</div></div>` : ""}
+${m2.length >= 3 ? `<div><div class="k">Mediana por m² construido</div><div class="v">${usd(Math.round(median(m2, false)))}</div><div class="s">de ${m2.length} con superficie publicada · <a href="/es/que-se-compra-con-100000-dolares/">qué se compra con 100.000 $</a></div></div>` : ""}
+<div><div class="k">Listas para entrar</div><div class="v">${list.length - nd} de ${list.length}</div><div class="s">${[nd ? `${nd} sobre plano u obra nueva` : "ninguna sobre plano", dn ? `${dn} con el anuncio caído en la última comprobación` : ""].filter(Boolean).join(", ")}</div></div>
+<div><div class="k">La más nueva</div><div class="v" style="font-size:15px"><a href="${esListingPath(nueva)}">${esc(nn.length > 48 ? nn.slice(0, 46) + "…" : nn)}</a></div><div class="s">añadida el ${esc(nueva.added || "")}</div></div>
+</div>`;
+})()}
 ${rule ? `<h2>Qué puede tener un extranjero en ${esc(esCountry(c))}</h2><p>${ownChip(rule[2])}</p><p>${esc(ES.own[c] || rule[3])}</p>` : ""}
 ${co && esc_ ? `<h2>Qué cuesta comprar en ${esc(esCountry(c))}</h2>
 <p>Por encima del precio de venta, un comprador extranjero debe contar con un <strong>${co.lo}% a ${co.hi}%</strong> en gastos de adquisición. Sobre ${usd(300000)} eso son entre ${usd(Math.round(300000 * co.lo / 100))} y ${usd(Math.round(300000 * co.hi / 100))}.</p>
 <ul class="plain">${esc_.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
 <p class="note">Recurrente: ${esc(esc_.annual)}</p>` : ""}
-<h2>Dónde, en la costa</h2><p>${places.map(x => esc(x)).join(" · ")}</p>
+<h2>Cómo se reparten los precios</h2>
+${(() => { const subs = subsetsOf(list); return spreadHtml(list, { label: b => { const t = BAND_ES[b.slug]; return t[0].toUpperCase() + t.slice(1); }, linkFor: b => { const s = subs.find(x => x.kind === "band" && x.key === b.slug); return s ? esSubPath(c, s) : null; }, caption: `Cuántas de nuestras ${list.length} fichas en ${esc(esCountry(c))} caen en cada tramo. Es nuestro inventario, no el mercado.` }); })()}
+<h2>Dónde, en la costa</h2>${placesHtml(list, `Pueblos de ${esCountry(c)} y cuántas fichas tiene cada uno`)}
 <h2>${list.length === 1 ? "La ficha" : "Las fichas"}</h2>
 ${fbarEs(list)}${gridEs(list).replace('<div class="grid">', '<div class="grid" id="cgrid">')}
 ${(() => { const sb = subsetsOf(list); if (!sb.length) return ""; const nm = x => x.kind === "type" ? SUB_TYPE_ES[x.key][1][0].toUpperCase() + SUB_TYPE_ES[x.key][1].slice(1) : BAND_ES[x.key][0].toUpperCase() + BAND_ES[x.key].slice(1); const ts = sb.filter(x => x.kind === "type"), bs = sb.filter(x => x.kind === "band"); return `<h2>Por tipo y por precio</h2>${ts.length ? `<p><strong>Por tipo:</strong> ${ts.map(x => `<a href="${esSubPath(c, x)}">${esc(nm(x))} en ${esc(esCountry(c))}</a> (${x.list.length})`).join(" · ")}</p>` : ""}${bs.length ? `<p><strong>Por precio:</strong> ${bs.map(x => `<a href="${esSubPath(c, x)}">${esc(nm(x))}</a> (${x.list.length})`).join(" · ")}</p>` : ""}`; })()}
@@ -619,7 +632,7 @@ ${aqui.length > 2 ? `<p class="note">Dónde queda en precio entre las ${aqui.len
 <p class="note">${usd(Math.min(...aquiUsd))} a la izquierda, ${usd(Math.max(...aquiUsd))} a la derecha. Es nuestro inventario, no el mercado de ${esc(esCountry(p.country))}.</p>` : ""}
 
 <h2 id="numeros">Los números</h2>
-<div class="kv">${facts.map(([k, v]) => `<div><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>
+<div class="kv">${facts.map(([k, v]) => `<div${String(v).length > 44 ? ' class="kvw"' : ""}><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>
 ${p.tenure ? `<h2>Título y tenencia</h2><p>${esc(tenureEs(p.tenure))}</p>` : ""}
 ${rule ? `<h2 id="propiedad">¿Puede comprarla un extranjero?</h2><p>${ownChip(p.own)}</p><p>${esc(ES.own[p.country] || rule[3])}</p>` : ""}
 ${(p.note_es || p.note) ? `<div class="card"><h3 style="margin-top:0">Lo que no hemos podido confirmar</h3><p style="margin:0">${esc(p.note_es || noteEs(p.note) || p.note)}</p></div>` : ""}
@@ -627,7 +640,7 @@ ${co && cesc ? `<h2 id="gastos">Lo que se paga por encima del precio</h2><p>En $
 ${co ? `<h3 id="calculo">Lo que le cuesta, con hipoteca</h3><div class="card calc" data-price="${p.usd}" data-lo="${co.lo}" data-hi="${co.hi}" data-es="1">
 <div class="calcrow"><label>Entrada % <input type="number" name="dep" value="30" min="0" max="100" inputmode="decimal"></label><label>Interés % <input type="number" name="rate" value="4.5" min="0" max="20" step="0.1" inputmode="decimal"></label><label>Años <input type="number" name="yrs" value="20" min="1" max="40" inputmode="numeric"></label></div>
 <p class="calcout" aria-live="polite"></p><p class="note" style="margin:0">Gastos de compra al punto medio entre el ${co.lo} y el ${co.hi}%. A un comprador extranjero el banco suele pedirle entre un 30 y un 50% de entrada; esto es aritmética, no una oferta.</p></div>` : ""}
-${(p.fac || []).length ? `<h2>Lo que menciona el anuncio</h2><ul class="cols">${p.fac.map(f => `<li>${esc(facEs(f))}</li>`).join("")}</ul>` : ""}
+${(p.fac || []).length ? `<h2>Lo que menciona el anuncio</h2><ul class="facts">${p.fac.map(f => `<li>${esc(facEs(f))}</li>`).join("")}</ul>` : ""}
 ${lc && (lc.state === "gone" || lc.state === "error") ? `<div class="card"><h3 style="margin-top:0">Este anuncio ya no está</h3><p style="margin:0">Nuestra comprobación diaria no encontró el anuncio del vendedor el ${esc(lc.at)}. La última vez que se confirmó vivo fue el ${esc(lc.last_live || p.added)}. <a href="${esCountryPath(p.country)}">Vea qué más hay en esa costa.</a></p></div>` : (lc && lc.last_live ? `<p class="note">Página del vendedor confirmada viva el ${esc(lc.last_live)} por una comprobación automática que corre cada mañana.</p>` : "")}
 ${hist.length > 1 ? `<h2>Historial de precio</h2><div class="tbl"><table class="sortable"><thead><tr><th>Registrado</th><th>Precio</th></tr></thead><tbody>${hist.slice().reverse().map(h => `<tr><td>${esc(h.on)}</td><td>${usd(h.usd)}</td></tr>`).join("")}</tbody></table></div>` : ""}
 ${(() => {
