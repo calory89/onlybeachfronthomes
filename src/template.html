@@ -970,7 +970,7 @@ html[data-theme="dark"] .top{background:rgba(22,22,21,.92);backdrop-filter:blur(
       <a href="#" data-nav="agents">Why list with us</a><a href="#" id="fSubmit">Add a listing — free</a><a href="#" data-nav="method">Listing rules</a>
       <a href="#" data-nav="panel">Seller panel</a></div>
     <div><b>Buyers</b>
-      <a href="#" data-nav="panel">Saved listings</a><a href="#" data-nav="panel">Saved searches &amp; alerts</a>
+      <a href="#" data-nav="panel">Saved listings</a><a href="#" data-nav="panel">Saved searches</a>
       <a href="#" id="fBounty">Found something cheaper?</a></div>
     <div><b>Read before you buy</b>
       <a href="/map/">Map of every listing</a><a href="/countries/">All {{COUNTRIES}} countries</a>
@@ -995,6 +995,7 @@ html[data-theme="dark"] .top{background:rgba(22,22,21,.92);backdrop-filter:blur(
 <div class="lb" id="lb"><button class="pv" id="lbP">‹</button><img id="lbI" alt=""><button class="nx" id="lbN">›</button><span class="n" id="lbN2"></span></div>
 <div class="toasts" id="toasts"></div>
 
+<script>window.BOOT_HASH=location.hash;window.BOOT_SEARCH=location.search;</script>
 <script>
 /*__DATA__*/
 
@@ -1342,7 +1343,7 @@ const GLOGO=`<svg class="gg" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5
 function openAuth(next){
   openModal("Sign in to OnlyBeachfrontHomes",`
     <div class="f">
-      <p style="margin:0;color:var(--ink2);font-size:14.5px">An account saves your shortlist, keeps your searches running as alerts, and lets you list a beachfront property of your own.</p>
+      <p style="margin:0;color:var(--ink2);font-size:14.5px">Your shortlist and saved searches already work without one, kept in this browser. Signing in is only needed to list a beachfront property of your own.</p>
       <button class="gbtn" id="gIn">${GLOGO} Continue with Google</button>
       <div class="orline">or</div>
       <div><label class="fl2">Email</label><input id="aEmail" type="email" placeholder="you@example.com"><div class="err" id="aErr">Enter a valid email address</div></div>
@@ -2638,6 +2639,250 @@ closeAll=window.closeAll;
 renderResults();
 })();
 
+/* ════════════ v5 — round 5: things people use and share ════════════
+   Shortlist and saved searches open without an account; a shortlist travels as
+   a link; saved searches say honestly what is new since you saved them (no
+   e-mail is sent, so nothing here promises one); the comparison marks the best
+   value in each row and can be shared; the compare list is the same on the
+   listing pages and here. */
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const LS="obh.v2";
+const st={read(){try{return JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){return{}}},
+  patch(o){try{const c=st.read();localStorage.setItem(LS,JSON.stringify(Object.assign(c,o)))}catch(e){}}};
+const ev=(n,o)=>{try{if(window.gtag)gtag("event",n,o||{})}catch(e){}};
+const byId=id=>INVENTORY.find(p=>p.id===id);
+function copyOrShare(url,title,okMsg){
+  if(navigator.share&&matchMedia("(pointer:coarse)").matches){navigator.share({title:title,url:url}).catch(()=>{});return}
+  (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast(okMsg||"Link copied"),()=>prompt("Copy this link",url));
+}
+
+/* ── saved searches: a filter set → its matches, and → a link ── */
+function fClone(f){return{...f,own:new Set(f.own||[]),seller:new Set(f.seller||[]),must:new Set(f.must||[]),link:new Set(f.link||[])}}
+function idsFor(f){
+  const save=S.f,sv=S.verOnly,sr=S.readyOnly,sd=S.dist,sl=S.list;
+  S.f=fClone(f);S.verOnly=false;S.readyOnly=false;S.dist="";S.list=null;
+  let out=[];try{out=results().map(p=>p.id)}catch(e){}
+  S.f=save;S.verOnly=sv;S.readyOnly=sr;S.dist=sd;S.list=sl;
+  return out;
+}
+function qsFor(f){
+  const p=new URLSearchParams();
+  ["min","max","region","country","type","beds","q"].forEach(k=>{if(f[k])p.set(k,f[k])});
+  if(f.fac)p.set("fac",f.fac);
+  if((f.own||[]).length)p.set("own",[...f.own].join(","));
+  if((f.must||[]).length)p.set("must",[...f.must].join("|"));
+  const s=p.toString();return location.origin+"/"+(s?"?"+s:"");
+}
+/* old saved searches had no record of what was already seen: take today as the
+   baseline, so nothing is announced as new that was not */
+(S.searches||[]).forEach(s=>{if(!Array.isArray(s.seen)){s.seen=idsFor(s.f||{});s.at=s.at||new Date().toISOString().slice(0,10)}delete s.alert});
+st.patch({searches:S.searches});
+const fresh=s=>{const seen=new Set(s.seen||[]);return idsFor(s.f||{}).filter(i=>!seen.has(i))};
+
+const sb=$("saveSearch");
+if(sb)sb.onclick=()=>{
+  const bits=[S.f.q&&"“"+S.f.q+"”",S.f.country,S.f.region,S.f.type,
+    S.f.max&&"under "+money(+S.f.max),S.f.min&&"over "+money(+S.f.min),
+    S.f.beds&&S.f.beds+"+ beds",S.f.fac&&S.f.fac+"+ facilities",
+    ...[...S.f.own].map(o=>OWN[o][1]),...[...S.f.must]].filter(Boolean);
+  const f=JSON.parse(JSON.stringify({...S.f,own:[...S.f.own],seller:[...S.f.seller],must:[...S.f.must],link:[...S.f.link]}));
+  const label=bits.length?bits.join(" · "):"All beachfront homes";
+  if(S.searches.some(s=>s.label===label)){toast("That search is already saved");return}
+  const seen=idsFor(f);
+  S.searches.push({label:label,count:seen.length,seen:seen,at:new Date().toISOString().slice(0,10),f:f});
+  st.patch({searches:S.searches});
+  toast("Search saved on this device. Next visit, it shows what is new.");
+  ev("save_search",{n:seen.length});
+  if(S.view==="panel")renderPanel();
+};
+
+/* ── the panel opens without an account ── */
+const _rp=renderPanel;
+function card2(p){return card(p)}
+window.renderPanel=function(){
+  if(S.user&&(S.panelTab==="mine"||S.panelTab==="profile"))return _rp.apply(this,arguments);
+  const w=$("panelWrap");if(!w)return;
+  const favs=[...S.fav].map(byId).filter(Boolean);
+  const T=[["saved","Shortlist",favs.length],["searches","Saved searches",S.searches.length],["recent","Recently viewed",(S.recent||[]).length]];
+  if(S.user)T.push(["mine","My listings",S.mine.length],["profile","Profile",null]);
+  if(!T.some(t=>t[0]===S.panelTab))S.panelTab="saved";
+  let body="";
+  if(S.panelTab==="saved")body=favs.length
+    ? `<div class="r5act"><button class="btnp sm" type="button" id="r5share">Share this shortlist</button>
+        <button class="btno sm" type="button" id="r5cmp">Compare ${Math.min(4,favs.length)} of them</button>
+        <button class="btno sm" type="button" onclick="exportFav()">Download (CSV)</button>
+        <button class="btno sm" type="button" id="r5clear">Empty the shortlist</button></div>
+       <p class="r5note">${favs.length} home${favs.length===1?"":"s"} · ${money(Math.min(...favs.map(p=>p.usd)))} to ${money(Math.max(...favs.map(p=>p.usd)))} · ${new Set(favs.map(p=>p.country)).size} countr${new Set(favs.map(p=>p.country)).size===1?"y":"ies"}. Kept in this browser, no account needed. The share link carries the list itself, so whoever opens it sees these homes.</p>
+       <div class="grid">${favs.map(card2).join("")}</div>`
+    : empty("Nothing saved yet","Tap the star on any listing to keep it here. It stays in this browser, and you can send the whole list to someone as one link.","Browse listings","nav('browse')");
+  if(S.panelTab==="searches")body=S.searches.length
+    ? `<p class="r5note">Saved in this browser. Each time you come back, a search shows the homes added since you last looked. We do not send e-mails.</p>`+
+      S.searches.map((s,i)=>{const now=idsFor(s.f||{}),nw=fresh(s);
+      return `<div class="srow"><div class="m"><b>${esc(s.label)}</b>
+        <div>${now.length} home${now.length===1?"":"s"} match now${nw.length?` · <span class="r5new">${nw.length} new since ${esc(s.at||"you saved it")}</span>`:" · nothing new yet"}</div></div>
+        <button class="btnp sm" data-r5run="${i}">${nw.length?"Show the "+nw.length+" new":"Show"}</button>
+        <button class="btno sm" data-r5link="${i}">Copy link</button>
+        <button class="btno sm" data-dels="${i}">Delete</button></div>`}).join("")
+    : empty("No saved searches","Set the filters you care about, then press “Save search”. It stays in this browser, and when you come back it tells you which homes are new since you saved it.","Browse listings","nav('browse')");
+  if(S.panelTab==="recent")body=(S.recent||[]).length
+    ? `<div class="grid">${S.recent.map(byId).filter(Boolean).map(card2).join("")}</div>`
+    : empty("Nothing viewed yet","Open a listing and it will appear here so you can find your way back to it.","Browse listings","nav('browse')");
+  w.innerHTML=`<div class="sechead" style="margin-bottom:16px"><div class="eyebrow">Your shortlist</div>
+      <h2>${S.user?esc(S.user.name.split(" ")[0])+"'s":"Your"} beachfront shortlist</h2>
+      <p class="sub">${favs.length} saved · ${S.searches.length} search${S.searches.length===1?"":"es"} · on this device</p></div>
+    <div class="ptabs">${T.map(([k,l,n])=>`<button data-pt="${k}" class="${S.panelTab===k?"on":""}">${l}${n?` <span style="color:var(--muted)">${n}</span>`:""}</button>`).join("")}</div>${body}`;
+  const sh=$("r5share");if(sh)sh.onclick=()=>{copyOrShare(location.origin+"/?list="+favs.map(p=>p.id).join(","),"My beachfront shortlist","Shortlist link copied: whoever opens it sees these "+favs.length+" homes");ev("share_shortlist",{n:favs.length})};
+  const cm=$("r5cmp");if(cm)cm.onclick=()=>{S.cmp=new Set(favs.slice(0,4).map(p=>p.id));renderCmp();showCompare()};
+  const cl=$("r5clear");if(cl)cl.onclick=()=>{if(!confirm("Remove all "+favs.length+" homes from your shortlist?"))return;S.fav.clear();st.patch({fav:[]});renderResults();renderPanel();toast("Shortlist emptied")};
+};
+renderPanel=window.renderPanel;
+
+document.addEventListener("click",e=>{
+  const r=e.target.closest("[data-r5run]");
+  if(r){const s=S.searches[+r.dataset.r5run];if(!s)return;const nw=fresh(s);
+    S.f=fClone(s.f||{});S.verOnly=false;S.readyOnly=false;S.dist="";
+    if(nw.length&&nw.length<idsFor(s.f).length){S.list=new Set(nw);S.listLabel=nw.length+" new for “"+s.label+"”"}
+    s.seen=idsFor(s.f);s.count=s.seen.length;st.patch({searches:S.searches});
+    nav("browse");
+    const set=(id,v)=>{const el=$(id);if(el)el.value=v==null?"":v};
+    set("q",S.f.q);set("fMin",S.f.min);set("fMax",S.f.max);set("fRegion",S.f.region);set("fCountry",S.f.country);set("fType",S.f.type);set("fBeds",S.f.beds);set("fFac",S.f.fac||"0");
+    const v=$("fVer");if(v)v.checked=false;const rd=$("fReady");if(rd)rd.checked=false;
+    if(typeof syncChecks==="function")syncChecks();S.page=1;renderResults();ev("run_saved_search",{new:nw.length});return}
+  const l=e.target.closest("[data-r5link]");
+  if(l){const s=S.searches[+l.dataset.r5link];if(s)copyOrShare(qsFor(s.f||{}),s.label,"Link to this search copied");ev("share_search");return}
+},true);
+
+/* tell a returning visitor, once a session, what is new in their saved searches */
+setTimeout(()=>{try{
+  if(sessionStorage.getItem("obh.r5told"))return;sessionStorage.setItem("obh.r5told","1");
+  let n=0;(S.searches||[]).forEach(s=>{n+=fresh(s).length});
+  if(n)toast(n+" new home"+(n===1?"":"s")+" in your saved searches. Open your shortlist (★) to see them.");
+}catch(e){}},1500);
+
+/* ── a shortlist sent as a link: /?list=12,40,77 ── */
+S.list=null;S.listLabel="";
+const qp=new URLSearchParams(window.BOOT_SEARCH||location.search);
+if(qp.get("list")){
+  const ids=qp.get("list").split(",").map(Number).filter(i=>byId(i)).slice(0,60);
+  if(ids.length){S.list=new Set(ids);S.listLabel="A shared shortlist of "+ids.length+" home"+(ids.length===1?"":"s");ev("open_shared_shortlist",{n:ids.length})}
+}
+const _res5=results;
+let k5=null,v5=null;
+window.results=function(){
+  const r=_res5.apply(this,arguments);
+  if(!S.list)return r;
+  const k=r.length+"|"+(r[0]&&r[0].id)+"|"+[...S.list].join(",");
+  if(k===k5&&v5)return v5;k5=k;v5=r.filter(p=>S.list.has(p.id));return v5;
+};
+results=window.results;
+
+function listBanner(){
+  let b=$("r5list");const host=$("results");
+  if(!S.list){if(b)b.remove();return}
+  if(!host)return;
+  if(!b){b=document.createElement("div");b.id="r5list";b.className="r5list";b.setAttribute("role","status");host.parentNode.insertBefore(b,host)}
+  const allSaved=[...S.list].every(i=>S.fav.has(i));
+  b.innerHTML=`<span><b>${esc(S.listLabel)}</b>. Filters still apply.</span>
+    <button class="btnp sm" type="button" id="r5saveall" ${allSaved?"disabled":""}>${allSaved?"All on your shortlist":"Add them to my shortlist"}</button>
+    ${S.list.size>1?`<button class="btno sm" type="button" id="r5cmpall">Compare ${Math.min(4,S.list.size)}</button>`:""}
+    <button class="btno sm" type="button" id="r5all">Show every home</button>`;
+  $("r5saveall").onclick=()=>{S.list.forEach(i=>S.fav.add(i));st.patch({fav:[...S.fav]});toast("Added to your shortlist");renderResults()};
+  if($("r5cmpall"))$("r5cmpall").onclick=()=>{S.cmp=new Set([...S.list].slice(0,4));renderCmp();if(S.cmp.size>1)showCompare();else toast("Pick at least two to compare")};
+  $("r5all").onclick=()=>{S.list=null;S.page=1;renderResults()};
+}
+
+/* ── compare: the same list on listing pages and here, and a better table ── */
+const CK="obh.cmp";
+function cmpSave(){try{localStorage.setItem(CK,JSON.stringify([...S.cmp]))}catch(e){}}
+if(!qp.get("cmp")&&!S.cmp.size){try{(JSON.parse(localStorage.getItem(CK)||"[]")||[]).map(Number).filter(i=>byId(i)).slice(-4).forEach(i=>S.cmp.add(i))}catch(e){}}
+const _rc=renderCmp;
+window.renderCmp=function(){_rc.apply(this,arguments);cmpSave()};
+renderCmp=window.renderCmp;
+
+function allIn(p){const c=COSTS[p.country];if(p.noCosts)return p.usd;return c?Math.round(p.usd*(1+(c.lo+c.hi)/200)):null}
+window.showCompare=function(){
+  const ps=[...S.cmp].map(byId).filter(Boolean);
+  if(ps.length<2){toast("Pick at least two to compare");return}
+  const best=(get,dir)=>{const v=ps.map(get).map(x=>x==null||x===""||isNaN(+x)?null:+x);const ok=v.filter(x=>x!=null);
+    if(ok.length<2)return()=>false;const b=dir<0?Math.min(...ok):Math.max(...ok);if(ok.every(x=>x===b))return()=>false;return i=>v[i]===b};
+  const mk=(get,dir)=>best(get,dir);
+  const rows=[
+    ["",(p)=>p.img?`<img src="${esc(p.img.replace(/\.webp$/,"@480.webp"))}" alt="${esc(p.type)} at ${esc(p.loc)}" width="240" height="160" loading="lazy" style="width:100%;max-width:220px;aspect-ratio:3/2;object-fit:cover;border-radius:10px;display:block">`:"",null],
+    ["Price",p=>`<b>${money(p.usd)}</b>`,mk(p=>p.usd,-1)],
+    ["All-in estimate",p=>{const a=allIn(p);return a?money(a):"—"},mk(allIn,-1)],
+    ["Price per m²",p=>p.ppm?money(p.ppm):"—",mk(p=>p.ppm,-1)],
+    ["Local price",p=>esc(p.local||"—"),null],
+    ["Where",p=>p.flag+" "+esc(p.loc)+", "+esc(p.country),null],
+    ["Type",p=>esc(p.type),null],
+    ["Bedrooms",p=>p.bd==null?"—":(p.bd===0?"Studio":p.bd),mk(p=>p.bd,1)],
+    ["Bathrooms",p=>p.ba??"—",mk(p=>p.ba,1)],
+    ["Built area",p=>area(p.built),mk(p=>p.built,1)],
+    ["Plot",p=>area(p.land),mk(p=>p.land,1)],
+    ["Facilities",p=>`<b>${p.facN}</b>`,mk(p=>p.facN,1)],
+    ["Ready to move in",p=>p.np?"No: off-plan or new build":"Yes",null],
+    ["Foreign ownership",p=>`<span class="tag ${OWN[p.own][2]}">${OWN[p.own][0]} ${OWN[p.own][1]}</span>`,null],
+    ["Seller's advert",p=>p.down?`<span class="tag t-down">Gone since ${esc(p.down)}</span>`:(p.verified?"Link checked":"Not yet checked"),null],
+    ["Proof of frontage",p=>`<i style="font-size:12.5px">${esc(p.evid)}</i>`,null],
+    ["",p=>`<a href="${pagePath(p)}">Full listing</a> · <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.src)} ↗</a><br><button class="btno sm" type="button" data-r5rm="${p.id}" style="margin-top:8px">Remove</button>`,null]];
+  const link=location.origin+"/?cmp="+ps.map(p=>p.id).join(",");
+  openModal(`Comparing ${ps.length} beachfront homes`,
+    `<div class="r5act" style="margin-bottom:10px"><button class="btnp sm" type="button" id="r5cshare">Share this comparison</button>
+      <button class="btno sm" type="button" id="r5csave">Save all ${ps.length} to my shortlist</button>
+      <span class="r5note" style="margin:0"><span class="r5best">best</span> marks the lowest price and the most space in each row. All-in adds the midpoint of the country's purchase costs.</span></div>
+    <div class="tw r5cmp"><table><thead><tr><td></td>${ps.map(p=>`<th scope="col">${p.flag} ${esc(p.loc.split(",")[0])}</th>`).join("")}</tr></thead><tbody>
+    ${rows.map(([l,f,b])=>`<tr><th scope="row">${l}</th>${ps.map((p,i)=>`<td${b&&b(i)?' class="r5win"':""}>${f(p)}${b&&b(i)?' <span class="r5best">best</span>':""}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+  $("r5cshare").onclick=()=>{copyOrShare(link,"Beachfront homes side by side","Comparison link copied");ev("share_compare",{n:ps.length})};
+  $("r5csave").onclick=()=>{ps.forEach(p=>S.fav.add(p.id));st.patch({fav:[...S.fav]});toast("All "+ps.length+" on your shortlist");renderResults()};
+  try{const u=new URL(location.href);u.searchParams.set("cmp",ps.map(p=>p.id).join(","));history.replaceState(history.state,"",(u.pathname+u.search).replace(/%2C/gi,",")+u.hash)}catch(e){}
+  ev("compare_open",{n:ps.length});
+};
+showCompare=window.showCompare;
+document.addEventListener("click",e=>{
+  const r=e.target.closest("[data-r5rm]");if(!r)return;
+  S.cmp.delete(+r.dataset.r5rm);renderCmp();renderResults();
+  if(S.cmp.size>1)showCompare();else{closeAll();toast("Add another home to compare")}
+});
+/* closing the comparison takes ?cmp= out of the address, so a reload does not reopen it */
+const _ca5=closeAll;
+window.closeAll=function(){const r=_ca5.apply(this,arguments);try{const u=new URL(location.href);if(u.searchParams.has("cmp")){u.searchParams.delete("cmp");history.replaceState(history.state,"",(u.pathname+u.search).replace(/%2C/gi,",")+u.hash)}}catch(e){}return r};
+closeAll=window.closeAll;
+
+/* ── /#shortlist opens the shortlist (the listing pages link here) ── */
+function hashRoute(h){if((h||location.hash)==="#shortlist"){S.panelTab="saved";nav("panel")}}
+addEventListener("hashchange",()=>hashRoute());
+setTimeout(()=>hashRoute(window.BOOT_HASH),0);
+
+/* ── keep everything painted ── */
+const st5=document.createElement("style");
+st5.textContent=`.r5act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.r5note{color:var(--muted);font-size:13px;margin:0 0 14px;max-width:72ch}
+.r5new{color:var(--ok,#0a7a3d);font-weight:750}
+.r5list{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px}
+.r5list>span{flex:1 1 220px}
+.r5cmp table{min-width:520px}
+.r5cmp tbody th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em;font-weight:750;white-space:nowrap;text-align:left;vertical-align:top;position:sticky;left:0;background:var(--surface);z-index:1}
+.r5cmp td{vertical-align:top}
+.r5win{background:color-mix(in srgb,var(--ok,#0a7a3d) 9%,transparent)}
+.r5best{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:1px 6px;background:var(--okbg,#e3f4ea);color:var(--okink,#075c2e)}
+[data-theme="dark"] .r5best{background:#123d26;color:#bff0d2}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .r5best{background:#123d26;color:#bff0d2}}`;
+document.head.appendChild(st5);
+
+const _rr5=renderResults;
+window.renderResults=function(){
+  const r=_rr5.apply(this,arguments);
+  try{listBanner();
+    if(S.list){const u=new URL(location.href);u.searchParams.set("list",[...S.list].join(","));history.replaceState(history.state,"",(u.pathname+u.search).replace(/%2C/gi,",")+u.hash)}
+    else if(new URLSearchParams(location.search).has("list")){const u=new URL(location.href);u.searchParams.delete("list");history.replaceState(history.state,"",(u.pathname+u.search).replace(/%2C/gi,",")+u.hash)}
+  }catch(e){}
+  return r;
+};
+renderResults=window.renderResults;
+renderCmp();
+renderResults();
+})();
 </script>
 <script>/* Cloudflare Zaraz adds a second Clarity tag (wqn50nb6kp) after ours. Without this, Clarity's own duplicate guard misses it and throws "reading 'unshift'" on every page. This keeps the loaded flag when clarity.js swaps its function, so the second tag stands down as Clarity intends. */ (function(w){var f;try{Object.defineProperty(w,'clarity',{configurable:true,get:function(){return f},set:function(n){if(typeof n=='function'&&f&&(f.t||f.v)&&!n.t&&!n.v){n.t=1}f=n}})}catch(e){}})(window);
 if(!window.clarity)(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","z4eqcmaic7");</script></body>
