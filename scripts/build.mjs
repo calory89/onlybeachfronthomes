@@ -101,6 +101,7 @@ if (NEW_REJECTIONS.length) {
   const held = [];
   for (const a of ADDITIONS) {
     const say = `addition ${a.id} (${a.name || "unnamed"})`;
+    if (retiredIds.has(a.id)) continue;
     if (!a.id || have.has(a.id)) { console.error(`${say}: id is missing or already in the inventory`); process.exit(1) }
     for (const k of ["name", "country", "region", "loc", "usd", "type", "url", "src", "evid", "img", "own", "added"]) {
       if (a[k] === undefined || a[k] === "") { console.error(`${say}: ${k} is missing`); process.exit(1) }

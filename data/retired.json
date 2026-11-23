@@ -42,5 +42,27 @@
   "reason": "duplicate",
   "replacement": 34,
   "note": "Two identical units in the same ICON V Thalpe project, same price and the same seller wording. One listing is enough to show the project; the other unit is linked from it."
+ },
+ {
+  "id": 514,
+  "name": "2-bedroom apartment on the front row, Balchik",
+  "country": "Bulgaria",
+  "loc": "Balchik, Bulgaria",
+  "usd": 104025,
+  "retired": "2026-11-23",
+  "reason": "duplicate",
+  "replacement": 515,
+  "note": "Two sessions added the same OLX Bulgaria advert on the same day, under ids 514 and 515. Listing 515 is the one we keep."
+ },
+ {
+  "id": 545,
+  "name": "3-bedroom apartment on the front row, Pomorie",
+  "country": "Bulgaria",
+  "loc": "Pomorie, Bulgaria",
+  "usd": 240900,
+  "retired": "2026-11-23",
+  "reason": "duplicate",
+  "replacement": 468,
+  "note": "The same 195 square metre front-line apartment in Pomorie, at the same price, was advertised twice on OLX Bulgaria. Listing 468 is the one we keep."
  }
 ]
