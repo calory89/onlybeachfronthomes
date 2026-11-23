@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Downloads the photo for every listing in data/additions.json that does not
+"""Downloads the photo for every listing in data/additions*.json that does not
 have one in public/img yet, and writes the three variants the pages ask for.
 
 This exists because a listing is worth nothing here without a real photograph
@@ -11,10 +11,10 @@ build instead of breaking this one.
 A placeholder is the way fake inventory gets into an index, so anything that
 is not real image bytes of a sensible size is refused and reported.
 """
-import json, os, sys, io, urllib.request
+import glob, json, os, sys, io, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ADD = os.path.join(ROOT, "data", "additions.json")
+ADD = os.path.join(ROOT, "data", "additions*.json")
 IMG = os.path.join(ROOT, "public", "img")
 COORDS = os.path.join(ROOT, "src", "coords.json")
 UA = "OnlyBeachfrontHomesBot/1.0 (+https://onlybeachfronthomes.com/methodology/)"
@@ -57,12 +57,24 @@ def merge_coords(adds):
         print(f"coordinates: {added} written into src/coords.json")
 
 
+def additions():
+    """Every data/additions*.json, in name order. Rounds of harvesting write
+    their own file rather than all rewriting one, so there is more than one."""
+    rows = []
+    for f in sorted(glob.glob(ADD)):
+        part = json.load(open(f, encoding="utf8"))
+        rows += part
+        print(f"{os.path.basename(f)}: {len(part)} listing(s)")
+    return rows
+
+
 def main():
-    if not os.path.exists(ADD):
-        print("no data/additions.json, nothing to fetch")
+    files = sorted(glob.glob(ADD))
+    if not files:
+        print("no data/additions*.json, nothing to fetch")
         return 0
     from PIL import Image
-    adds = json.load(open(ADD, encoding="utf8"))
+    adds = additions()
     os.makedirs(IMG, exist_ok=True)
     wrote, skipped, failed = 0, 0, []
 

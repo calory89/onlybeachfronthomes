@@ -2,7 +2,7 @@ name: Listing photos
 
 # A listing is not published here without a real photograph from the seller's
 # own page, and the photograph has to be in the repository for Cloudflare to
-# serve it. This downloads the ones data/additions.json is still waiting for,
+# serve it. This downloads the ones data/additions*.json are waiting for,
 # converts them, and commits them, which triggers the deploy that publishes
 # those listings. The build holds a photoless addition back rather than
 # failing, so nothing here can take the site down.
@@ -10,7 +10,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "data/additions.json"
+      - "data/additions*.json"
       - "scripts/fetchimg.py"
       - ".github/workflows/images.yml"
   workflow_dispatch:
@@ -43,6 +43,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "no new photographs"
           else
-            git commit -m "Photographs and coordinates for the listings in data/additions.json"
+            git commit -m "Photographs and coordinates for the listings in data/additions*.json"
             git push
           fi
