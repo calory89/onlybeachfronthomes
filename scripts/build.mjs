@@ -270,8 +270,18 @@ const NO_DASH = [
   ["`${p.name} — ${p.facN} facilities`", "`${p.name}: ${p.facN} facilities`"],
 ];
 for (const [from, to] of NO_DASH) {
-  if (!app.includes(from)) { console.error(`the no-em-dash pass no longer matches: ${from.slice(0, 48)}`); process.exit(1) }
-  app = app.split(from).join(to);
+  if (app.includes(from)) { app = app.split(from).join(to); continue }
+  /* The sentence may have been fixed in the template itself since this list
+     was written, and then there is nothing left to do and nothing wrong. The
+     refusal is for the other case: neither the dashed sentence nor the fixed
+     one is in the template any more, which means the pass is now aimed at
+     words that do not exist and a real em dash could walk straight past it.
+     This cost a day's deploys on 23 November: the template was corrected in
+     one commit, the list still demanded the old wording, and every build
+     after it refused. */
+  if (app.includes(to)) continue;
+  console.error(`the no-em-dash pass no longer matches: ${from.slice(0, 48)}`);
+  process.exit(1);
 }
 
 /* The homepage's structured data was a 16 KB literal typed into the template
