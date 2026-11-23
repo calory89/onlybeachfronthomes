@@ -21,12 +21,12 @@ page("/claim-check/", "Check a listing",
   `Paste a property listing and see what the seller actually claimed | ${BRAND}`,
   `Paste any beachfront listing's description and this page tells you whether the seller made a claim about where the building stands, a claim about atmosphere, or quietly stated a distance. Runs in your browser; nothing you paste is sent anywhere.`,
   `<h1>Paste a listing. See what the seller actually claimed.</h1>
-<p class="lead">This is the test we run on every property before it is allowed into the index, with nothing held back. Paste the description from any portal, in any of the fourteen languages below, and it will tell you which of three things the seller did: made a claim about <strong>where the building stands</strong>, made a claim about <strong>atmosphere</strong>, or <strong>stated a distance</strong> and settled the matter themselves.</p>
+<p class="lead">This is the test we run on every property before it is allowed into the index, with nothing held back. Paste the description from any portal, in any of the fifteen languages below, and it will tell you which of three things the seller did: made a claim about <strong>where the building stands</strong>, made a claim about <strong>atmosphere</strong>, or <strong>stated a distance</strong> and settled the matter themselves.</p>
 <p class="note">It runs in your browser. Nothing you paste leaves your device, there is no account, and we never see it. You can read the whole thing in this page's source.</p>
 
 <div class="card">
 <label for="cc-in"><b>The seller's description</b></label>
-<textarea id="cc-in" rows="8" style="width:100%;box-sizing:border-box;font:inherit;padding:.6rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);max-width:100%" placeholder="Paste the description here, in its original language. Do not translate it first: the translation is where the claim usually changes."></textarea>
+<textarea id="cc-in" rows="8" style="width:100%;box-sizing:border-box;font:inherit;padding:.6rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);max-width:100%" placeholder="Paste the description here, in its original language. Do not translate it first: the translation is where the claim usually changes."></textarea>
 <div class="jump" style="margin-top:.6rem">
   <button class="btn" id="cc-go" type="button">Read it</button>
   <button class="btn ghost" id="cc-ex1" type="button">Try a real pass</button>
@@ -46,6 +46,8 @@ page("/claim-check/", "Check a listing",
 <h2>Why the original language matters</h2>
 <p>A Romanian advert that says <i>la malul mării</i> translates to "on the sea shore", which sounds positional, and is not: it is what an agent there writes about anything within sight of the coast, the way an English agent writes "by the sea". <i>Prima linie la mare</i> is the positional one. Translate first and you lose the difference, which is why this page reads the original and why the index quotes the seller in their own language with our translation marked as ours.</p>
 
+<p>Polish has the sharper version of the same trap. <i>W pierwszej linii zabudowy</i> translates as "in the first line of buildings", which reads as a claim about the sea and is not: it is a planning term for the front row of buildings on any street, and an advert used it about a town centre. The positional one names the water, <i>pierwsza linia brzegowa</i>, the first line of the shore. So this page counts a Polish first line only when a water word stands within forty characters of it, which is the rule the index itself runs on. An advert that says <i>pierwsza linia</i> and names no water is not read as a claim about where the building stands.</p>
+
 <h2>The vocabulary it uses</h2>
 <p>The same lists the index runs on, published so you can disagree with them. <a href="/glossary/">The glossary has the full version with notes on each phrase.</a></p>
 <div id="cc-vocab" class="card"></div>
@@ -63,6 +65,7 @@ var POS = {
   "Portuguese": ["primeira linha","1ª linha","frente mar","frente ao mar","frente de mar","frente a praia","frente à praia","pe na areia","pé na areia","pe na praia","acesso directo a praia","acesso direto a praia","em frente a praia","em frente à praia"],
   "Romanian": ["prima linie","direct pe plaja","direct pe plajă","chiar pe plaja","acces direct la plaja","acces direct la plajă"],
   "Bulgarian": ["първа линия","на плажа","на брега на морето","директен достъп до плажа"],
+  "Polish": ["pierwsza linia brzegowa","pierwszej linii brzegowej","pierwsza linia morza","przy samej plazy","przy samej plaży","bezposrednio przy plazy","bezpośrednio przy plaży","bezposrednio nad morzem","bezpośrednio nad morzem","nad samym morzem","wejscie na plaze","wejście na plażę","wyjscie na plaze","wyjście na plażę"],
   "Italian": ["fronte mare","sulla spiaggia","direttamente sulla spiaggia","accesso diretto alla spiaggia","piedi nella sabbia"],
   "French": ["pieds dans l'eau","les pieds dans l'eau","acces direct a la plage","accès direct à la plage","front de mer","premiere ligne","première ligne"],
   "German": ["direkt am strand","am strand gelegen","strandlage","erste reihe"],
@@ -73,24 +76,54 @@ var POS = {
   "Dutch": ["aan het strand","eerste lijn"],
   "Thai and Indonesian": ["tepi pantai","di pinggir pantai","ติดทะเล"]
 };
-var ATM = ["by the sea","near the beach","close to the beach","sea view","sea views","seaside","walk to the beach","short walk","stroll to the beach","a short stroll","junto al mar","vistas al mar","cerca de la playa","a pasos de la playa","junto a la praia","vista mar","vistas de mar","perto da praia","junto a praia","la malul marii","la malul mării","pe malul marii","vedere la mare","aproape de plaja","край морето","морска гледка","близо до плажа","vicino al mare","vista mare","pres de la plage","près de la plage","vue mer","strandnah","meerblick","θαλασσινή θέα","denize yakin","deniz manzarali","deniz manzaralı","blizu mora","pogled na more"];
-var WATER = ["beach","sea","ocean","shore","sand","playa","mar","praia","areal","plaja","plaj","mare","spiaggia","plage","strand","мор","плаж","θαλασσ","παραλ","more","sjø","hav","zee","pantai"];
-var UNITS = ["m","mt","mts","km","meter","meters","metre","metres","metro","metros","metri","metrov","metara","м","км","метра","метри","min","mins","minute","minutes","minuto","minutos","minuti","minute","мин","минути","walk","gehminuten"];
+var ATM = ["by the sea","near the beach","close to the beach","sea view","sea views","seaside","walk to the beach","short walk","stroll to the beach","a short stroll","junto al mar","vistas al mar","cerca de la playa","a pasos de la playa","junto a la praia","vista mar","vistas de mar","perto da praia","junto a praia","la malul marii","la malul mării","pe malul marii","vedere la mare","aproape de plaja","край морето","морска гледка","близо до плажа","vicino al mare","vista mare","pres de la plage","près de la plage","vue mer","strandnah","meerblick","θαλασσινή θέα","denize yakin","deniz manzarali","deniz manzaralı","blizu mora","pogled na more","nad morzem","blisko plazy","blisko plaży","widok na morze","w poblizu plazy","w pobliżu plaży","niedaleko plazy","niedaleko plaży"];
+var WATER = ["beach","sea","ocean","shore","sand","playa","mar","praia","areal","plaja","plaj","mare","spiaggia","plage","strand","мор","плаж","θαλασσ","παραλ","more","sjø","hav","zee","pantai","plaz","plaż","morz","bałtyk","baltyk"];
+var UNITS = ["m","mt","mts","km","meter","meters","metre","metres","metro","metros","metri","metrov","metara","м","км","метра","метри","min","mins","minute","minutes","minuto","minutos","minuti","minute","мин","минути","metrow","metrów","minut","minuty","walk","gehminuten"];
 
 /* Folding keeps the search simple: one case, one set of quote marks, single
    spaces. Accents are kept, and every phrase above is listed in both the
    accented and the bare spelling, because a seller writes either. */
 function fold(t){
-  return String(t).toLowerCase()
+  var s = String(t).toLowerCase()
     .split("’").join("'").split("´").join("'")
-    .split("–").join(" ").split("—").join(" ")
-    .replace(/[\\s]+/g, " ")
-    .replace(/ +/g, " ");
+    .split("–").join(" ").split("—").join(" ");
+  /* Every control character, and the no-break space portals love, becomes one
+     ordinary space, so a phrase broken across two lines still matches. Done by
+     hand because this file's page bodies are template literals and a backslash
+     in one of them does not reach the browser intact. */
+  var out = "";
+  for (var i = 0; i < s.length; i++){
+    var code = s.charCodeAt(i);
+    out += (code < 33 || code === 160) ? " " : s.charAt(i);
+  }
+  return out.replace(/ +/g, " ");
 }
 function findAny(hay, list){
   for (var i = 0; i < list.length; i++){
     var at = hay.indexOf(list[i]);
     if (at > -1) return { phrase: list[i], at: at };
+  }
+  return null;
+}
+
+/* Polish needs one rule a flat phrase list cannot express. "W pierwszej linii"
+   is a claim about a front row, and the row is only the sea's if the sea is
+   named beside it: "pierwszej linii zabudowy od morza" places the building at
+   the water, while "w pierwszej linii zabudowy" on its own is a planning term
+   for the front row of buildings on any street. Scanned by hand within forty
+   characters, the same way a distance is, so a reader can follow it. */
+var PL_ROW = ["pierwszej linii","pierwsza linia","pierwszą linią","pierwszej linie"];
+var PL_WATER = ["morz","plaz","plaż","bałtyk","baltyk","brzeg"];
+function findPolishRow(hay){
+  for (var i = 0; i < PL_ROW.length; i++){
+    var at = hay.indexOf(PL_ROW[i]);
+    while (at > -1){
+      var around = hay.slice(Math.max(0, at - 40), Math.min(hay.length, at + PL_ROW[i].length + 40));
+      for (var w = 0; w < PL_WATER.length; w++){
+        if (around.indexOf(PL_WATER[w]) > -1) return { phrase: PL_ROW[i], at: at };
+      }
+      at = hay.indexOf(PL_ROW[i], at + 1);
+    }
   }
   return null;
 }
@@ -138,7 +171,7 @@ function read(text){
   var dist = findDistance(hay);
   var flat = [];
   for (var lang in POS) if (POS.hasOwnProperty(lang)) for (var i = 0; i < POS[lang].length; i++) flat.push(POS[lang][i]);
-  var pos = findAny(hay, flat);
+  var pos = findAny(hay, flat) || findPolishRow(hay);
   var atm = findAny(hay, ATM);
   if (dist) {
     return { kind: "dist", title: "The seller states a distance, which settles it",
@@ -198,12 +231,12 @@ page("/es/comprobar-anuncio/", {
   crumbs: [H, ["/es/comprobar-anuncio/", "Comprobar un anuncio"]],
   alt: [{ lang: "en", href: "/claim-check/" }, { lang: "es", href: "/es/comprobar-anuncio/" }],
   body: `<h1>Pegue un anuncio. Vea qué afirmó de verdad el vendedor.</h1>
-<p class="lead">Este es el test que pasamos a cada propiedad antes de dejarla entrar en el índice, sin quitarle nada. Pegue la descripción de cualquier portal, en cualquiera de los catorce idiomas de abajo, y le dirá cuál de las tres cosas hizo el vendedor: afirmar <strong>dónde está el edificio</strong>, describir <strong>el ambiente</strong>, o <strong>dar una distancia</strong> y contestarse solo.</p>
+<p class="lead">Este es el test que pasamos a cada propiedad antes de dejarla entrar en el índice, sin quitarle nada. Pegue la descripción de cualquier portal, en cualquiera de los quince idiomas de abajo, y le dirá cuál de las tres cosas hizo el vendedor: afirmar <strong>dónde está el edificio</strong>, describir <strong>el ambiente</strong>, o <strong>dar una distancia</strong> y contestarse solo.</p>
 <p class="note">Funciona en su navegador. Nada de lo que pegue sale de su dispositivo, no hay cuenta y nosotros no lo vemos. Puede leer el código entero en el fuente de esta página.</p>
 
 <div class="card">
 <label for="cc-in"><b>La descripción del vendedor</b></label>
-<textarea id="cc-in" rows="8" style="width:100%;box-sizing:border-box;font:inherit;padding:.6rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);max-width:100%" placeholder="Pegue aquí la descripción, en su idioma original. No la traduzca antes: la traducción es justo donde suele cambiar la afirmación."></textarea>
+<textarea id="cc-in" rows="8" style="width:100%;box-sizing:border-box;font:inherit;padding:.6rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);max-width:100%" placeholder="Pegue aquí la descripción, en su idioma original. No la traduzca antes: la traducción es justo donde suele cambiar la afirmación."></textarea>
 <div class="jump" style="margin-top:.6rem">
   <button class="btn" id="cc-go" type="button">Léelo</button>
   <button class="btn ghost" id="cc-ex1" type="button">Probar uno que pasa</button>
@@ -223,6 +256,8 @@ page("/es/comprobar-anuncio/", {
 <h2>Por qué importa el idioma original</h2>
 <p>Un anuncio rumano que dice <i>la malul mării</i> se traduce como "a la orilla del mar", que suena a posición y no lo es: es lo que un agente de allí escribe de cualquier cosa a la vista de la costa, igual que aquí se escribe "junto al mar". La de posición es <i>prima linie la mare</i>. Si traduce primero, pierde la diferencia. Por eso esta página lee el original, y por eso el índice cita al vendedor en su idioma con nuestra traducción marcada como nuestra.</p>
 
+<p>El polaco tiene la versión más afilada de la misma trampa. <i>W pierwszej linii zabudowy</i> se traduce como "en la primera línea de edificación", que suena a afirmación sobre el mar y no lo es: es un término urbanístico que vale para la primera fila de casas de cualquier calle, y un anuncio lo usaba hablando del centro del pueblo. La de posición nombra el agua, <i>pierwsza linia brzegowa</i>, la primera línea de la orilla. Así que esta página solo cuenta una primera línea polaca cuando hay una palabra de agua a menos de cuarenta caracteres, que es la regla con la que funciona el índice. Un anuncio que diga <i>pierwsza linia</i> y no nombre agua no se lee como afirmación de posición.</p>
+
 <h2>El vocabulario que usa</h2>
 <p>Las mismas listas con las que funciona el índice, publicadas para que pueda discutirlas. <a href="/es/glosario/">El glosario tiene la versión completa con notas de cada frase.</a></p>
 <div id="cc-vocab" class="card"></div>
@@ -237,6 +272,7 @@ var POS = {
   "Portugués": ["primeira linha","1ª linha","frente mar","frente ao mar","frente de mar","frente a praia","frente à praia","pe na areia","pé na areia","acesso directo a praia","acesso direto a praia","em frente a praia","em frente à praia"],
   "Rumano": ["prima linie","direct pe plaja","direct pe plajă","chiar pe plaja","acces direct la plaja","acces direct la plajă"],
   "Búlgaro": ["първа линия","на плажа","на брега на морето","директен достъп до плажа"],
+  "Polaco": ["pierwsza linia brzegowa","pierwszej linii brzegowej","pierwsza linia morza","przy samej plazy","przy samej plaży","bezposrednio przy plazy","bezpośrednio przy plaży","bezposrednio nad morzem","bezpośrednio nad morzem","nad samym morzem","wejscie na plaze","wejście na plażę","wyjscie na plaze","wyjście na plażę"],
   "Italiano": ["fronte mare","sulla spiaggia","direttamente sulla spiaggia","accesso diretto alla spiaggia","piedi nella sabbia"],
   "Francés": ["pieds dans l'eau","les pieds dans l'eau","acces direct a la plage","accès direct à la plage","front de mer","premiere ligne","première ligne"],
   "Alemán": ["direkt am strand","am strand gelegen","strandlage","erste reihe"],
@@ -247,19 +283,49 @@ var POS = {
   "Neerlandés": ["aan het strand","eerste lijn"],
   "Tailandés e indonesio": ["tepi pantai","di pinggir pantai","ติดทะเล"]
 };
-var ATM = ["by the sea","near the beach","close to the beach","sea view","sea views","seaside","walk to the beach","stroll to the beach","junto al mar","vistas al mar","cerca de la playa","a pasos de la playa","vista mar","vistas de mar","perto da praia","junto a praia","la malul marii","la malul mării","pe malul marii","vedere la mare","aproape de plaja","край морето","морска гледка","близо до плажа","vicino al mare","vista mare","pres de la plage","près de la plage","vue mer","strandnah","meerblick","denize yakin","deniz manzarali","blizu mora","pogled na more"];
-var WATER = ["beach","sea","ocean","shore","sand","playa","mar","praia","areal","plaja","plaj","mare","spiaggia","plage","strand","мор","плаж","θαλασσ","παραλ","more","sjø","hav","zee","pantai"];
-var UNITS = ["m","mt","mts","km","meter","meters","metre","metres","metro","metros","metri","м","км","метра","метри","min","mins","minuto","minutos","minuti","minute","minutes","мин","walk","gehminuten"];
+var ATM = ["by the sea","near the beach","close to the beach","sea view","sea views","seaside","walk to the beach","stroll to the beach","junto al mar","vistas al mar","cerca de la playa","a pasos de la playa","vista mar","vistas de mar","perto da praia","junto a praia","la malul marii","la malul mării","pe malul marii","vedere la mare","aproape de plaja","край морето","морска гледка","близо до плажа","vicino al mare","vista mare","pres de la plage","près de la plage","vue mer","strandnah","meerblick","denize yakin","deniz manzarali","blizu mora","pogled na more","nad morzem","blisko plazy","blisko plaży","widok na morze","w poblizu plazy","w pobliżu plaży","niedaleko plazy","niedaleko plaży"];
+var WATER = ["beach","sea","ocean","shore","sand","playa","mar","praia","areal","plaja","plaj","mare","spiaggia","plage","strand","мор","плаж","θαλασσ","παραλ","more","sjø","hav","zee","pantai","plaz","plaż","morz","bałtyk","baltyk"];
+var UNITS = ["m","mt","mts","km","meter","meters","metre","metres","metro","metros","metri","м","км","метра","метри","min","mins","minuto","minutos","minuti","minute","minutes","мин","metrow","metrów","minut","minuty","walk","gehminuten"];
 
 function fold(t){
-  return String(t).toLowerCase()
+  var s = String(t).toLowerCase()
     .split("’").join("'").split("´").join("'")
-    .split("–").join(" ").split("—").join(" ")
-    .replace(/[\\s]+/g, " ")
-    .replace(/ +/g, " ");
+    .split("–").join(" ").split("—").join(" ");
+  /* Every control character, and the no-break space portals love, becomes one
+     ordinary space, so a phrase broken across two lines still matches. Done by
+     hand because this file's page bodies are template literals and a backslash
+     in one of them does not reach the browser intact. */
+  var out = "";
+  for (var i = 0; i < s.length; i++){
+    var code = s.charCodeAt(i);
+    out += (code < 33 || code === 160) ? " " : s.charAt(i);
+  }
+  return out.replace(/ +/g, " ");
 }
 function findAny(hay, list){
   for (var i = 0; i < list.length; i++){ var at = hay.indexOf(list[i]); if (at > -1) return { phrase: list[i], at: at } }
+  return null;
+}
+
+/* Polish needs one rule a flat phrase list cannot express. "W pierwszej linii"
+   is a claim about a front row, and the row is only the sea's if the sea is
+   named beside it: "pierwszej linii zabudowy od morza" places the building at
+   the water, while "w pierwszej linii zabudowy" on its own is a planning term
+   for the front row of buildings on any street. Scanned by hand within forty
+   characters, the same way a distance is, so a reader can follow it. */
+var PL_ROW = ["pierwszej linii","pierwsza linia","pierwszą linią","pierwszej linie"];
+var PL_WATER = ["morz","plaz","plaż","bałtyk","baltyk","brzeg"];
+function findPolishRow(hay){
+  for (var i = 0; i < PL_ROW.length; i++){
+    var at = hay.indexOf(PL_ROW[i]);
+    while (at > -1){
+      var around = hay.slice(Math.max(0, at - 40), Math.min(hay.length, at + PL_ROW[i].length + 40));
+      for (var w = 0; w < PL_WATER.length; w++){
+        if (around.indexOf(PL_WATER[w]) > -1) return { phrase: PL_ROW[i], at: at };
+      }
+      at = hay.indexOf(PL_ROW[i], at + 1);
+    }
+  }
   return null;
 }
 function isDigit(ch){ return ch >= "0" && ch <= "9" }
@@ -293,7 +359,7 @@ function read(text){
   var dist = findDistance(hay);
   var flat = [];
   for (var lang in POS) if (POS.hasOwnProperty(lang)) for (var i = 0; i < POS[lang].length; i++) flat.push(POS[lang][i]);
-  var pos = findAny(hay, flat), atm = findAny(hay, ATM);
+  var pos = findAny(hay, flat) || findPolishRow(hay), atm = findAny(hay, ATM);
   if (dist) return { kind: "dist", title: "El vendedor da una distancia, y eso zanja el asunto", hit: dist, hay: hay,
     body: "Un número con unidad cerca de una palabra de agua gana a cualquier adjetivo de la página. " + (pos ? "Este anuncio además hace una afirmación de posición (" + escapeHtml(pos.phrase) + "), y las dos se contradicen. Nosotros descartamos por el número: es la parte en la que el vendedor acepta ser concreto. " : "") + "Si el número le vale, perfecto. Si la página además decía primera línea, ya sabe de qué mitad fiarse." };
   if (pos) return { kind: "pos", title: "Afirmación de posición, que es la que vale", hit: pos, hay: hay,
