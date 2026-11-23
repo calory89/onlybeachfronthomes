@@ -404,6 +404,7 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
 ${lc0 && lc0.last_live ? `<p class="lastchk">Seller's page last confirmed live on ${esc(lc0.last_live)}.</p>` : ""}
 </div>
 <div><img class="lphoto" src="/${p.img}" alt="${esc(p.type + " on the beach at " + p.loc + ", " + p.country)}" width="760" height="507" fetchpriority="high" decoding="async">
+${(p.gal || []).length ? `<ul class="lgal" aria-label="More photos">${p.gal.map((g, i) => `<li><a href="/${g}" target="_blank" rel="noopener"><img src="/${g.replace(/\.webp$/, "@480.webp")}" alt="Photo ${i + 2} of ${p.gal.length + 1}: ${esc(p.type)} at ${esc(p.loc.split(",")[0])}" width="160" height="107" loading="lazy" decoding="async"></a></li>`).join("")}</ul>` : ""}
 <p class="note" style="margin-top:8px">Photo published by ${esc(p.src)}${p.note ? "" : "."}</p></div>
 </div>
 

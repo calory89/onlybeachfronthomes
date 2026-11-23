@@ -300,6 +300,7 @@ ${gridEs(list)}`,
 <div class="sharebar"><button type="button" data-act="save" data-id="${p.id}" aria-pressed="false">☆ Guardar</button><button type="button" data-act="share">Compartir</button><button type="button" data-act="copy">Copiar enlace</button><a href="https://wa.me/?text=${encodeURIComponent((p.name_es || p.name) + " https://onlybeachfronthomes.com" + url)}" rel="nofollow noopener" target="_blank">WhatsApp</a><a href="mailto:?subject=${encodeURIComponent(p.name_es || p.name)}&body=${encodeURIComponent("https://onlybeachfronthomes.com" + url)}">Email</a><button type="button" data-act="print">Imprimir</button><button type="button" data-act="cmp" data-id="${p.id}" aria-pressed="false">Comparar</button><a class="cmpgo" hidden href="/">Comparar</a></div>
 </div>
 <div><img class="lphoto" src="/${p.img}" alt="${esc(p.type)} sobre la playa en ${esc(p.loc)}, ${esc(esCountry(p.country))}" width="760" height="507" fetchpriority="high" decoding="async">
+${(p.gal || []).length ? `<ul class="lgal" aria-label="Más fotos">${p.gal.map((g, i) => `<li><a href="/${g}" target="_blank" rel="noopener"><img src="/${g.replace(/\.webp$/, "@480.webp")}" alt="Foto ${i + 2} de ${p.gal.length + 1}: ${esc(p.type)} en ${esc(p.loc.split(",")[0])}" width="160" height="107" loading="lazy" decoding="async"></a></li>`).join("")}</ul>` : ""}
 <p class="note" style="margin-top:8px">Foto publicada por ${esc(p.src)}.</p></div>
 </div>
 <nav class="jump" aria-label="En esta página">
