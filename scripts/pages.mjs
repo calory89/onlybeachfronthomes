@@ -352,6 +352,9 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
 /listings.json
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=900
+/map.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
 /feed.xml
   Content-Type: application/rss+xml; charset=utf-8
 /admin/*
