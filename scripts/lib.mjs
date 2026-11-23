@@ -298,6 +298,26 @@ img{max-width:100%;height:auto}
 }
 @media print{.actionbar,.sharebar,.toast{display:none!important}}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) a.btn:not(.ghost){color:#fff}:root:not([data-theme="light"]) a.btn.ghost{color:var(--ink)}}
+/* Continuous round, 23 Nov: the static pages catch up with the app. The same
+   sun-over-waves mark as the search, and grid tiles that say size and price per
+   square metre on the photo, lift on hover and show a focus ring for keyboards. */
+.logo{display:inline-flex;align-items:center;gap:9px}
+.logo .mk{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;background:linear-gradient(150deg,#0d366b,#2a78d6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 2px 6px rgba(0,0,0,.25);flex:0 0 auto}
+.logo .lt{color:#fff}.logo .lt span{color:#8fc0f5}
+.tile{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.tile:hover{transform:translateY(-2px)}
+.tile:focus-within{outline:3px solid #1e6bc9;outline-offset:2px}
+.tile:focus-within a:focus{outline:none}
+.tile>a{position:relative;display:block}
+.tile .ovs{position:absolute;left:8px;bottom:8px;right:8px;display:flex;flex-wrap:wrap;gap:5px;pointer-events:none}
+.tile .ov{font-size:11.5px;font-weight:650;line-height:1;padding:5px 8px;border-radius:999px;background:rgba(255,255,255,.94);color:#14130f;box-shadow:0 1px 3px rgba(0,0,0,.18);font-variant-numeric:tabular-nums}
+.tile .ov.ovw{background:#fff6e0;color:#6b4a00}
+.tile .ts{font-size:13px;color:var(--ink2);margin:-4px 0 8px;font-variant-numeric:tabular-nums}
+.tile .tp{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){.tile,.tile img{transition:none}.tile:hover{transform:none}.tile:hover img{transform:none}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .tile:hover{border-color:rgba(255,255,255,.22)}:root:not([data-theme="light"]) .tile:focus-within{outline-color:#8fc0f5}}
+.fbar .fsort{margin-left:auto;font-size:13px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}.fbar .fsort select{font:inherit;font-size:13px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 10px;min-height:36px}
+@media(max-width:360px){.logo .lt{font-size:15px}.logo{gap:7px}}
 `.trim();
 
 /* Nearest airport with scheduled flights, and the nearest large one, measured

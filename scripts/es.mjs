@@ -2,7 +2,7 @@
    versión inglesa: la frase del vendedor se queda en su idioma original,
    porque es la prueba, y todo lo demás está escrito en español. */
 import { esc, slug, OWN, TYPES, BANDS, bandOf, typeOf, countryPath, listingPath, regionPath, bandPath, typePath, SITE, BRAND, airportsNear } from "./lib.mjs";
-import { layout, breadcrumbLD, COASTS, coastPath, COAST_ES } from "./pages.mjs";
+import { layout, breadcrumbLD, COASTS, coastPath, COAST_ES, ppmOf } from "./pages.mjs";
 import { countryAlts, homeAlts } from "./defr.mjs";
 import { ES, esCountry, esRegion, esCountryPath, esRegionPath, esBandPath, esTypePath, esListingPath, WRITTEN } from "./i18n.mjs";
 
@@ -124,17 +124,31 @@ export function generateEs(ctx) {
     alt: opts.alt || [],
   }));
 
-  const tileEs = p => `<article class="tile">
+  const specEs = p => { const b = []; if (p.bd === 0) b.push("Estudio"); else if (p.bd > 0) b.push(p.bd + (p.bd === 1 ? " dormitorio" : " dormitorios")); if (p.ba > 0) b.push(p.ba + (p.ba === 1 ? " baño" : " baños")); if (p.built > 0) b.push(p.built + " m²"); return b.length ? `<p class="ts">${b.join(" · ")}</p>` : ""; };
+  const overEs = p => { const o = []; const m = ppmOf(p); if (m) o.push(`<span class="ov">${eur(m)} USD/m²</span>`); if (p.np) o.push(`<span class="ov ovw">Sobre plano u obra nueva</span>`); return o.length ? `<span class="ovs">${o.join("")}</span>` : ""; };
+  /* The same filter bar as the English country page, which the Spanish one
+     never had (continuous round, 23 Nov). The script that drives it is shared. */
+  const TYPE_ES = { villas: "Villas", houses: "Casas", apartments: "Pisos", land: "Terrenos", "resort-units": "En complejos" };
+  const fbarEs = list => {
+    if (list.length < 6) return "";
+    const ts = TYPES.filter(t => list.some(p => (typeOf(p) || {}).slug === t.slug));
+    const caps = [250000, 500000, 1000000].filter(m => list.some(p => p.usd <= m) && list.some(p => p.usd > m));
+    return `<div class="fbar" data-filter-grid="cgrid" role="group" aria-label="Filtrar estas fichas"><button type="button" aria-pressed="true">Todas</button>${ts.length > 1 ? ts.map(t => `<button type="button" data-t="${t.slug}" aria-pressed="false">${esc(TYPE_ES[t.slug] || t.label)}</button>`).join("") : ""}${caps.map(m => `<button type="button" data-max="${m}" aria-pressed="false">Menos de ${usd(m)}</button>`).join("")}${list.some(p => p.np) && list.some(p => !p.np) ? `<button type="button" data-ready="1" aria-pressed="false">Listas para entrar</button>` : ""}<span class="fcount" aria-live="polite"></span><label class="fsort">Ordenar <select data-sort-grid="cgrid"><option value="">Como aparecen</option><option value="usd">Precio, de menor a mayor</option><option value="-usd">Precio, de mayor a menor</option><option value="ppm">Precio por m², el más bajo</option><option value="-added">Las más recientes</option></select></label></div>`;
+  };
+  const localEs = l => String(l).replace(/(\d),(?=\d{3}\b)/g, "$1.");
+  const tileEs = p => `<article class="tile" data-usd="${p.usd}" data-type="${esc((typeOf(p) || {}).slug || "other")}" data-added="${esc(p.added || "")}"${ppmOf(p) ? ` data-ppm="${ppmOf(p)}"` : ""}${p.np ? ' data-np="1"' : ""}>
 <a href="${esListingPath(p)}" tabindex="-1" aria-hidden="true"><picture>
 <source type="image/avif" srcset="/${p.img.replace(/\.webp$/, "@480")}.avif 480w, /${p.img} 1200w" sizes="(max-width:760px) 100vw, 300px">
 <source type="image/webp" srcset="/${p.img.replace(/\.webp$/, "@480")}.webp 480w, /${p.img} 1200w" sizes="(max-width:760px) 100vw, 300px">
 <img src="/${p.img.replace(/\.webp$/, "@480")}.webp" alt="${esc(p.type)} en la playa de ${esc(p.loc)}" width="380" height="253" loading="lazy" decoding="async">
-</picture></a>
+</picture>${overEs(p)}</a>
 <div class="tb">
+${(Date.now() - Date.parse(p.added || "2000-01-01")) < 14 * 864e5 ? '<span class="badge-new">Nueva</span>' : ""}
 <h3 class="tn"><a href="${esListingPath(p)}">${esc(p.name_es || p.name)}</a></h3>
 <p class="tl">${p.flag} ${esc(p.loc)}</p>
 ${p.down ? `<p><span class="chip">Anuncio del vendedor no encontrado desde el ${esc(p.down)}</span></p>` : ""}
-<p class="tp">${usd(p.usd)}</p>
+${specEs(p)}
+<p class="tp">${usd(p.usd)}${p.local && !/^from/i.test(p.local) && !/^USD/.test(p.local) ? ` <span class="note">${esc(localEs(p.local))}</span>` : ""}</p>
 </div></article>`;
   const gridEs = l => l.length > 90 ? `<div class="grid">${l.slice().sort((a, b) => a.usd - b.usd).slice(0, 90).map(tileEs).join("")}</div><p class="note">Se muestran las 90 más asequibles de ${l.length}. <a href="/es/">Todas están en el buscador</a>.</p>` : `<div class="grid">${l.map(tileEs).join("")}</div>`;
   const shoreEs = p => {
@@ -231,7 +245,7 @@ ${co && esc_ ? `<h2>Qué cuesta comprar en ${esc(esCountry(c))}</h2>
 <p class="note">Recurrente: ${esc(esc_.annual)}</p>` : ""}
 <h2>Dónde, en la costa</h2><p>${places.map(x => esc(x)).join(" · ")}</p>
 <h2>${list.length === 1 ? "La ficha" : "Las fichas"}</h2>
-${gridEs(list)}
+${fbarEs(list)}${gridEs(list).replace('<div class="grid">', '<div class="grid" id="cgrid">')}
 ${(() => {
   const k = RISK.byCountry[c], pr = k && RISK.profiles[k];
   if (!pr) return "";

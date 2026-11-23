@@ -190,7 +190,7 @@ ${(() => { const ld = jsonld.slice(); const types = ld.flatMap(j => j["@graph"] 
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav"><div class="wrap"><div class="navrow">
-<a class="logo" href="/">Only<span>Beachfront</span>Homes</a>
+<a class="logo" href="${lang === "es" ? "/es/" : "/"}"><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17"><circle cx="12" cy="8.6" r="3.9" fill="#ffd27a"/><path d="M2.5 15c2.4 0 2.4-1.6 4.75-1.6S9.6 15 12 15s2.4-1.6 4.75-1.6S19.1 15 21.5 15M2.5 19.4c2.4 0 2.4-1.6 4.75-1.6s2.35 1.6 4.75 1.6 2.4-1.6 4.75-1.6 2.35 1.6 4.75 1.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg></span><span class="lt">Only<span>Beachfront</span>Homes</span></a>
 <nav class="navlinks" aria-label="Main">${nav.map(([h, t]) => `<a href="${h}"${h === canonical ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>${(() => { const o = alt.find(x => x.lang !== lang && (x.lang === "es" || x.lang === "en")); return o ? `<a class="langsw" href="${esc(o.href)}" hreflang="${o.lang}" lang="${o.lang}">${o.lang === "es" ? "ES" : "EN"}</a>` : ""; })()}
 </div></div></header>
 <main id="main"><div class="wrap">
@@ -258,9 +258,16 @@ document.addEventListener('click',function(e){
     var g=document.getElementById(bar.getAttribute('data-filter-grid'));if(!g)return;
     bar.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
       bar.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');
-      var t=b.dataset.t||'',mx=+(b.dataset.max||0),n=0;
-      g.querySelectorAll('.tile').forEach(function(el){var ok=(!t||el.dataset.type===t)&&(!mx||+el.dataset.usd<=mx);el.hidden=!ok;if(ok)n++});
-      var c=bar.querySelector('.fcount');if(c)c.textContent=n+' shown'});
+      var t=b.dataset.t||'',mx=+(b.dataset.max||0),rd=b.dataset.ready,n=0;
+      g.querySelectorAll('.tile').forEach(function(el){var ok=(!t||el.dataset.type===t)&&(!mx||+el.dataset.usd<=mx)&&(!rd||!el.dataset.np);el.hidden=!ok;if(ok)n++});
+      var c=bar.querySelector('.fcount');if(c)c.textContent=document.documentElement.lang==='es'?(n===1?'1 visible':n+' visibles'):n+' shown'});
+  });
+  document.querySelectorAll('[data-sort-grid]').forEach(function(sel){
+    var g=document.getElementById(sel.getAttribute('data-sort-grid'));if(!g)return;if(!g.classList.contains('grid'))g=g.querySelector('.grid');if(!g)return;
+    var orig=[].slice.call(g.children);
+    sel.addEventListener('change',function(){var v=sel.value,desc=v.charAt(0)==='-',k=desc?v.slice(1):v,list=orig.slice();
+      if(k){list.sort(function(a,b){var x=a.dataset[k]||'',y=b.dataset[k]||'';if(k!=='added'){x=+x||Infinity;y=+y||Infinity}var c=x<y?-1:x>y?1:0;return desc?-c:c})}
+      list.forEach(function(el){g.appendChild(el)});try{gtag('event','static_sort',{v:v||'default'})}catch(e){}});
   });
   document.querySelectorAll('table.sortable').forEach(function(tb){
     tb.querySelectorAll('th').forEach(function(th,i){
@@ -324,18 +331,25 @@ const breadcrumbLD = crumbs => ({
 /* ─────────── reusable blocks ─────────── */
 
 const small = img => img.replace(/\.webp$/, "@480");
-const tile = p => `<article class="tile" data-usd="${p.usd}" data-type="${esc((typeOf(p) || {}).slug || "other")}">
+/* What a reader scans a grid for, in the order they scan it: size, then the
+   price of a square metre against its neighbours. Both are the seller's own
+   figures; nothing here is estimated. Added 23 Nov (continuous round). */
+export const ppmOf = p => (p.built > 0 && p.usd > 0) ? Math.round(p.usd / p.built) : 0;
+const specEn = p => { const b = []; if (p.bd === 0) b.push("Studio"); else if (p.bd > 0) b.push(p.bd + " bed"); if (p.ba > 0) b.push(p.ba + " bath"); if (p.built > 0) b.push(p.built + " m²"); return b.length ? `<p class="ts">${b.join(" · ")}</p>` : ""; };
+const overEn = p => { const o = []; const m = ppmOf(p); if (m) o.push(`<span class="ov">${money(m)}/m²</span>`); if (p.np) o.push(`<span class="ov ovw">Off-plan or new build</span>`); return o.length ? `<span class="ovs">${o.join("")}</span>` : ""; };
+const tile = p => `<article class="tile" data-usd="${p.usd}" data-type="${esc((typeOf(p) || {}).slug || "other")}" data-added="${esc(p.added || "")}"${ppmOf(p) ? ` data-ppm="${ppmOf(p)}"` : ""}${p.np ? ' data-np="1"' : ""}>
 <a href="${listingPath(p)}" tabindex="-1" aria-hidden="true"><picture>
 <source type="image/avif" srcset="/${small(p.img)}.avif 480w, /${p.img} 1200w" sizes="(max-width:760px) 100vw, 300px">
 <source type="image/webp" srcset="/${small(p.img)}.webp 480w, /${p.img} 1200w" sizes="(max-width:760px) 100vw, 300px">
 <img src="/${small(p.img)}.webp" alt="${esc(p.type + " on the beach at " + p.loc + ", " + p.country)}" width="380" height="253" loading="lazy" decoding="async">
-</picture></a>
+</picture>${overEn(p)}</a>
 <div class="tb">
 ${(Date.now() - Date.parse(p.added || "2000-01-01")) < 14 * 864e5 ? '<span class="badge-new">New</span>' : ""}
 <h3 class="tn"><a href="${listingPath(p)}">${esc(p.name)}</a></h3>
 ${p.featured ? '<p><span class="chip warn">Featured placement, paid for</span></p>' : ""}
 ${p.down ? `<p><span class="chip">Seller's advert down since ${esc(p.down)}</span></p>` : ""}
 <p class="tl">${p.flag} ${esc(p.loc)}</p>
+${specEn(p)}
 <p class="tp">${money(p.usd)}${p.local && !/^from/i.test(p.local) ? ` <span class="note">${esc(p.local)}</span>` : ""}</p>
 </div></article>`;
 
@@ -430,8 +444,11 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
   Cache-Control: public, max-age=2592000
 /site.css
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
-/inventory.json
+/inv/*
   Cache-Control: public, max-age=31536000, immutable
+/inventory.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=600, stale-while-revalidate=3600
 /listings.json
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=900
@@ -728,7 +745,7 @@ ${perFront ? `<div><div class="k">Average per metre of beach front</div><div cla
 <p>${places.map(x => esc(x)).join(" · ")}</p>
 ${coastsFor(inv, c).length ? `<p><strong>By stretch of coast:</strong> ${coastsFor(inv, c).map(n => `<a href="${coastPath(n)}">${esc(n)}</a>`).join(" · ")}</p>` : ""}
 <h2>The ${list.length === 1 ? "listing" : "listings"}</h2>
-${list.length >= 6 ? (() => { const ts = TYPES.filter(t => list.some(p => (typeOf(p) || {}).slug === t.slug)); const caps = [250000, 500000, 1000000].filter(m => list.some(p => p.usd <= m) && list.some(p => p.usd > m)); return `<div class="fbar" data-filter-grid="cgrid" role="group" aria-label="Filter these listings"><button type="button" aria-pressed="true">All</button>${ts.length > 1 ? ts.map(t => `<button type="button" data-t="${t.slug}" aria-pressed="false">${esc(t.label)}</button>`).join("") : ""}${caps.map(m => `<button type="button" data-max="${m}" aria-pressed="false">Under ${money(m)}</button>`).join("")}<span class="fcount" aria-live="polite"></span></div>`; })() : ""}
+${list.length >= 6 ? (() => { const ts = TYPES.filter(t => list.some(p => (typeOf(p) || {}).slug === t.slug)); const caps = [250000, 500000, 1000000].filter(m => list.some(p => p.usd <= m) && list.some(p => p.usd > m)); return `<div class="fbar" data-filter-grid="cgrid" role="group" aria-label="Filter these listings"><button type="button" aria-pressed="true">All</button>${ts.length > 1 ? ts.map(t => `<button type="button" data-t="${t.slug}" aria-pressed="false">${esc(t.label)}</button>`).join("") : ""}${caps.map(m => `<button type="button" data-max="${m}" aria-pressed="false">Under ${money(m)}</button>`).join("")}${list.some(p => p.np) && list.some(p => !p.np) ? `<button type="button" data-ready="1" aria-pressed="false">Ready to move in</button>` : ""}<span class="fcount" aria-live="polite"></span><label class="fsort">Sort <select data-sort-grid="cgrid"><option value="">As listed</option><option value="usd">Price, low to high</option><option value="-usd">Price, high to low</option><option value="ppm">Price per m², lowest</option><option value="-added">Newest on the index</option></select></label></div>`; })() : ""}
 ${(() => { const bl = BANDS.map(b2 => [b2, list.filter(p => bandOf(p).slug === b2.slug).length]).filter(([, n]) => n >= 3 && n < list.length); return bl.length ? `<p class="note">By price: ${bl.map(([b2, n]) => `<a href="${countryPath(c)}${b2.slug}/">${esc(b2.label)}</a> (${n})`).join(" · ")}</p>` : ""; })()}
 <p><a class="btn ghost" href="/map/?c=${encodeURIComponent(c)}">See the ${list.length} in ${esc(c)} on the map</a></p>
 <div id="cgrid">${grid(list.slice().sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.usd - b.usd))}</div>

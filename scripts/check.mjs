@@ -57,7 +57,8 @@ else {
   /* The address carries the file's own hash, so a reader can never be served
      an index.html and an inventory that do not belong together. */
   const want = crypto.createHash("sha256").update(raw).digest("hex").slice(0, 10);
-  if (!String(meta.url || "").endsWith("v=" + want)) fail.push(`the page asks for ${meta.url}, which is not this inventory.json (v=${want})`);
+  if (meta.url !== "/inv/" + want + ".json") fail.push(`the page asks for ${meta.url}, which is not this inventory.json (/inv/${want}.json)`);
+  else { const hf = path.join(root, "public", meta.url); if (!fs.existsSync(hf) || fs.readFileSync(hf, "utf8") !== raw) fail.push(`${meta.url} is missing or differs from public/inventory.json`) }
   const have = new Set(INV.map(p => p.id));
   const orphan = SEED.filter(p => !have.has(p.id));
   if (orphan.length) fail.push(`${orphan.length} seeded listing(s) are not in inventory.json: ${orphan.slice(0, 3).map(p => p.id).join(", ")}`);

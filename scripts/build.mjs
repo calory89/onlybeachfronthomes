@@ -302,13 +302,22 @@ let dataOut;
   const invHash = crypto.createHash("sha256").update(invJSON).digest("hex").slice(0, 10);
   fs.mkdirSync(path.join(root, "public"), { recursive: true });
   fs.writeFileSync(path.join(root, "public/inventory.json"), invJSON);
+  /* The page fetches a copy whose file name is its hash. Cloudflare Pages
+     matches _headers on the path alone, so "/inventory.json?v=<hash>" and the
+     bare /inventory.json shared one rule: caching the hashed one for a year
+     kept a stale body at the bare address too (found live on 23 Nov). Now the
+     hashed copy lives under /inv/ and is immutable, and the bare file, which
+     other people link, is cached for minutes. */
+  fs.rmSync(path.join(root, "public/inv"), { recursive: true, force: true });
+  fs.mkdirSync(path.join(root, "public/inv"), { recursive: true });
+  fs.writeFileSync(path.join(root, "public/inv", invHash + ".json"), invJSON);
   const META = {
     n: slimmed.length,
     c: new Set(slimmed.map(p => p.country)).size,
     ver: slimmed.filter(p => p.verified).length,
     ready: slimmed.filter(p => !p.np).length,
     seed: seed.length,
-    url: "/inventory.json?v=" + invHash
+    url: "/inv/" + invHash + ".json"
   };
   console.log(`inventory: ${(invJSON.length / 1024).toFixed(0)} KB in public/inventory.json, ${seed.length} of ${slimmed.length} listings inline`);
   dataOut = data.slice(0, i0 + head0.length) + "[\n" +
