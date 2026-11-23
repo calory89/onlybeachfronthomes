@@ -395,15 +395,29 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
     if (fs.existsSync(cf) && invM2) {
       const byId = (JSON.parse(fs.readFileSync(cf, "utf8")).byId) || {};
       const inv3 = JSON.parse(invM2[1]);
+      /* pairs already opened and read side by side are not reported again.
+         data/not-duplicates.json carries the finding for each one, so the
+         warning keeps meaning something instead of being scrolled past. */
+      const ndf = path.join(root, "data/not-duplicates.json");
+      const cleared = new Set();
+      if (fs.existsSync(ndf)) {
+        for (const e of JSON.parse(fs.readFileSync(ndf, "utf8"))) {
+          const [a, b] = e.pair; cleared.add(`${a}|${b}`); cleared.add(`${b}|${a}`);
+        }
+      }
       const seen = new Map();
       const sus = [];
+      let clearedN = 0;
       for (const p of inv3) {
         const c = byId[p.id]; if (!c) continue;
         const k = `${c.lat},${c.lon},${p.usd}`;
-        if (seen.has(k)) sus.push(`${seen.get(k)} and ${p.id} share a location and a price`);
-        else seen.set(k, p.id);
+        if (seen.has(k)) {
+          if (cleared.has(`${seen.get(k)}|${p.id}`)) clearedN++;
+          else sus.push(`${seen.get(k)} and ${p.id} share a location and a price`);
+        } else seen.set(k, p.id);
       }
       if (sus.length) warn.push(`possible duplicates: ${sus.slice(0, 3).join("; ")}`);
+      if (clearedN) console.log(`duplicates: ${clearedN} pair(s) share a location and a price and were read side by side, see data/not-duplicates.json`);
       const noCoords = inv3.filter(p => !byId[p.id]).length;
       if (noCoords) warn.push(`${noCoords} listing(s) have no coordinates, so they are missing from the map`);
       console.log(`coordinates: ${inv3.length - noCoords} of ${inv3.length} listings are on the map`);

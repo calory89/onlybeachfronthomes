@@ -934,7 +934,7 @@ ${sections.map(([h, links]) => `<h2>${esc(h)}</h2><ul class="plain">${links.map(
 <p class="lead">A listing that has been sold or withdrawn is taken down, and old links sometimes point at one.</p>
 <form action="/" method="get" class="card" role="search" style="max-width:520px">
 <p style="margin:0 0 8px"><label for="nf-q"><strong>Search the index</strong></label></p>
-<p style="margin:0;display:flex;gap:8px"><input id="nf-q" name="q" type="search" placeholder="a country, a town, a type" style="flex:1;padding:10px;border:1px solid var(--line2);border-radius:9px">
+<p style="margin:0;display:flex;gap:8px;flex-wrap:wrap"><input id="nf-q" name="q" type="search" placeholder="a country, a town, a type" style="flex:1 1 150px;min-width:0;padding:10px;border:1px solid var(--line2);border-radius:9px">
 <button class="btn" type="submit">Search</button></p>
 </form>
 <p><a class="btn ghost" href="/countries/">Browse by country</a> <a class="btn ghost" href="/map/">Open the map</a> <a class="btn ghost" href="/recently-added/">What went in recently</a></p>

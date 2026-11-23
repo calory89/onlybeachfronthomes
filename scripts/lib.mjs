@@ -218,6 +218,13 @@ mark{background:#fdf2b8;color:inherit;padding:0 2px;border-radius:3px}
   :root:not([data-theme="light"]) tbody tr:nth-child(even) td{background:rgba(243,241,233,.03)}
   :root:not([data-theme="light"]) mark{background:#4a4320;color:#f3f1e9}
   :root:not([data-theme="light"]) a:visited{color:#c3a6e6}
+  /* --s1d is a dark blue and dark mode never redefined it, so every piece of
+     text that used it sat at about 1.5:1 on the dark surface: 19 axe failures
+     on /claim-check/ alone. It stays the button border and the hover fill, so
+     it is not redefined; the places that used it as text get a light blue. */
+  :root:not([data-theme="light"]) .ok-row b{color:#9cc8f8}
+  :root:not([data-theme="light"]) details>summary::before{color:#9cc8f8}
+  :root:not([data-theme="light"]) .tile .tn a:hover{color:#bcd9fa}
   :root:not([data-theme="light"]) .chip.ok{background:#12301a;border-color:#2a5a34;color:#9fe0ae}
   :root:not([data-theme="light"]) .chip.warn{background:#352a0c;border-color:#5f4c15;color:#f0cd78}
   :root:not([data-theme="light"]) .chip.crit{background:#3a1616;border-color:#6b2626;color:#f0a3a3}
@@ -252,7 +259,11 @@ main p a,main li a,main td a{text-decoration:underline}
 }
 .price-local{display:block;font-size:13px;font-weight:500;color:var(--muted)}
 .actionbar{position:sticky;bottom:0;z-index:5;display:none;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line2);box-shadow:0 -6px 18px rgba(17,17,16,.08)}
-.actionbar .btn{flex:1;padding:10px 12px;font-size:15px;white-space:nowrap}
+.actionbar .btn{flex:1 1 0;min-width:0;padding:10px 12px;font-size:15px;white-space:nowrap}
+/* The Spanish labels are longer than the English ones, and a nowrap flex item
+   does not shrink below its text, so /es/casa/ pages scrolled sideways at
+   320 px while the English page did not. Found by the crawl, 23 Nov 2026. */
+@media(max-width:400px){.actionbar{padding-left:10px;padding-right:10px;gap:6px}.actionbar .btn{padding:10px 8px;font-size:14px;white-space:normal}.actionbar .ab-price{font-size:14px}}
 .langsw{flex:0 0 auto;font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 9px;min-height:36px;display:inline-flex;align-items:center}
 .calcrow{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 10px}.calcrow label{font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:4px}.calcrow input{width:110px;padding:9px;border:1px solid var(--line2);border-radius:9px;font:inherit;background:var(--surface);color:var(--ink)}
 .fbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0 0 12px}.fbar button{font:inherit;font-size:13px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}.fbar button[aria-pressed=true]{background:var(--ink);color:var(--page)}.fbar .fcount{font-size:13px;color:var(--muted);margin-left:4px}

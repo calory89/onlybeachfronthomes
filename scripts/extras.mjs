@@ -40,6 +40,19 @@ export function generateExtras(ctx) {
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">
+<style>
+/* Leaflet draws its own attribution bar and its own "Leaflet" link, and both
+   failed axe on /map/: the link was told apart from the text beside it by
+   colour alone, and in dark mode the site's own link colour left it at about
+   1.9:1 against the bar. Found by the crawl on 23 November 2026. The bar stays
+   light in both schemes, which is also what keeps it readable over the tiles.
+   This block sits after leaflet.min.css on purpose: it loses to it otherwise. */
+.leaflet-container .leaflet-control-attribution{background:#fff;color:#333}
+.leaflet-container .leaflet-control-attribution a{color:#0a4ea0;text-decoration:underline}
+.leaflet-container .leaflet-control-attribution a:visited{color:#0a4ea0}
+.leaflet-container .leaflet-control-attribution a:hover,.leaflet-container .leaflet-control-attribution a:focus-visible{color:#062f61}
+.leaflet-popup-content .mploc{color:#5c5c5c}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script>
@@ -59,7 +72,7 @@ export function generateExtras(ctx) {
     d=all.filter(function(p){return (!onlyC||p.c===onlyC)&&(!mx||(mx>0?p.u<mx:p.u>=-mx))});
     d.forEach(function(p){
       var m=L.marker([p.y,p.x],{title:p.n});
-      m.bindPopup('<div style="min-width:190px"><img src="/'+p.g+'" alt="'+p.n.replace(/"/g,"").replace(/</g,"")+'" style="width:100%;border-radius:8px;display:block;margin-bottom:6px" loading="lazy"><strong>'+p.f+" "+p.n.replace(/</g,"")+'</strong><br><span style="color:#777">'+p.l.replace(/</g,"")+'</span><br><strong>$'+p.u.toLocaleString("en-US")+'</strong><br><a href="'+p.h+'">Open the listing</a></div>');
+      m.bindPopup('<div style="min-width:190px"><img src="/'+p.g+'" alt="'+p.n.replace(/"/g,"").replace(/</g,"")+'" style="width:100%;border-radius:8px;display:block;margin-bottom:6px" loading="lazy"><strong>'+p.f+" "+p.n.replace(/</g,"")+'</strong><br><span class="mploc">'+p.l.replace(/</g,"")+'</span><br><strong>$'+p.u.toLocaleString("en-US")+'</strong><br><a href="'+p.h+'">Open the listing</a></div>');
       cluster.addLayer(m);
     });if(window._mapReady)refresh();}
     draw();document.getElementById("mapmax").addEventListener("change",draw);

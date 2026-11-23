@@ -55,6 +55,17 @@
   "note": "The best the advert offers is “literally only a few steps from the sea” and “unobstructed views of the Corinthian Gulf”. Steps are not a position and a view is not a position: nothing on the page places the building at the water, and no distance is stated either. That is the same failure for which we retired listing 20 on 22 November, and the rule has to read the same way whoever wrote the advert. If the agency publishes a positional phrase or a measured distance it can come back."
  },
  {
+  "id": 83,
+  "name": "Waterfront apartment, Porto Cheli",
+  "country": "Greece",
+  "loc": "Porto Cheli (Kranidi), Argolis, Peloponnese",
+  "usd": 141700,
+  "retired": "2026-11-23",
+  "reason": "fails the criterion",
+  "replacement": null,
+  "note": "The seller's own words on the advert are “30 Meters from seaside”, with “Sea, Nature, Openness, Unobstructed view” for the rest. Thirty metres is a stated distance, and a stated distance governs over every adjective on a page: that is our own published rule, and it is the rule that retired listing 20 at about 10 m on 22 November and listing 67 on 23 November. Thirty metres from the sea is a good address and it is not beachfront, so it cannot sit in an index whose whole promise is that every entry is on the water. If the agency publishes a positional phrase instead of a distance it can come back."
+ },
+ {
   "id": 514,
   "name": "2-bedroom apartment on the front row, Balchik",
   "country": "Bulgaria",
@@ -66,6 +77,16 @@
   "note": "Two sessions added the same OLX Bulgaria advert on the same day, under ids 514 and 515. Listing 515 is the one we keep."
  },
  {
+  "id": 525,
+  "name": "Apartment on the front row, Ravda",
+  "country": "Bulgaria",
+  "loc": "Ravda, Bulgaria",
+  "usd": 136875,
+  "retired": "2026-11-23",
+  "reason": "evidence",
+  "note": "The advert's only positional words are “in close proximity to a grocery shop, a restaurant, first line sea”, and the thing governing that list is “close to”. Two of its three terraces have a sea view. Near the first line is not on it, and this index has no business publishing the difference as if it were not there. Found when the criterion was re-run over everything already published; it was the only listing of 196 that its own test could not read back."
+ },
+ {
   "id": 545,
   "name": "3-bedroom apartment on the front row, Pomorie",
   "country": "Bulgaria",
@@ -75,15 +96,5 @@
   "reason": "duplicate",
   "replacement": 468,
   "note": "The same 195 square metre front-line apartment in Pomorie, at the same price, was advertised twice on OLX Bulgaria. Listing 468 is the one we keep."
- },
- {
-  "id": 525,
-  "name": "Apartment on the front row, Ravda",
-  "country": "Bulgaria",
-  "loc": "Ravda, Bulgaria",
-  "usd": 136875,
-  "retired": "2026-11-23",
-  "reason": "evidence",
-  "note": "The advert's only positional words are “in close proximity to a grocery shop, a restaurant, first line sea”, and the thing governing that list is “close to”. Two of its three terraces have a sea view. Near the first line is not on it, and this index has no business publishing the difference as if it were not there. Found when the criterion was re-run over everything already published; it was the only listing of 196 that its own test could not read back."
  }
 ]
