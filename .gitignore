@@ -6,3 +6,8 @@ node_modules/
 public/*
 !public/img/
 !public/.htaccess
+
+# the Natural Earth coastline scripts/coastline.py measures the pins against.
+# 19 MB of public-domain geometry that the script fetches once and caches, and
+# that does not belong in the history of a property index.
+data/ne_10m_coastline.json
