@@ -442,8 +442,15 @@ def normalise(r):
         # because the line is what the portal actually printed.
         if r.get("portal") == "storia.ro" and not r.get("places"):
             bits = [x.strip() for x in str(r.get("loc") or "").split(",") if x.strip()]
-            r["places"] = ([{"name": bits[0], "level": "town"}] if bits else []) + \\
-                          ([{"name": bits[1], "level": "county"}] if len(bits) > 1 else [])
+            # Written out rather than continued over two lines: this file travels
+            # to the repository through a transport that doubled the line
+            # continuation and left main with a file Python would not parse.
+            places = []
+            if bits:
+                places.append({"name": bits[0], "level": "town"})
+            if len(bits) > 1:
+                places.append({"name": bits[1], "level": "county"})
+            r["places"] = places
         r.setdefault("places", [x for x in (
             {"name": r.get("town") or "", "level": "town"},
             {"name": (r.get("province") or "").capitalize(), "level": "province"},
