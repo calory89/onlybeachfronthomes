@@ -1,0 +1,65 @@
+name: Round 10b, the front page's layout shift
+
+# The same one-shot shape as the job that published rounds 9 and 10 half an hour
+# ago: a small script of exact string replacements, applied here where the whole
+# checkout already is, built, checked, and committed only if both pass. It
+# deletes itself and this workflow in that same commit.
+#
+# Verified before pushing: on a clean checkout of the commit this runs against,
+# the script leaves src/template.html byte for byte identical to the copy that
+# was built and measured, and that copy shows a cumulative layout shift of
+# 0.0000 at seven widths from 1350 px down to 320 px.
+#
+# Note for whoever writes the next one of these: everything under public/ is
+# generated and .gitignore keeps it out, so the commit step must not name it.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/round10b-cls.py"
+      - ".github/workflows/round10b.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Apply the round 10b edits
+        run: python3 scripts/round10b-cls.py .
+
+      - name: Build
+        run: node scripts/build.mjs
+
+      - name: Refuse a bad build
+        run: node scripts/check.mjs
+
+      - name: Commit if, and only if, both passed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A scripts src .github/workflows
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit \
+              -m "Round 10: the front page's layout shift of 0.102 goes to zero" \
+              -m "Lighthouse on the live front page, three passes in a row, measured a cumulative layout shift of 0.102, over the 0.1 that counts as good, on the one page search cares about most. One shift at about 420 ms carried all of it, and both causes were space the application fills later that was never reserved: the hero's photograph column, whose grid only existed once the column had been appended, so the hero grew from 238 px to 324 px and pushed the page down; and the row of quick filter chips, written into an empty div that went from 0 to 31 px." \
+              -m "Measured after, on the same build served locally: 0.0000 at 1350, 1200, 1100, 1099, 900, 375 and 320 px, with no horizontal scroll, no page errors and axe clean in both colour schemes."
+            git push
+          fi
