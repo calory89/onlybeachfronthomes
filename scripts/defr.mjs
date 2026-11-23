@@ -14,7 +14,7 @@ const flagIso = f => [...(f || "")].map(c => c.codePointAt(0) - 0x1f1e6 + 65).fi
 const NAMES = { de: new Intl.DisplayNames(["de"], { type: "region" }), fr: new Intl.DisplayNames(["fr"], { type: "region" }) };
 export const deCountryPath = c => `/de/land/${slug(c)}/`;
 export const frCountryPath = c => `/fr/pays/${slug(c)}/`;
-export const countryAlts = c => [{ lang: "en", href: countryPath(c) }, { lang: "es", href: esCountryPath(c) }, { lang: "de", href: deCountryPath(c) }, { lang: "fr", href: frCountryPath(c) }];
+export const countryAlts = c => [{ lang: "en", href: countryPath(c) }, { lang: "es", href: esCountryPath(c) }, { lang: "de", href: deCountryPath(c) }, { lang: "fr", href: frCountryPath(c) }, { lang: "x-default", href: countryPath(c) }];
 export const homeAlts = [{ lang: "en", href: "/" }, { lang: "es", href: "/es/" }, { lang: "de", href: "/de/" }, { lang: "fr", href: "/fr/" }, { lang: "x-default", href: "/" }];
 
 const T = {

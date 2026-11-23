@@ -302,7 +302,14 @@ ${gridEs(list)}`,
       crumbs: [H, [esRegionPath(p.region), esRegion(p.region)], [esCountryPath(p.country), esCountry(p.country)], [url, p.name_es || p.name]],
       alt: [{ lang: "en", href: listingPath(p) }, { lang: "es", href: url }],
       image: "/" + p.img,
-      jsonld: [breadcrumbLD([H, [esCountryPath(p.country), esCountry(p.country)], [url, p.name_es || p.name]])],
+      jsonld: [breadcrumbLD([H, [esCountryPath(p.country), esCountry(p.country)], [url, p.name_es || p.name]]),
+        { "@context": "https://schema.org", "@type": "Residence", "@id": "https://onlybeachfronthomes.com" + url + "#residence", name: p.name_es || p.name, description: p.evid, url: "https://onlybeachfronthomes.com" + url, image: ["https://onlybeachfronthomes.com/" + p.img, ...(p.gal || []).map(g => "https://onlybeachfronthomes.com/" + g)],
+          address: { "@type": "PostalAddress", addressLocality: p.loc, addressCountry: esCountry(p.country) },
+          ...(coordEs(p) ? { geo: { "@type": "GeoCoordinates", latitude: coordEs(p).lat, longitude: coordEs(p).lon } } : {}),
+          ...(p.built ? { floorSize: { "@type": "QuantitativeValue", value: p.built, unitCode: "MTK" } } : {}),
+          ...(p.bd ? { numberOfBedrooms: p.bd } : {}), ...(p.ba ? { numberOfBathroomsTotal: p.ba } : {}),
+          offers: { "@type": "Offer", price: p.usd, priceCurrency: "USD", availability: p.down ? "https://schema.org/Discontinued" : "https://schema.org/InStock", url: p.url, seller: { "@type": "Organization", name: p.seller || p.src } } },
+        { "@context": "https://schema.org", "@type": "RealEstateListing", name: p.name_es || p.name, url: "https://onlybeachfronthomes.com" + url, image: "https://onlybeachfronthomes.com/" + p.img, datePosted: p.added, dateModified: p.added, inLanguage: "es", description: p.evid, mainEntity: { "@id": "https://onlybeachfronthomes.com" + url + "#residence" }, offers: { "@type": "Offer", price: p.usd, priceCurrency: "USD", url: "https://onlybeachfronthomes.com" + url } }],
       body: `<div class="hero">
 <div>
 <h1>${esc(p.name_es || p.name)}</h1>

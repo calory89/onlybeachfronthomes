@@ -129,6 +129,8 @@ ${noindex ? '<meta name="robots" content="noindex,follow">\n' : '<meta name="rob
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${esc(og)}">
+<meta property="og:image:alt" content="${esc(title)}">
+<meta name="twitter:image:alt" content="${esc(title)}">
 ${(() => { const L = { en: "en_GB", es: "es_ES", de: "de_DE", fr: "fr_FR" }; const others = alt.map(a => L[a.lang]).filter(x => x && x !== L[lang]); return `<meta property="og:locale" content="${L[lang] || "en_GB"}">` + [...new Set(others.length ? others : [lang === "es" ? "en_GB" : "es_ES"])].map(x => `\n<meta property="og:locale:alternate" content="${x}">`).join(""); })()}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
@@ -539,8 +541,18 @@ ${similar.length ? `<div class="noprint"><h2>Similar</h2>${grid(similar)}</div>`
         breadcrumbLD(crumbs),
         {
           "@context": "https://schema.org", "@type": "Residence",
-          name: p.name, description: p.evid, url: SITE + url, image: SITE + "/" + p.img,
+          "@id": SITE + url + "#residence",
+          name: p.name, description: p.evid, url: SITE + url, image: [SITE + "/" + p.img, ...(p.gal || []).map(g => SITE + "/" + g)],
           address: { "@type": "PostalAddress", addressLocality: p.loc, addressCountry: p.country },
+          ...(p.bd ? { numberOfBedrooms: p.bd } : {}),
+          ...(p.ba ? { numberOfBathroomsTotal: p.ba } : {}),
+          ...(p.land ? { lotSize: { "@type": "QuantitativeValue", value: p.land, unitCode: "MTK" } } : {}),
+          additionalProperty: [
+            { "@type": "PropertyValue", name: "Beachfront evidence", value: p.evid },
+            ...(p.frontage ? [{ "@type": "PropertyValue", name: "Beach frontage", value: p.frontage, unitCode: "MTR" }] : []),
+            ...(p.metres != null ? [{ "@type": "PropertyValue", name: "Distance to the water (seller)", value: p.metres, unitCode: "MTR" }] : []),
+            { "@type": "PropertyValue", name: "Foreign ownership", value: OWN[p.own] ? OWN[p.own][1] : p.own },
+          ],
           ...(coordOf(p) ? { geo: { "@type": "GeoCoordinates", latitude: coordOf(p).lat, longitude: coordOf(p).lon } } : {}),
           ...(p.built ? { floorSize: { "@type": "QuantitativeValue", value: p.built, unitCode: "MTK" } } : {}),
           ...(p.bd ? { numberOfRooms: p.bd } : {}),
@@ -549,6 +561,7 @@ ${similar.length ? `<div class="noprint"><h2>Similar</h2>${grid(similar)}</div>`
         {
           "@context": "https://schema.org", "@type": "RealEstateListing",
           name: p.name, url: SITE + url, image: SITE + "/" + p.img, datePosted: p.added || today,
+          dateModified: lastmodOf(p) || p.added || today, mainEntity: { "@id": SITE + url + "#residence" },
           description: p.evid, inLanguage: "en",
           offers: { "@type": "Offer", price: p.usd, priceCurrency: "USD", url: SITE + url },
         },

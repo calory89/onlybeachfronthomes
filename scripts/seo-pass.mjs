@@ -122,3 +122,20 @@ export function summaryPass(root, minWords = 250) {
   }
   return n;
 }
+
+/* The app's home page is a template, not a layout() page, so it misses the
+   title and description rules. Keyword first, under 60 and 160 characters,
+   numbers read back from the description the build already wrote. */
+export function homePass(root) {
+  const f = path.join(root, "public", "index.html");
+  let h = fs.readFileSync(f, "utf8");
+  const m = h.match(/<meta name="description" content="(\d+) beachfront homes for sale in (\d+) countries, from (\$[\d,]+)\./);
+  if (!m) return false;
+  const [, n, c, lo] = m;
+  const title = `Beachfront homes for sale, verified on the sand`;
+  const desc = `${n} beachfront homes for sale in ${c} countries, from ${lo}. Each quotes the seller's proof that the sea is in front and says if a foreigner can own it.`;
+  h = h.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
+       .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${desc}">`);
+  fs.writeFileSync(f, h);
+  return desc.length <= 160;
+}
