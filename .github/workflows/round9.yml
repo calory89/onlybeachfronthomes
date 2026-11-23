@@ -52,29 +52,28 @@ jobs:
           if git diff --cached --quiet; then
             echo "nothing to commit"
           else
-            git commit -m "Round 9: the Spanish side at par, the pages that carry the argument, and a keyboard fix
-
-Spanish: the 63 listings harvested on 22 November get a Spanish name and a
-Spanish translation of the seller's sentence, labelled as ours, from the new
-data/es.json. The caveat under every listing is translated sentence by
-sentence at build time, so 287 more Spanish pages stop showing an English
-paragraph; check.mjs now counts the ones left (46). Tenure and the advert's
-feature list go through a dictionary. /es/descartes/ names all 71 rejections
-and gives all 71 reasons in Spanish, with the funnel.
-
-The argument: /methodology/ and /es/metodo/ explain the filter that changed on
-22 November, a claim about position against a claim about atmosphere, with the
-real phrases in both languages and the whole funnel (9,700 adverts read, 63
-published). /rejected/ carries the same numbers. /coverage/ says which portals
-can be read, which answer 403, and which asked in robots.txt not to be
-aggregated, which is the honest explanation for Spain, Italy and Greece.
-
-Accessibility: a table that scrolls sideways can now be reached and scrolled
-with a keyboard (axe scrollable-region-focusable, /rejected/ at 320 px); the
-Leaflet attribution fix of 23 November reaches /es/mapa/ too; the two price
-boxes on the front page get a real name instead of a placeholder. axe is clean
-in light and dark at 1280 and 320 px on 18 pages, the drawer opens from a card
-with Enter and closes with Escape, and the map pans with the arrow keys in
-both languages."
+            printf '%s\n' \
+              "Round 9: the Spanish side at par, the pages that carry the argument, and a keyboard fix" \
+              "" \
+              "Spanish: the 63 listings harvested on 22 November get a Spanish name and a Spanish" \
+              "translation of the seller's sentence, labelled as ours, from the new data/es.json." \
+              "The caveat under every listing is translated sentence by sentence at build time, so" \
+              "287 more Spanish pages stop showing an English paragraph; check.mjs now counts the" \
+              "ones left. Tenure and the advert's feature list go through a dictionary." \
+              "/es/descartes/ names all 71 rejections and gives all 71 reasons in Spanish." \
+              "" \
+              "The argument: /methodology/ and /es/metodo/ explain the filter that changed on" \
+              "22 November, a claim about position against a claim about atmosphere, with the real" \
+              "phrases in both languages and the whole funnel: 9,700 adverts read, 63 published." \
+              "/rejected/ carries the same numbers. /coverage/ says which portals can be read," \
+              "which answer 403, and which asked in robots.txt not to be aggregated, which is the" \
+              "honest explanation for Spain, Italy and Greece being thin." \
+              "" \
+              "Accessibility: a table that scrolls sideways can now be reached and scrolled with a" \
+              "keyboard (axe scrollable-region-focusable, /rejected/ at 320 px); the Leaflet" \
+              "attribution fix of 23 November reaches /es/mapa/ too; the two price boxes on the" \
+              "front page get a real name instead of a placeholder." \
+              > /tmp/round9-msg
+            git commit -F /tmp/round9-msg
             git push
           fi
