@@ -1,17 +1,137 @@
 {
-  "301": { "lat": 36.335519, "lon": -5.23763, "why": "was the town of Manilva, 4 km inland. The pin is now Manilva's own coastline, which is as precise as the advert gets. Geocoded from \"Playa de Sabinillas, Manilva, Malaga, Spain\" and measured at 0.31 km from the open coast." },
-  "304": { "lat": 36.491031, "lon": -4.726788, "why": "was Mijas Pueblo, the village 6 km up in the hills. The advert says Villa Pino, Calahonda, which is on the coast at Mijas Costa. Geocoded from \"Calahonda, Mijas Costa, Malaga, Spain\" and measured at 0.23 km from the open coast." },
-  "312": { "lat": 36.580552, "lon": -4.53928, "why": "was inland Benalmadena rather than Torrequebrada, which is the seafront the listing is named after. Geocoded from \"Playa Torrequebrada, Benalmadena, Malaga, Spain\" and measured at 0.16 km from the open coast." },
-  "394": { "lat": 13.185794, "lon": -59.473659, "why": "was 2 km off Bath Beach, which the advert names outright. Geocoded from \"Bath Beach, Saint John, Barbados\" and measured at 0.28 km from the open coast." },
-  "415": { "lat": 7.810028, "lon": 98.403747, "why": "was central Phuket rather than Cape Panwa, the cape the advert names. Geocoded from \"Panwa Beach, Phuket, Thailand\" and measured at 0.83 km from the open coast." },
-  "425": { "lat": 16.175975, "lon": -22.916977, "why": "was the centroid of Boa Vista island, 11 km inland. The advert says the flat is a five minute walk from the centre of Sal Rei, so the pin is Sal Rei. Geocoded from \"Sal Rei, Boa Vista, Cabo Verde\" and measured at 0.3 km from the open coast." },
-  "427": { "lat": 16.175975, "lon": -22.916977, "why": "same Boa Vista island centroid as 425. The pin is Sal Rei, the town the advert names. Geocoded from \"Sal Rei, Boa Vista, Cabo Verde\" and measured at 0.3 km from the open coast." },
-  "429": { "lat": 16.598693, "lon": -22.905031, "why": "was the centre of Sal island rather than Santa Maria, the town in the listing's own location line. Geocoded from \"Santa Maria, Sal, Cabo Verde\" and measured at 0.54 km from the open coast." },
-  "444": { "lat": 6.250007, "lon": 80.04224, "why": "was 2 km inland of Ambalangoda. The pin is the beach the advert is named after. Geocoded from \"Ambalangoda beach, Galle District, Sri Lanka\" and measured at 0.25 km from the open coast." },
-  "495": { "lat": 42.87663, "lon": 27.88454, "why": "was pinned on Byala in Ruse province, on the Danube plain, 180 km from any sea. Bulgaria has three Byalas and the geocoder ranks the Danube one first." },
-  "496": { "lat": 42.87663, "lon": 27.88454, "why": "same wrong Byala as 495." },
-  "497": { "lat": 42.87663, "lon": 27.88454, "why": "same wrong Byala as 495." },
-  "556": { "lat": 42.687606, "lon": 27.712591, "why": "was pinned on a street named Slanchev bryag in the village of Orizare, 8.5 km inland, rather than on the resort of the same name." },
-  "557": { "lat": 42.687606, "lon": 27.712591, "why": "same Orizare street as 556." },
-  "558": { "lat": 42.687606, "lon": 27.712591, "why": "same Orizare street as 556." }
+ "30": {
+  "lat": 11.784691,
+  "lon": -86.515869,
+  "why": "was 40.28 km from the open coast, which no beachfront listing is. Geocoded from \"Masachapa\" and measured at 0.04 km."
+ },
+ "62": {
+  "lat": 39.080622,
+  "lon": 17.127196,
+  "why": "was 22.02 km from the open coast, which no beachfront listing is. Geocoded from \"Crotone\" and measured at 0.30 km."
+ },
+ "73": {
+  "lat": -9.593267,
+  "lon": 118.9927,
+  "why": "was 2.95 km from the open coast, which no beachfront listing is. Geocoded from \"Kodi\" and measured at 1.59 km."
+ },
+ "77": {
+  "lat": 35.461788,
+  "lon": -6.037661,
+  "why": "was 10.48 km from the open coast, which no beachfront listing is. Geocoded from \"Asilah, Tanger-Tetouan-Al Hoceima\" and measured at 0.44 km."
+ },
+ "89": {
+  "lat": -3.216599,
+  "lon": 40.116593,
+  "why": "was 8.82 km from the open coast, which no beachfront listing is. Geocoded from \"Malindi, Kilifi County\" and measured at 0.82 km."
+ },
+ "111": {
+  "lat": 39.217199,
+  "lon": 9.113311,
+  "why": "was 2.24 km from the open coast, which no beachfront listing is. Geocoded from \"Cagliari, Sardinia\" and measured at 0.40 km."
+ },
+ "117": {
+  "lat": 40.845668,
+  "lon": -8.648478,
+  "why": "was 3.24 km from the open coast, which no beachfront listing is. Geocoded from \"Ovar\" and measured at 0.57 km."
+ },
+ "121": {
+  "lat": 12.1328,
+  "lon": 119.932728,
+  "why": "was 4.54 km from the open coast, which no beachfront listing is. Geocoded from \"Busuanga, Palawan\" and measured at 0.18 km."
+ },
+ "145": {
+  "lat": -16.693416,
+  "lon": -179.87995,
+  "why": "was 6.53 km from the open coast, which no beachfront listing is. Geocoded from \"Matei\" and measured at 1.58 km."
+ },
+ "154": {
+  "lat": 5.567551,
+  "lon": 115.600853,
+  "why": "was 4.48 km from the open coast, which no beachfront listing is. Geocoded from \"Kuala Penyu, Sabah\" and measured at 0.62 km."
+ },
+ "301": {
+  "lat": 36.335519,
+  "lon": -5.23763,
+  "why": "was the town of Manilva, 4 km inland. The pin is now Manilva's own coastline, which is as precise as the advert gets. Geocoded from \"Playa de Sabinillas, Manilva, Malaga, Spain\" and measured at 0.31 km from the open coast."
+ },
+ "304": {
+  "lat": 36.491031,
+  "lon": -4.726788,
+  "why": "was Mijas Pueblo, the village 6 km up in the hills. The advert says Villa Pino, Calahonda, which is on the coast at Mijas Costa. Geocoded from \"Calahonda, Mijas Costa, Malaga, Spain\" and measured at 0.23 km from the open coast."
+ },
+ "312": {
+  "lat": 36.580552,
+  "lon": -4.53928,
+  "why": "was inland Benalmadena rather than Torrequebrada, which is the seafront the listing is named after. Geocoded from \"Playa Torrequebrada, Benalmadena, Malaga, Spain\" and measured at 0.16 km from the open coast."
+ },
+ "394": {
+  "lat": 13.185794,
+  "lon": -59.473659,
+  "why": "was 2 km off Bath Beach, which the advert names outright. Geocoded from \"Bath Beach, Saint John, Barbados\" and measured at 0.28 km from the open coast."
+ },
+ "415": {
+  "lat": 7.810028,
+  "lon": 98.403747,
+  "why": "was central Phuket rather than Cape Panwa, the cape the advert names. Geocoded from \"Panwa Beach, Phuket, Thailand\" and measured at 0.83 km from the open coast."
+ },
+ "421": {
+  "lat": 25.227093,
+  "lon": 55.256325,
+  "why": "was 5.44 km from the open coast, which no beachfront listing is. Geocoded from \"La Mer, Jumeirah 1, Dubai\" and measured at 0.63 km."
+ },
+ "425": {
+  "lat": 16.175975,
+  "lon": -22.916977,
+  "why": "was the centroid of Boa Vista island, 11 km inland. The advert says the flat is a five minute walk from the centre of Sal Rei, so the pin is Sal Rei. Geocoded from \"Sal Rei, Boa Vista, Cabo Verde\" and measured at 0.3 km from the open coast."
+ },
+ "427": {
+  "lat": 16.175975,
+  "lon": -22.916977,
+  "why": "same Boa Vista island centroid as 425. The pin is Sal Rei, the town the advert names. Geocoded from \"Sal Rei, Boa Vista, Cabo Verde\" and measured at 0.3 km from the open coast."
+ },
+ "429": {
+  "lat": 16.598693,
+  "lon": -22.905031,
+  "why": "was the centre of Sal island rather than Santa Maria, the town in the listing's own location line. Geocoded from \"Santa Maria, Sal, Cabo Verde\" and measured at 0.54 km from the open coast."
+ },
+ "444": {
+  "lat": 6.250007,
+  "lon": 80.04224,
+  "why": "was 2 km inland of Ambalangoda. The pin is the beach the advert is named after. Geocoded from \"Ambalangoda beach, Galle District, Sri Lanka\" and measured at 0.25 km from the open coast."
+ },
+ "495": {
+  "lat": 42.87663,
+  "lon": 27.88454,
+  "why": "was pinned on Byala in Ruse province, on the Danube plain, 180 km from any sea. Bulgaria has three Byalas and the geocoder ranks the Danube one first."
+ },
+ "496": {
+  "lat": 42.87663,
+  "lon": 27.88454,
+  "why": "same wrong Byala as 495."
+ },
+ "497": {
+  "lat": 42.87663,
+  "lon": 27.88454,
+  "why": "same wrong Byala as 495."
+ },
+ "556": {
+  "lat": 42.687606,
+  "lon": 27.712591,
+  "why": "was pinned on a street named Slanchev bryag in the village of Orizare, 8.5 km inland, rather than on the resort of the same name."
+ },
+ "557": {
+  "lat": 42.687606,
+  "lon": 27.712591,
+  "why": "same Orizare street as 556."
+ },
+ "558": {
+  "lat": 42.687606,
+  "lon": 27.712591,
+  "why": "same Orizare street as 556."
+ },
+ "559": {
+  "lat": 43.289597,
+  "lon": 28.046451,
+  "why": "was 2.26 km from the open coast, which no beachfront listing is. Geocoded from \"Golden Sands, Bulgaria\" and measured at 0.46 km."
+ }
 }

@@ -88,13 +88,42 @@ def rows_from(path):
 
 
 def rows_from_index():
-    """Every listing the site publishes, with the pin the map uses."""
+    """Every listing the site publishes, with the pin the map uses.
+
+    The pin the map uses is not always the one in src/coords.json: data/pins.json
+    corrects the ones that were wrong, and scripts/build.mjs applies it on every
+    build. Measuring the uncorrected file reports a pin as inland hours after it
+    was moved to the beach, which is worse than not measuring at all, because it
+    hides the pins that really are wrong behind the ones that are not."""
     coords = json.load(open(os.path.join(ROOT, "src", "coords.json"), encoding="utf8"))["byId"]
+    pins_path = os.path.join(ROOT, "data", "pins.json")
+    if os.path.exists(pins_path):
+        pins = json.load(open(pins_path, encoding="utf8"))
+        for k, v in pins.items():
+            if v.get("lat") is not None and v.get("lon") is not None:
+                coords[str(k)] = {"lat": v["lat"], "lon": v["lon"]}
+        sys.stderr.write(f"{len(pins)} pin(s) corrected by data/pins.json\n")
+    # src/data.js is a JavaScript file with one JSON array in it, and the array
+    # is what this needs. Reading it with a regular expression over the record
+    # shape used to work and then quietly stopped when a field moved, which
+    # left every listing in the report nameless and the report unreadable.
     names = {}
-    import re
     src = open(os.path.join(ROOT, "src", "data.js"), encoding="utf8").read()
-    for m in re.finditer(r'\{"id":(\d+),"name":"((?:[^"\\]|\\.)*)","country":"([^"]*)"', src):
-        names[m.group(1)] = (m.group(2), m.group(3))
+    at = src.find("const INVENTORY = [")
+    if at > -1:
+        start = src.index("[", at)
+        depth, end = 0, None
+        for i in range(start, len(src)):
+            if src[i] == "[":
+                depth += 1
+            elif src[i] == "]":
+                depth -= 1
+                if depth == 0:
+                    end = i + 1
+                    break
+        if end:
+            for r in json.loads(src[start:end]):
+                names[str(r.get("id"))] = (r.get("name", ""), r.get("country", ""))
     for f in sorted(os.listdir(os.path.join(ROOT, "data"))):
         if f.startswith("additions") and f.endswith(".json"):
             for r in json.load(open(os.path.join(ROOT, "data", f), encoding="utf8")):
