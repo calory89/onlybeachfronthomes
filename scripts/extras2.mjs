@@ -13,6 +13,20 @@ const median = v => { const s = v.slice().sort((a, b) => a - b); const n = s.len
 const usdEs = n => n.toLocaleString("es-ES") + " $";
 const small = img => img.replace(/\.webp$/, "@480");
 
+
+const alertForm = (es, cs, esCountry, esc) => `<section class="alertbox" style="border:1px solid var(--line2);border-radius:var(--r);padding:16px;margin:24px 0;background:var(--surface)">
+<h2 style="margin-top:0">${es ? "Avísame de casas nuevas y bajadas de precio" : "Tell me about new homes and price drops"}</h2>
+<p class="note">${es ? "Un email cuando entre una casa o baje un precio que encaje. Sin spam, sin compartir tu email, te das de baja con un clic." : "One email when a home that fits goes in or drops its price. No spam, your address is never shared, one click to stop."}</p>
+<form class="alertf" method="post" action="/api/lead" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
+<input type="hidden" name="kind" value="alert"><input type="hidden" name="lang" value="${es ? "es" : "en"}"><input type="hidden" name="wants" value="new_and_drops">
+<label style="position:absolute;left:-9999px" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<label>${es ? "Email" : "Email"}<br><input name="email" type="email" required autocomplete="email" style="padding:9px;border:1px solid var(--line2);border-radius:9px;font:inherit;background:var(--surface);color:var(--ink)"></label>
+<label>${es ? "País" : "Country"}<br><select name="loc" style="padding:9px;border:1px solid var(--line2);border-radius:9px;font:inherit;background:var(--surface);color:var(--ink)"><option value="">${es ? "Cualquiera" : "Any"}</option>${cs.map(c => `<option value="${esc(c)}">${esc(es ? esCountry(c) : c)}</option>`).join("")}</select></label>
+<label>${es ? "Precio máximo (USD)" : "Max price (USD)"}<br><input name="max" type="number" inputmode="numeric" min="0" step="10000" style="padding:9px;border:1px solid var(--line2);border-radius:9px;font:inherit;width:9em;background:var(--surface);color:var(--ink)"></label>
+<button class="btn" type="submit">${es ? "Avisarme" : "Alert me"}</button>
+<p class="alertmsg" role="status" style="flex-basis:100%;margin:0"></p></form></section>
+<script>document.querySelectorAll(".alertf").forEach(function(f){f.addEventListener("submit",function(e){e.preventDefault();var m=f.querySelector(".alertmsg"),es=${es};m.textContent=es?"Enviando…":"Sending…";fetch("/api/lead",{method:"POST",body:new FormData(f)}).then(function(r){return r.json()}).then(function(j){m.textContent=j.ok?(es?"Hecho. Te escribiremos cuando haya algo.":"Done. We will write when there is something."):(j.error||"Error");if(j.ok){f.reset();if(window.gtag)gtag("event","alert_signup")}}).catch(function(){m.textContent=es?"No se pudo enviar. Inténtalo de nuevo.":"Could not send. Try again."})})})</script>`;
+
 export function generateExtras2(ctx) {
   const { root, inv, layout, write, breadcrumbLD, COSTS = {}, PRICES = {}, LINK = { results: {} } } = ctx;
   const H = ["/", "Home"], HE = ["/es/", "Inicio"];
@@ -21,6 +35,7 @@ export function generateExtras2(ctx) {
   const monthEn = new Date(today).toLocaleString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
   const monthEs = new Date(today).toLocaleString("es-ES", { month: "long", year: "numeric", timeZone: "UTC" });
   const byId = Object.fromEntries(inv.map(p => [p.id, p]));
+  const allCs = [...new Set(inv.map(p => p.country))].sort();
 
   /* ── 1. price watch ── */
   {
@@ -54,6 +69,7 @@ ${rises.length ? tbl(rises.map(rowEn).join(""), false) : `<p>None recorded yet.<
 <h2>Worth a second look</h2>
 <p>On these listings the seller's page is still up, but the price we publish no longer appears on it. That usually means the price changed, sometimes only that the page now writes it differently. Check the seller's page before you rely on our figure.</p>
 ${mismatch.length ? `<ul class="plain">${mismatch.map(p => `<li><a href="${listingPath(p)}">${esc(p.name)}</a> <span class="note">${p.flag} ${esc(p.loc)} · we show ${money(p.usd)} · <a href="${esc(p.url)}" rel="nofollow noopener" target="_blank">seller's page</a></span></li>`).join("")}</ul>` : "<p>None today.</p>"}
+${alertForm(false, allCs, esCountry, esc)}
 <p class="note">Prices are converted to US dollars at the reference rate noted on each listing. A change caused only by the exchange rate is not shown here.</p>`,
       jsonld: [breadcrumbLD([H, [url, "Price watch"]])],
     }));
@@ -72,6 +88,7 @@ ${rises.length ? tbl(rises.map(rowEs).join(""), true) : `<p>Ninguna todavía.</p
 <h2>Para revisar</h2>
 <p>En estas fichas la web del vendedor sigue publicada, pero el precio que mostramos ya no aparece en ella. Normalmente significa que el precio cambió; a veces solo que ahora lo escribe de otra forma. Compruébalo antes de fiarte de nuestra cifra.</p>
 ${mismatch.length ? `<ul class="plain">${mismatch.map(p => `<li><a href="${esListingPath(p)}">${esc(p.name_es || p.name)}</a> <span class="note">${p.flag} ${esc(p.loc)} · mostramos ${usdEs(p.usd)} · <a href="${esc(p.url)}" rel="nofollow noopener" target="_blank">web del vendedor</a></span></li>`).join("")}</ul>` : "<p>Ninguna hoy.</p>"}
+${alertForm(true, allCs, esCountry, esc)}
 <p class="note">Los precios se convierten a dólares al cambio de referencia indicado en cada ficha. Un cambio debido solo al tipo de cambio no aparece aquí.</p>`,
       jsonld: [breadcrumbLD([HE, [urlEs, "Vigilancia de precios"]])],
     }));
@@ -165,7 +182,7 @@ f.addEventListener("submit",function(ev){ev.preventDefault();run()});f.addEventL
       body: `<h1>What can I buy on the beach with my budget?</h1>
 <p class="lead">Put in the total you can spend. We add the buying costs of each country (transfer tax, notary, registry, lawyer: between 1% and 21% depending on the country) and show only the homes that still fit, dearest first, at the top of the range of costs so nothing surprises you.</p>
 ${form(false)}
-<p class="note">EUR and GBP converted at the reference rates on our listings (EUR/USD 1.0992, GBP/USD 1.31). Buying costs are the ranges in <a href="/costs/">our cost table</a>; ongoing costs and mortgage fees are not included.</p>${js(false)}`,
+<p class="note">EUR and GBP converted at the reference rates on our listings (EUR/USD 1.0992, GBP/USD 1.31). Buying costs are the ranges in <a href="/costs/">our cost table</a>; ongoing costs and mortgage fees are not included.</p>${alertForm(false, allCs, esCountry, esc)}${js(false)}`,
       jsonld: [breadcrumbLD([H, [url, "Budget"]])],
     }));
     write(urlEs, layout({
@@ -176,7 +193,7 @@ ${form(false)}
       body: `<h1>¿Qué puedo comprar en primera línea con mi presupuesto?</h1>
 <p class="lead">Pon el total que puedes gastar. Sumamos los gastos de compra de cada país (impuesto de transmisión, notaría, registro, abogado: entre el 1% y el 21% según el país) y mostramos solo las casas que siguen entrando, de la más cara a la más barata, con el tope de gastos para que nada te sorprenda.</p>
 ${form(true)}
-<p class="note">EUR y GBP convertidos al cambio de referencia de nuestras fichas (EUR/USD 1,0992, GBP/USD 1,31). Los gastos de compra son los rangos de <a href="/es/costes/">nuestra tabla de costes</a>; no incluyen gastos anuales ni de hipoteca.</p>${js(true)}`,
+<p class="note">EUR y GBP convertidos al cambio de referencia de nuestras fichas (EUR/USD 1,0992, GBP/USD 1,31). Los gastos de compra son los rangos de <a href="/es/costes/">nuestra tabla de costes</a>; no incluyen gastos anuales ni de hipoteca.</p>${alertForm(true, allCs, esCountry, esc)}${js(true)}`,
       jsonld: [breadcrumbLD([HE, [urlEs, "Presupuesto"]])],
     }));
   }

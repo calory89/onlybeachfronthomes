@@ -304,8 +304,8 @@ ${row("Foreign ownership", `<span class="chip ${ra[2] === "direct" ? "ok" : ra[2
 <p>No fee, no membership, no commission, no charge for an introduction. You click through to the seller and we are out of the transaction.</p>
 <h2>What we do and will charge for</h2>
 <ul class="plain">
-<li><strong>Agency subscriptions.</strong> An agency can pay to manage its own listings and receive the enquiries they generate.</li>
-<li><strong>Featured placement.</strong> A listing can be paid into a featured slot. Where that happens it is labelled as paid, on the item, every time it appears.</li>
+<li><strong>Verified agency, €39 a month.</strong> A checked agency gets a badge on its listings, a monthly click report and daily re-checks. The badge says the agency was checked, not that the property is better. <a href="/for-agencies/">Details</a>.</li>
+<li><strong>Featured listing, €95 a month.</strong> First place in its country, at most three per country, labelled "Featured" on the item every time it appears. It still has to pass the beachfront test.</li>
 <li><strong>Market reports.</strong> As the price history behind the index grows, the analysis will be sold.</li>
 <li><strong>Sponsored country guides.</strong> A lawyer or notary in a country can sponsor its guide. The sponsorship is disclosed and does not change what the guide says.</li>
 </ul>
@@ -337,6 +337,13 @@ ${row("Foreign ownership", `<span class="chip ${ra[2] === "direct" ? "ok" : ra[2
 <li>Enquiries sent to you, not sold to a panel of competitors.</li>
 <li>No commission share and no exclusivity.</li>
 </ul>
+<h2>Two paid options, both optional</h2>
+<p>Listing is free and stays free. Two things are paid, and both are labelled on the site so a buyer always knows.</p>
+<div class="stat">
+<div><div class="k">Verified agency</div><div class="v">€39 a month</div><div class="s">A "Verified agency" badge on each of your listings once we have checked your company registration and one live listing with you; a monthly report of how many people opened your listings and clicked through to your page; your listings re-checked every day rather than weekly.</div></div>
+<div><div class="k">Featured listing</div><div class="v">€95 a month</div><div class="s">First place in its country page and in the search for that country, marked "Featured". At most three per country, so it means something. The listing still has to pass the beachfront test: money buys position, never the claim.</div></div>
+</div>
+<p>No contract: monthly, cancel by email. Invoiced once we have approved the listing or the agency. <a class="btn" href="/contact/?ref=agency-plan">Apply for a paid option</a></p>
 <h2>What we will not do for you</h2>
 <p>We will not call a property beachfront because the brochure does. We will not remove the note where a listing is missing something material, such as a tenure that is not stated or a photo that is a render. And we will not take a listing down because a competitor paid us to.</p>
 <p><a class="btn" href="/submit/">Submit a property</a> <a class="btn ghost" href="/contact/">Talk to us first</a></p>
@@ -410,7 +417,7 @@ ${row("Foreign ownership", `<span class="chip ${ra[2] === "direct" ? "ok" : ra[2
 <p class="note">Prefer email? ${MAIL}. We do not publish a phone number and we never pass your details to an agency without asking you first.</p>
 <script>
 (function(){var f=document.getElementById("leadform"),m=document.getElementById("leadmsg");
-var qs=new URLSearchParams(location.search),r=qs.get("ref");if(r){document.getElementById("leadref").value=r;var ta=document.getElementById("cf-msg");if(ta&&!ta.value){ta.value=qs.get("issue")==="report"?"Problem with listing "+r+": ":"About listing "+r+": ";}}
+var qs=new URLSearchParams(location.search),r=qs.get("ref");if(r){document.getElementById("leadref").value=r;var ta=document.getElementById("cf-msg");if(ta&&!ta.value){ta.value=r==="agency-plan"?"We are an agency and would like the Verified agency (39 EUR/month) / Featured listing (95 EUR/month) option. Agency name, website and the listings concerned: ":qs.get("issue")==="report"?"Problem with listing "+r+": ":"About listing "+r+": ";}}
 try{var sv=JSON.parse(localStorage.getItem("obh_contact")||"{}");["cf-name","cf-email"].forEach(function(id){var el=document.getElementById(id);if(el&&sv[id]&&!el.value)el.value=sv[id]});f.addEventListener("input",function(){try{localStorage.setItem("obh_contact",JSON.stringify({"cf-name":document.getElementById("cf-name").value,"cf-email":document.getElementById("cf-email").value}))}catch(e){}})}catch(e){}
 f.addEventListener("submit",function(e){e.preventDefault();
 var btn=f.querySelector("button[type=submit]");if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent="Sending..."}

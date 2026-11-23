@@ -69,6 +69,10 @@ export async function onRequestPost({ request, env }) {
   if (record.wants_alerts || kind === "alert") {
     await env.LEADS.put(`alert:${email}`, JSON.stringify({
       at: now, email, from: kind, country: record.location || null, ref: record.listing_ref || null,
+      /* what they asked to hear about, from the alert forms on /price-watch/ and /budget/ */
+      max_usd: parseInt(clean(data.max, 12), 10) || null,
+      wants: clean(data.wants, 40) || "new_and_drops",
+      lang: clean(data.lang, 4) || "en",
     }));
   }
 
