@@ -1,53 +1,85 @@
 #!/usr/bin/env python3
-"""Otodom, the Polish property portal, searched by what the seller wrote.
+"""The property portals that let you search the seller's own words.
 
-OLX Poland turned out to carry almost no first-line stock: 1,218 adverts off
-29 coastal towns produced two that place the property at the water. The stock
-is on Otodom, which is the same group's property portal, and Otodom does
-something no other portal here does: it filters on the words in the
-description. So this does not crawl towns at all. It asks for the phrases that
-make a beachfront claim, in Polish, and reads what comes back.
+Otodom in Poland and Storia in Romania are the same group's property portals,
+and they share one habit no other portal here has: they filter on the words in
+the description. So this does not crawl towns. It asks for the phrases that
+make a beachfront claim, in the portal's own language, and reads what comes
+back.
 
-Everything the index needs is in the page's own __NEXT_DATA__ JSON, including
-the coordinates, so nothing is geocoded and no town name has to be matched.
+OLX Poland proved why that matters: 1,218 adverts off 29 coastal towns produced
+two that place the property at the water. On Otodom the same question returned
+245 adverts and 74 of them survived every gate.
 
-The gates are the ones in scripts/harvest_olx.py, Polish vocabulary and all,
-because a claim is a claim whichever portal it was typed into.
+Everything the index needs is in each page's own __NEXT_DATA__ JSON, including
+the coordinates and the portal's own construction_status, so nothing is
+geocoded, no town name has to be matched, and "can it be lived in" is answered
+by the portal rather than by adjectives.
+
+The gates are the ones in scripts/harvest_olx.py, each portal's vocabulary and
+all, because a claim is a claim whichever portal it was typed into.
+
+The file is still called harvest_otodom.py because two sessions are writing to
+this repository at once and a rename is the one change that collides with
+everything.
 
 Usage:
-  harvest_otodom.py collect > pool/otodom.jsonl
-  harvest_otodom.py verify --all < pool/otodom.jsonl > pool/otodom-read.jsonl
+  harvest_otodom.py collect --portal ro > pool/ro.jsonl
+  harvest_otodom.py verify  --portal ro --all < pool/ro.jsonl > pool/ro-read.jsonl
 """
 import argparse, json, random, re, sys, time, urllib.parse
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from harvest_olx import (COUNTRIES, get, INLAND_WATER, SEA, NEGATED,
-                         SUBJECT_CHARS, clean_desc, sentence_bounds)
+                         SUBJECT_CHARS, boundary_hit, clean_desc, sentence_bounds)
 
-BASE = "https://www.otodom.pl"
-LANG = "pl,en;q=0.8"
-
-# What a Polish seller writes when the building is on the front row. Each is
-# sent to Otodom's own description filter, so the portal does the reading.
-PHRASES = [
-    "pierwsza linia brzegowa",
-    "w pierwszej linii",
-    "pierwsza linia morza",
-    "przy samej plaży",
-    "bezpośrednio przy plaży",
-    "bezpośrednio nad morzem",
-    "nad samym morzem",
-    "wejście na plażę",
-    "wyjście na plażę",
-    "z widokiem na morze pierwsza linia",
-]
-
-KINDS = ["mieszkanie", "dom"]
-
-# The two provinces with an open Baltic coast. Warmińsko-mazurskie touches the
-# Vistula Lagoon but is a lake district, and its "first line" adverts are
-# lakeside, which is not what this index publishes.
-COAST = {"zachodniopomorskie", "pomorskie"}
+PORTALS = {
+    "pl": {
+        "cc": "pl", "portal": "otodom.pl", "base": "https://www.otodom.pl",
+        "results": "/pl/wyniki/sprzedaz/{kind}/cala-polska",
+        "ad": "/pl/oferta/", "lang": "pl,en;q=0.8", "currency": "PLN",
+        "kinds": ["mieszkanie", "dom"],
+        # The two provinces with an open Baltic coast. Warminsko-mazurskie
+        # touches the Vistula Lagoon but is a lake district, and its "first
+        # line" adverts are lakeside, which is not what this index publishes.
+        "region_level": ("voivodeship", "province"),
+        "regions": {"zachodniopomorskie", "pomorskie"},
+        # What a Polish seller writes when the building is on the front row.
+        "phrases": [
+            "pierwsza linia brzegowa",
+            "w pierwszej linii",
+            "pierwsza linia morza",
+            "przy samej plaży",
+            "bezpośrednio przy plaży",
+            "bezpośrednio nad morzem",
+            "nad samym morzem",
+            "wejście na plażę",
+            "wyjście na plażę",
+            "z widokiem na morze pierwsza linia",
+        ],
+    },
+    "ro": {
+        "cc": "ro", "portal": "storia.ro", "base": "https://www.storia.ro",
+        "results": "/ro/rezultate/vanzare/{kind}/toata-romania",
+        "ad": "/ro/oferta/", "lang": "ro,en;q=0.8", "currency": "EUR",
+        "kinds": ["apartament", "casa"],
+        # The two counties with a Black Sea coast. Storia labels them "county".
+        "region_level": ("county", "region"),
+        "regions": {"constanta", "tulcea"},
+        "phrases": [
+            "prima linie la mare",
+            "prima linie mare",
+            "direct pe plaja",
+            "direct pe plajă",
+            "acces direct la plaja",
+            "acces direct la plajă",
+            "chiar pe plaja",
+            "pe plaja",
+            "vedere panoramica la mare prima linie",
+            "primul rand la mare",
+        ],
+    },
+}
 
 
 def next_data(html):
@@ -60,10 +92,10 @@ def next_data(html):
         return None
 
 
-def search(phrase, kind, page):
+def search(P, phrase, kind, page):
     q = urllib.parse.quote(phrase)
-    url = f"{BASE}/pl/wyniki/sprzedaz/{kind}/cala-polska?description={q}&page={page}"
-    j = next_data(get(url, LANG))
+    url = P["base"] + P["results"].format(kind=kind) + f"?description={q}&page={page}"
+    j = next_data(get(url, P["lang"]))
     if not j:
         return []
     data = (j.get("props", {}).get("pageProps", {}) or {}).get("data") or {}
@@ -78,46 +110,63 @@ def place(item):
     return out
 
 
-def card(item, phrase):
+def region_of(P, p):
+    """The province or county, lowercased and stripped of its accents, so one
+    set of names works whether the portal writes Constanta or Constanța."""
+    import unicodedata
+    for key in P["region_level"]:
+        v = p.get(key)
+        if v:
+            return "".join(c for c in unicodedata.normalize("NFD", v.lower())
+                           if unicodedata.category(c) != "Mn")
+    return ""
+
+
+def card(P, item, phrase):
     p = place(item)
     price = (item.get("totalPrice") or {}).get("value")
     ppm = (item.get("pricePerSquareMeter") or {}).get("value")
-    town = p.get("city_or_village") or p.get("city") or p.get("county") or ""
-    img = (item.get("images") or [{}])[0].get("large") if item.get("images") else None
+    town = p.get("town") or p.get("city_or_village") or p.get("city") or p.get("county") or ""
+    c = COUNTRIES[P["cc"]]
+    img = (item.get("images") or [{}])[0].get("url") if item.get("images") else None
     return {
-        "portal": "otodom.pl", "country": "Poland", "flag": "\U0001F1F5\U0001F1F1",
+        "portal": P["portal"], "country": c["name"], "flag": c["flag"],
         "id": str(item.get("id")), "title": item.get("title") or "",
-        "url": f"{BASE}/pl/oferta/{item.get('slug')}",
+        "url": P["base"] + P["ad"] + str(item.get("slug")),
         "price": int(price) if price else None,
-        "currency": (item.get("totalPrice") or {}).get("currency") or "PLN",
+        "currency": (item.get("totalPrice") or {}).get("currency") or P["currency"],
         "area": item.get("areaInSquareMeters"),
         "ppm": ppm,
         "rooms": item.get("roomsNumber"),
-        "loc": ", ".join(x for x in [town, p.get("province") or p.get("voivodeship")] if x),
-        "town": town, "province": p.get("voivodeship") or p.get("province") or "",
+        "loc": ", ".join(x for x in [town, p.get("province") or p.get("voivodeship") or p.get("county")] if x),
+        "town": town, "region": region_of(P, p),
         "img": img,
         "private": bool(item.get("isPrivateOwner")),
         "agency": ((item.get("agency") or {}).get("name") or ""),
+        # The portal's own answer to "which building is this". Two flats in one
+        # tower are one listing's worth of news, and this is how they are told
+        # apart without guessing a complex name out of a title.
+        "development": item.get("developmentTitle") or "",
         "found_by": phrase,
     }
 
 
-def collect(pages):
+def collect(P, pages):
     seen, out = set(), []
-    for phrase in PHRASES:
-        for kind in KINDS:
+    for phrase in P["phrases"]:
+        for kind in P["kinds"]:
             for page in range(1, pages + 1):
-                items = search(phrase, kind, page)
+                items = search(P, phrase, kind, page)
                 time.sleep(1.2 + random.random())
                 if not items:
                     break
                 fresh = 0
                 for it in items:
-                    c = card(it, phrase)
+                    c = card(P, it, phrase)
                     if not c["id"] or c["id"] in seen:
                         continue
                     seen.add(c["id"])
-                    if c["province"] not in COAST:
+                    if c["region"] not in P["regions"]:
                         continue
                     out.append(c)
                     fresh += 1
@@ -137,9 +186,9 @@ def ad_description(j):
     return clean_desc(re.sub(r"\s+", " ", txt).strip()), ad
 
 
-def verify(cand):
-    c = COUNTRIES["pl"]
-    j = next_data(get(cand["url"], LANG))
+def verify(P, cand):
+    c = COUNTRIES[P["cc"]]
+    j = next_data(get(cand["url"], P["lang"]))
     if not j:
         return None, "page would not load"
     desc, ad = ad_description(j)
@@ -163,8 +212,10 @@ def verify(cand):
     n = NEGATED.search(whole)
     if n:
         return None, f"the claim is denied, not made: {n.group(0)[:60]}"
-    b = c["boundary"].search(whole)
+    b = boundary_hit(whole, c["boundary"])
     if not b:
+        if c["boundary"].search(whole):
+            return None, "the only thing at the water is an amenity, not the home"
         return None, "nothing in the description places it at the water"
     around = whole[max(0, b.start() - 90):b.end() + 90]
     if INLAND_WATER.search(around) and not SEA.search(around):
@@ -202,17 +253,19 @@ def verify(cand):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["collect", "verify"])
+    ap.add_argument("--portal", required=True, choices=sorted(PORTALS))
     ap.add_argument("--pages", type=int, default=4)
     ap.add_argument("--all", action="store_true",
                     help="write every candidate, passed or not, with the description "
                          "that was read and the reason")
     a = ap.parse_args()
+    P = PORTALS[a.portal]
 
     if a.cmd == "collect":
-        rows = collect(a.pages)
+        rows = collect(P, a.pages)
         for r in rows:
             print(json.dumps(r, ensure_ascii=False))
-        sys.stderr.write(f"collected {len(rows)} coastal cards on Otodom\n")
+        sys.stderr.write(f"collected {len(rows)} coastal cards on {P['portal']}\n")
         return
 
     ok, held, reasons = 0, 0, {}
@@ -222,7 +275,7 @@ def main():
             continue
         row = json.loads(line)
         verify.last_desc = ""
-        res, why = verify(row)
+        res, why = verify(P, row)
         time.sleep(1.0 + random.random())
         if not res:
             held += 1
@@ -234,7 +287,7 @@ def main():
             continue
         ok += 1
         print(json.dumps({**res, "_pass": True} if a.all else res, ensure_ascii=False), flush=True)
-    sys.stderr.write(f"Otodom: {ok} verified, {held} held back\n")
+    sys.stderr.write(f"{P['portal']}: {ok} verified, {held} held back\n")
     for k, v in sorted(reasons.items(), key=lambda x: -x[1]):
         sys.stderr.write(f"  {v:5d}  {k}\n")
 
