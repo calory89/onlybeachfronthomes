@@ -292,10 +292,10 @@ ${gridEs(list)}`,
 <h1>${esc(p.name_es || p.name)}</h1>
 <p class="lead">${p.flag} ${esc(p.loc)}, ${esc(esCountry(p.country))}</p>
 <p class="pricehead"><strong>${usd(p.usd)}</strong>${p.local && !/^USD /.test(p.local) ? ` <span class="note">${esc(p.local)}</span>` : ""}${p.bd ? ` · ${p.bd} dorm.` : ""}${p.built ? ` · ${p.built} m²` : ""}</p>
-<p>${ownChip(p.own)}${p.verified ? '<span class="chip ok">✓ Enlace comprobado</span>' : ""}<span class="chip">${esc(ES.bands[band.slug])}</span></p>
+<p>${ownChip(p.own)}${p.down ? `<span class="chip crit">Anuncio del vendedor no encontrado desde el ${esc(p.down)}</span>` : p.verified ? '<span class="chip ok">✓ Enlace comprobado</span>' : ""}${p.np ? '<span class="chip warn">Sobre plano u obra nueva</span>' : ""}<span class="chip">${esc(ES.bands[band.slug])}</span></p>
 <h2 style="margin-top:18px">Por qué esta cuenta como primera línea</h2>
 <blockquote class="quote">${esc(p.evid)}<cite>Palabras del propio vendedor, en ${esc(p.src)}, en su idioma original. Citamos, no parafraseamos.</cite></blockquote>
-<p><a class="btn" href="${esc(p.url)}" rel="nofollow noopener" target="_blank">Ver el inmueble en ${esc(p.src)}</a>
+<p><a class="btn" href="${esc(p.url)}" rel="nofollow noopener" target="_blank">${p.down ? `La página del vendedor en ${esc(p.src)} (no encontrada el ${esc(p.down)})` : `Ver el inmueble en ${esc(p.src)}`}</a>
 <a class="btn ghost" href="/contact/?ref=${p.id}">Pregúntenos por ella</a></p>
 <div class="sharebar"><button type="button" data-act="save" data-id="${p.id}" aria-pressed="false">☆ Guardar</button><button type="button" data-act="share">Compartir</button><button type="button" data-act="copy">Copiar enlace</button><a href="https://wa.me/?text=${encodeURIComponent((p.name_es || p.name) + " https://onlybeachfronthomes.com" + url)}" rel="nofollow noopener" target="_blank">WhatsApp</a><a href="mailto:?subject=${encodeURIComponent(p.name_es || p.name)}&body=${encodeURIComponent("https://onlybeachfronthomes.com" + url)}">Email</a><button type="button" data-act="print">Imprimir</button><button type="button" data-act="cmp" data-id="${p.id}" aria-pressed="false">Comparar</button><a class="cmpgo" hidden href="/">Comparar</a></div>
 </div>

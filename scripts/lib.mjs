@@ -244,6 +244,7 @@ main p a,main li a,main td a{text-decoration:underline}
 .sharebar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
 .sharebar button,.sharebar a{font:inherit;font-size:14px;background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:999px;padding:7px 14px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .sharebar button:hover,.sharebar a:hover{background:var(--sunk)}
+.sharebar [hidden]{display:none}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--page);padding:9px 16px;border-radius:999px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .tile .tp .note{display:block;font-weight:500}
