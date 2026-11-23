@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import crypto from "node:crypto";
 import { slug } from "./lib.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -110,7 +111,7 @@ else {
       survive, so the build refuses an empty one and warns on a weak one. */
 if (invMatch) {
   const inv2 = JSON.parse(invMatch[1]);
-  const BOUNDARY = /(on the (?:beach|sand|shore|water)|direct (?:beach|sea|private beach) access|first-line|beach[ -]?front|ocean[ -]?front|sea[ -]?front|water[ -]?front|direct[a-z,]*\s+(?:and\s+)?(?:exclusive\s+)?(?:private\s+)?access|direct(?:ly)? (?:on|onto)|access to the (?:beach|sea|shore|water)|first (?:line|row)|front ?line|1st line|absolute beach|private beach|own beach|edge of the (?:sea|water)|water'?s edge|beside the (?:sea|mediterranean|ocean)|opens onto the|gate (?:to|onto|leads)|steps (?:lead|descend|down) to the (?:beach|sea)|stretches from .{0,40}to .{0,30}(?:beach|sea|shore)|pie de playa|primera l\u00ednea|p[\u00e9e] na areia|frente total ao mar|fronte mare|sulla spiaggia|prima linie|malul mării|pe plaj[ăa]|primul r[âa]nd la mare|pierwsz\S* lini\S*|lini\S* brzegow\S*|bezpo\S*rednio przy pla\S*|przy samej pla\S*|nad samym morzem|bezpo\S*rednio nad morzem|wej\S*cie na pla\S*|wyj\S*cie na pla\S*|direct pe plaj|acces direct la plaj|първа линия|на брега на морето|на плажа|primeira linha|1ª linha|frente ?(?:ao |de )?mar|em frente [àa] praia|denize s[\u0131i]f[\u0131i]r|pieds dans l'eau|prvi red|f\u00f8rste r\u00e6kke|forste raekke|direkt am strand|aan het strand|pied dans l|in front of the (?:beach|sea)|on the golden sand|(?:sea|beach) frontage|metres frontage|met(?:re|er)s of seaside|beira mar|hemen \u00f6n\u00fcnde|next to the sandy beach|\u043f\u0435\u0440\u0432\u043e\u0439 \u043b\u0438\u043d\u0438\u0438|strandlinje|helt nede ved sj\u00f8en|egen sandstrand|on [A-Z][a-z]+ beach|straight to the (?:soft )?(?:white )?sands?)/i;
+  const BOUNDARY = /(on the (?:beach|sand|shore|water)|direct (?:beach|sea|private beach) access|first-line|beach[ -]?front|ocean[ -]?front|sea[ -]?front|water[ -]?front|direct[a-z,]*\s+(?:and\s+)?(?:exclusive\s+)?(?:private\s+)?access|direct(?:ly)? (?:on|onto)|access to the (?:beach|sea|shore|water)|first (?:line|row)|front ?line|1st line|absolute beach|private beach|own beach|edge of the (?:sea|water)|water'?s edge|beside the (?:sea|mediterranean|ocean)|opens onto the|gate (?:to|onto|leads)|steps (?:lead|descend|down) to the (?:beach|sea)|stretches from .{0,40}to .{0,30}(?:beach|sea|shore)|pie de playa|primera l\u00ednea|p[\u00e9e] na areia|frente total ao mar|fronte mare|sulla spiaggia|prima linie|malul mării|pe plaj[ăa]|primul r[âa]nd la mare|acesso dire[ct]{1,2}o[^.]{0,4}(?:praia|areia|mar)|primeir[ao]s? linha de (?:mar|praia|costa)|pierwsz\S* lini\S*|lini\S* brzegow\S*|bezpo\S*rednio przy pla\S*|przy samej pla\S*|nad samym morzem|bezpo\S*rednio nad morzem|wej\S*cie na pla\S*|wyj\S*cie na pla\S*|direct pe plaj|acces direct la plaj|първа линия|на брега на морето|на плажа|primeira linha|1ª linha|frente ?(?:ao |de )?mar|em frente [àa] praia|denize s[\u0131i]f[\u0131i]r|pieds dans l'eau|prvi red|f\u00f8rste r\u00e6kke|forste raekke|direkt am strand|aan het strand|pied dans l|in front of the (?:beach|sea)|on the golden sand|(?:sea|beach) frontage|metres frontage|met(?:re|er)s of seaside|beira mar|hemen \u00f6n\u00fcnde|next to the sandy beach|\u043f\u0435\u0440\u0432\u043e\u0439 \u043b\u0438\u043d\u0438\u0438|strandlinje|helt nede ved sj\u00f8en|egen sandstrand|on [A-Z][a-z]+ beach|straight to the (?:soft )?(?:white )?sands?)/i;
   const BETWEEN = /(promenade|boardwalk|coastal path|cycle path|coastal road|main road|railway|seawall|malec\u00f3n|paseo mar\u00edtimo)/i;
   const thin = inv2.filter(p => (p.evid || "").trim().length < 20);
   if (thin.length) fail.push(`${thin.length} listing(s) have no usable evidence quote: ${thin.map(p => p.id).join(", ")}`);
@@ -395,29 +396,33 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
     if (fs.existsSync(cf) && invM2) {
       const byId = (JSON.parse(fs.readFileSync(cf, "utf8")).byId) || {};
       const inv3 = JSON.parse(invM2[1]);
-      /* pairs already opened and read side by side are not reported again.
-         data/not-duplicates.json carries the finding for each one, so the
-         warning keeps meaning something instead of being scrolled past. */
-      const ndf = path.join(root, "data/not-duplicates.json");
-      const cleared = new Set();
-      if (fs.existsSync(ndf)) {
-        for (const e of JSON.parse(fs.readFileSync(ndf, "utf8"))) {
-          const [a, b] = e.pair; cleared.add(`${a}|${b}`); cleared.add(`${b}|${a}`);
-        }
-      }
       const seen = new Map();
       const sus = [];
-      let clearedN = 0;
+      /* Two listings at one pin for one price are worth a second look, and
+         the second look is the photograph. One agency in Obzor had two flats
+         of 110 and 113 square metres at the same asking price, which read as a
+         duplicate until the pictures showed two different balconies. A pair
+         whose photographs are the same file is the same home twice; a pair
+         whose photographs differ is two homes, and saying so every build
+         trains everybody to ignore the warning. */
+      const photoOf = id => {
+        const rec = inv3.find(x => x.id === id);
+        const f = rec && rec.img ? path.join(pub, rec.img) : null;
+        if (!f || !fs.existsSync(f)) return null;
+        const b = fs.readFileSync(f);
+        return crypto.createHash("sha1").update(b).digest("hex");
+      };
       for (const p of inv3) {
         const c = byId[p.id]; if (!c) continue;
         const k = `${c.lat},${c.lon},${p.usd}`;
         if (seen.has(k)) {
-          if (cleared.has(`${seen.get(k)}|${p.id}`)) clearedN++;
-          else sus.push(`${seen.get(k)} and ${p.id} share a location and a price`);
+          const a = photoOf(seen.get(k)), b = photoOf(p.id);
+          if (a && b && a === b) {
+            sus.push(`${seen.get(k)} and ${p.id} share a location, a price and the same photograph`);
+          }
         } else seen.set(k, p.id);
       }
-      if (sus.length) warn.push(`possible duplicates: ${sus.slice(0, 3).join("; ")}`);
-      if (clearedN) console.log(`duplicates: ${clearedN} pair(s) share a location and a price and were read side by side, see data/not-duplicates.json`);
+      if (sus.length) warn.push(`duplicates: ${sus.slice(0, 3).join("; ")}`);
       const noCoords = inv3.filter(p => !byId[p.id]).length;
       if (noCoords) warn.push(`${noCoords} listing(s) have no coordinates, so they are missing from the map`);
       console.log(`coordinates: ${inv3.length - noCoords} of ${inv3.length} listings are on the map`);

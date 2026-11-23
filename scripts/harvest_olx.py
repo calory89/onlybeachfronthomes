@@ -157,7 +157,9 @@ PT_BOUNDARY = re.compile(
     r"|frente (?:ao |de |para o )?mar\b|frente [àa] praia"
     r"|em frente [àa] praia|em frente ao mar"
     r"|p[ée]s? na areia|[àa] beira da praia"
-    r"|acesso direct?o [àa] (?:praia|areia|mar)"
+    # direto and directo are both written, and the preposition is a, à or a
+    # with a combining grave depending on who typed the advert
+    r"|acesso dire[ct]{1,2}o[^.]{0,4}(?:praia|areia|mar)"
     r"|junto [àa] areia"
     r"|first line(?=[^.]{0,34}(?:sea|beach|water|ocean|coast|shore))"
     # English-language adverts for Portuguese homes are common enough that the
