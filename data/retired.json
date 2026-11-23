@@ -217,5 +217,27 @@
   "reason": "fails the criterion",
   "replacement": null,
   "note": "The seller writes “chiar în prima linie” and also “la câțiva pași de mare”, a few steps from the sea. A stated walk governs over every adjective on a page, our own rule, applied the same day to a Vera Playa flat that said both things too."
+ },
+ {
+  "id": 817,
+  "name": "2-bedroom house facing the sea, Ponta Delgada",
+  "country": "Portugal",
+  "loc": "Ponta Delgada, Ilha de São Miguel",
+  "usd": 404055,
+  "retired": "2026-11-23",
+  "reason": "fails the criterion",
+  "replacement": null,
+  "note": "The seller writes “viver em frente ao mar”, living in front of the sea, and the main photograph, taken from the house, shows a two-lane road and a rock sea wall between the house and the water. A road to cross is a distance under our own rule, the one that turned down a Mojácar duplex for the same photograph on the same day."
+ },
+ {
+  "id": 822,
+  "name": "3-bedroom apartment on the front row, Figueira da Foz",
+  "country": "Portugal",
+  "loc": "Figueira da Foz, Coimbra",
+  "usd": 273750,
+  "retired": "2026-11-23",
+  "reason": "fails the criterion",
+  "replacement": null,
+  "note": "The seller writes that the flat is “na Avenida principal mesmo em frente à praia”, on the main avenue right in front of the beach, and the main photograph shows that avenue, with parked cars, between the building and the sand. A road to cross is a distance under our own rule."
  }
 ]
