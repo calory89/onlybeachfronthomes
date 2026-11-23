@@ -13,6 +13,7 @@ import { generate } from "./pages.mjs";
 import { generateContent } from "./content.mjs";
 import { generateExtras } from "./extras.mjs";
 import { generateEs } from "./es.mjs";
+import { claimCheckEn } from "./claim.mjs";
 import { listingPath, SITE, BRAND } from "./lib.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -61,7 +62,26 @@ if (dropped) console.log(`retired: ${dropped} listing(s) withheld by data/retire
    its photograph is actually in public/img. That ordering is deliberate: a
    listing with no photo is not published here, and a build that cannot find
    one should wait for the next build rather than refuse this one. */
-const ADDITIONS = readJSON("data/additions.json") || [];
+/* Any data/additions*.json counts, read in name order. Several rounds of
+   harvesting add listings at the same time, and one 370 KB file that each of
+   them rewrites whole is a lost update waiting to happen: whoever commits
+   second quietly drops the other's work. A round can drop its own file in
+   beside this one and touch nobody else's. */
+const ADDITIONS = (() => {
+  const dir = path.join(root, "data");
+  const names = fs.existsSync(dir)
+    ? fs.readdirSync(dir).filter(f => /^additions.*\.json$/.test(f)).sort()
+    : [];
+  const all = [];
+  for (const f of names) {
+    const rows = readJSON(path.join("data", f));
+    if (rows == null) continue;
+    if (!Array.isArray(rows)) { console.error(`data/${f} is not an array of listings`); process.exit(1) }
+    all.push(...rows);
+    if (f !== "additions.json") console.log(`additions: ${rows.length} read from data/${f}`);
+  }
+  return all;
+})();
 const NEW_REJECTIONS = readJSON("data/rejections.json") || [];
 if (NEW_REJECTIONS.length) {
   /* The published rejections are the argument for the rest of the index, so
@@ -333,13 +353,25 @@ console.log(`head: ${n} listings · ${c} countries · from ${price}`);
    The generated tree is wiped first. A listing that comes out of the inventory
    has to stop having a page, and a stale page left behind from an earlier build
    is exactly how an index starts lying. public/img is the source and stays. */
-for (const d of ["home", "country", "region", "price", "type", "compare", "es", "admin", "countries", "costs", "ownership", "faq", "beachfront-criteria", "rejected", "press", "about", "methodology", "changelog", "for-agencies", "submit", "contact", "how-we-make-money", "map", "coverage", "reports", "glossary", "how-to-check-a-beachfront-claim", "questions-to-ask-an-agent", "price-per-metre-of-beach", "rock-shore-or-sand", "recently-added", "data", "sitemap", "cheapest-beachfront-by-country", ".well-known"]) {
+for (const d of ["home", "country", "region", "price", "type", "compare", "es", "admin", "countries", "costs", "ownership", "faq", "beachfront-criteria", "rejected", "press", "about", "methodology", "changelog", "for-agencies", "submit", "contact", "how-we-make-money", "map", "coverage", "reports", "glossary", "how-to-check-a-beachfront-claim", "claim-check", "questions-to-ask-an-agent", "price-per-metre-of-beach", "rock-shore-or-sand", "recently-added", "data", "sitemap", "cheapest-beachfront-by-country", ".well-known"]) {
   fs.rmSync(path.join(root, "public", d), { recursive: true, force: true });
 }
 
 const ctx = generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK, PRICES, RISK, COORDS });
 Object.assign(ctx, { root, INVENTORY, COSTS, OWN_RULES, REJECTED, COORDS, LINK, PRICES, RISK, RETIRED });
 generateContent(ctx);
+{
+  /* /claim-check/ lives in its own module because it carries a working scanner.
+     Registered here rather than from content.mjs so that an 88 KB file does not
+     have to move for a page that is not in it; move the call beside the other
+     written pages when content.mjs is next edited, and give it its Spanish twin. */
+  const H = ["/", "Home"];
+  const page = (url, label, title, desc, body, extra = []) => ctx.write(url, ctx.layout({
+    title, desc, canonical: url, crumbs: [H, [url, label]], body,
+    alt: [], jsonld: [ctx.breadcrumbLD([H, [url, label]]), ...extra],
+  }));
+  claimCheckEn(page, BRAND);
+}
 generateEs(ctx);
 const sm = generateExtras(ctx);
 
