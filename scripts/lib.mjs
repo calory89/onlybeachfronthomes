@@ -305,6 +305,17 @@ main p a,main li a,main td a{text-decoration:underline}
 .sharebar button,.sharebar a{font:inherit;font-size:14px;background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:999px;padding:7px 12px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .sharebar button:hover,.sharebar a:hover{background:var(--sunk)}
 .sharebar [hidden]{display:none}
+.sharebar .shmore{position:relative;margin:0 0 0 auto;padding:0;border:0;display:flex}
+.sharebar .shmore>summary{list-style:none;font:inherit;font-size:14px;font-weight:600;background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:999px;padding:7px 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.sharebar .shmore>summary::-webkit-details-marker{display:none}
+.sharebar .shmore>summary::before{content:none!important;display:none!important}
+.sharebar .shmore[open]>summary{background:var(--sunk)}
+.sharebar .shmore>summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.sharebar .shmore[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.sharebar .shmore>summary:hover{background:var(--sunk)}
+.sharebar .shmore>summary:focus-visible{outline:3px solid var(--focus,#1e6bc9);outline-offset:2px}
+.sharebar .shmore>div{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:6px;min-width:168px;padding:8px;background:var(--surface);border:1px solid var(--line2);border-radius:14px;box-shadow:0 10px 30px rgba(5,15,30,.18)}
+.sharebar .shmore>div a,.sharebar .shmore>div button{justify-content:flex-start;width:100%}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--page);padding:9px 16px;border-radius:999px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .tile .tp .note{display:block;font-weight:500}

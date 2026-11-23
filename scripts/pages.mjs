@@ -240,7 +240,9 @@ document.addEventListener('click',function(e){
 /* share, copy, print on listing pages; click-to-sort on tables marked sortable */
 (function(){
   function toast(t){var d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);requestAnimationFrame(function(){d.classList.add('on')});setTimeout(function(){d.classList.remove('on');setTimeout(function(){d.remove()},300)},1800)}
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('details.shmore[open]').forEach(function(d){d.open=false;var su=d.querySelector('summary');su&&su.focus()})});
   document.addEventListener('click',function(e){
+    document.querySelectorAll('details.shmore[open]').forEach(function(d){if(!d.contains(e.target)||(e.target.closest&&e.target.closest('.shmore>div [data-act],.shmore>div a')))d.open=false});
     var b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;
     var act=b.getAttribute('data-act'),u=location.href.split('#')[0],t=document.title;
     if(act==='share'){ if(navigator.share){navigator.share({title:t,url:u}).catch(function(){})} else act='copy'; gtag('event','share',{method:'native'}); }
@@ -442,7 +444,7 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
   };
   const daysSince = d => {
     const t = Date.parse(d);
-    return Number.isFinite(t) ? Math.max(0, Math.round((Date.now() - t) / 86400000)) : null;
+    return Number.isFinite(t) ? Math.max(0, Math.floor((Date.now() - t) / 86400000)) : null;
   };
   const pct = (v, arr) => Math.round(100 * arr.filter(x => x < v).length / Math.max(1, arr.length));
 
@@ -563,7 +565,7 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
 <blockquote class="quote">${esc(p.evid)}<cite>The seller's own words, on ${esc(p.src)}. We quote, we do not paraphrase.</cite></blockquote>
 <p><a class="btn" href="${esc(p.url)}" rel="nofollow noopener" target="_blank">${p.down ? `The seller's page on ${esc(p.src)} (gone on ${esc(p.down)})` : `See this property on ${esc(p.src)}`}</a>
 <a class="btn ghost" href="/contact/?ref=${p.id}">Ask us about it</a></p>
-<div class="sharebar" data-share="${esc(p.name)}"><button type="button" data-act="save" data-id="${p.id}" aria-pressed="false">☆ Save</button><button type="button" data-act="share">Share</button><button type="button" data-act="copy">Copy link</button><a href="https://wa.me/?text=${encodeURIComponent(p.name + " " + SITE + url)}" rel="nofollow noopener" target="_blank">WhatsApp</a><!--email_off--><a href="mailto:?subject=${encodeURIComponent(p.name)}&body=${encodeURIComponent(SITE + url)}">Email</a><!--/email_off--><button type="button" data-act="print">Print</button><button type="button" data-act="cmp" data-id="${p.id}" aria-pressed="false">Compare</button><a class="cmpgo" hidden href="/">Compare</a></div>
+<div class="sharebar" data-share="${esc(p.name)}"><button type="button" data-act="save" data-id="${p.id}" aria-pressed="false">☆ Save</button><button type="button" data-act="share">Share</button><button type="button" data-act="copy">Copy link</button><button type="button" data-act="cmp" data-id="${p.id}" aria-pressed="false">Compare</button><a class="cmpgo" hidden href="/">Compare</a><details class="shmore"><summary>More</summary><div><a href="https://wa.me/?text=${encodeURIComponent(p.name + " " + SITE + url)}" rel="nofollow noopener" target="_blank">WhatsApp</a><!--email_off--><a href="mailto:?subject=${encodeURIComponent(p.name)}&body=${encodeURIComponent(SITE + url)}">Email</a><!--/email_off--><button type="button" data-act="print">Print</button></div></details></div>
 ${lc0 && lc0.last_live ? `<p class="lastchk">Seller's page last confirmed live on ${esc(lc0.last_live)}.</p>` : ""}
 </div>
 <div><img class="lphoto" src="/${p.img}" alt="${esc(p.type + " on the beach at " + p.loc + ", " + p.country)}" width="760" height="507" fetchpriority="high" decoding="async">

@@ -43,4 +43,9 @@ export const WRITTEN = {
   "/rejected/": "/es/descartes/",
   "/data/": "/es/datos/",
   "/sitemap/": "/es/mapa-del-sitio/",
+  "/cheapest-beachfront-by-country/": "/es/la-mas-barata-por-pais/",
+  "/reports/beachfront-under-100k/": "/es/informes/primera-linea-por-menos-de-100000-dolares/",
+  "/reports/beachfront-under-250k/": "/es/informes/primera-linea-por-menos-de-250000-dolares/",
+  "/reports/beachfront-over-1m/": "/es/informes/primera-linea-por-mas-de-un-millon/",
+  "/coverage/": "/es/cobertura/",
 };

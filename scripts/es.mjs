@@ -45,8 +45,8 @@ const NAV_ES = [
 const FOOTER_ES = `<footer class="ft"><div class="wrap">
 <div class="ftgrid">
 <div><h2 class="fh">${BRAND}</h2><p class="note">Un índice de inmuebles en primera línea de playa, y solo eso. Cada ficha cita las palabras del propio vendedor que prueban que el mar está delante.</p></div>
-<div><h2 class="fh">Buscar</h2><div><a href="/es/mapa/">Mapa de todas las fichas</a></div><div><a href="/es/paises/">Todos los países</a></div><div><a href="/es/novedades/">Novedades</a></div><div><a href="/es/presupuesto/">Qué entra en mi presupuesto</a></div><div><a href="/es/vigilancia-de-precios/">Vigilancia de precios</a></div><div><a href="/es/indice-primera-linea/">Índice de primera línea</a></div><div><a href="/es/que-se-compra-con-100000-dolares/">Qué se compra con 100.000 $</a></div><div><a href="/es/comprobar-anuncio/">Comprobar un anuncio</a></div><div><a href="/es/tipo/villas/">Villas</a> · <a href="/es/tipo/casas/">Casas</a> · <a href="/es/tipo/apartamentos/">Apartamentos</a></div><div><a href="/es/mapa-del-sitio/">Todas las páginas</a></div><div><a href="/es/precio/under-100k/">Primera línea por menos de 100.000</a></div><div><a href="/es/tipo/terrenos/">Terrenos</a></div></div>
-<div><h2 class="fh">Antes de comprar</h2><div><a href="/es/como-comprobar-primera-linea/">Compruébelo usted en diez minutos</a></div><div><a href="/es/glosario/">El vocabulario, en 14 idiomas</a></div><div><a href="/es/preguntas-al-agente/">Qué preguntar al agente</a></div><div><a href="/es/costes/">Qué cuesta comprar, por país</a></div><div><a href="/es/propiedad-extranjera/">Qué puede tener un extranjero</a></div><div><a href="/es/roca-o-arena/">Roca o arena</a></div><div><a href="/es/descartes/">Lo que descartamos</a></div><div><a href="/es/metodo/">Cómo comprobamos cada ficha</a></div></div>
+<div><h2 class="fh">Buscar</h2><div><a href="/es/mapa/">Mapa de todas las fichas</a></div><div><a href="/es/paises/">Todos los países</a></div><div><a href="/es/novedades/">Novedades</a></div><div><a href="/es/presupuesto/">Qué entra en mi presupuesto</a></div><div><a href="/es/vigilancia-de-precios/">Vigilancia de precios</a></div><div><a href="/es/indice-primera-linea/">Índice de primera línea</a></div><div><a href="/es/que-se-compra-con-100000-dolares/">Qué se compra con 100.000 $</a></div><div><a href="/es/la-mas-barata-por-pais/">La más barata en cada país</a></div><div><a href="/es/comprobar-anuncio/">Comprobar un anuncio</a></div><div><a href="/es/tipo/villas/">Villas</a> · <a href="/es/tipo/casas/">Casas</a> · <a href="/es/tipo/apartamentos/">Apartamentos</a></div><div><a href="/es/mapa-del-sitio/">Todas las páginas</a></div><div><a href="/es/precio/under-100k/">Primera línea por menos de 100.000</a></div><div><a href="/es/tipo/terrenos/">Terrenos</a></div></div>
+<div><h2 class="fh">Antes de comprar</h2><div><a href="/es/como-comprobar-primera-linea/">Compruébelo usted en diez minutos</a></div><div><a href="/es/glosario/">El vocabulario, en 14 idiomas</a></div><div><a href="/es/preguntas-al-agente/">Qué preguntar al agente</a></div><div><a href="/es/costes/">Qué cuesta comprar, por país</a></div><div><a href="/es/propiedad-extranjera/">Qué puede tener un extranjero</a></div><div><a href="/es/roca-o-arena/">Roca o arena</a></div><div><a href="/es/descartes/">Lo que descartamos</a></div><div><a href="/es/metodo/">Cómo comprobamos cada ficha</a></div><div><a href="/es/cobertura/">Dónde este índice es flojo</a></div></div>
 <div><h2 class="fh">En inglés</h2><div><a href="/">The index in English</a></div><div><a href="/es/datos/">Datos abiertos</a></div><div><a href="/press/">Press and data</a></div><div><a href="/submit/">Submit a property</a></div><div><a href="/contact/">Contact</a></div></div>
 </div>
 <p class="note" style="margin-top:22px">No somos una agencia inmobiliaria. No representamos al vendedor y no cobramos comisión al comprador. Cada precio y cada afirmación de una ficha es del vendedor, citada y fechada, con el enlace a donde la leímos. Nada de esto es asesoramiento legal ni fiscal.</p>
@@ -188,7 +188,7 @@ ${specEs(p)}
     return Math.round(2 * R * Math.asin(Math.sqrt(h)));
   };
   const pctEs = (v, arr) => Math.round(100 * arr.filter(x => x < v).length / Math.max(1, arr.length));
-  const diasEs = d => { const t = Date.parse(d); return Number.isFinite(t) ? Math.max(0, Math.round((Date.now() - t) / 86400000)) : null; };
+  const diasEs = d => { const t = Date.parse(d); return Number.isFinite(t) ? Math.max(0, Math.floor((Date.now() - t) / 86400000)) : null; };
 
   const ownChip = k => `<span class="chip ${k === "direct" ? "ok" : k === "conditional" ? "warn" : "crit"}">${esc(ES.own_labels[k])}</span>`;
   const H = ["/es/", "Inicio"];
@@ -608,7 +608,7 @@ ${gridEs(list)}`,
 <blockquote class="quote">${esc(p.evid_es || p.evid)}<cite>Palabras del propio vendedor, en ${esc(p.src)}, en su idioma original. Citamos, no parafraseamos${p.evid_es && /Traducci[oó]n nuestra/i.test(p.evid_es) ? ", y la traducción es nuestra" : ""}.</cite></blockquote>
 <p><a class="btn" href="${esc(p.url)}" rel="nofollow noopener" target="_blank">${p.down ? `La página del vendedor en ${esc(p.src)} (no encontrada el ${esc(p.down)})` : `Ver el inmueble en ${esc(p.src)}`}</a>
 <a class="btn ghost" href="/contact/?ref=${p.id}">Pregúntenos por ella</a></p>
-<div class="sharebar"><button type="button" data-act="save" data-id="${p.id}" aria-pressed="false">☆ Guardar</button><button type="button" data-act="share">Compartir</button><button type="button" data-act="copy">Copiar enlace</button><a href="https://wa.me/?text=${encodeURIComponent((p.name_es || p.name) + " https://onlybeachfronthomes.com" + url)}" rel="nofollow noopener" target="_blank">WhatsApp</a><!--email_off--><a href="mailto:?subject=${encodeURIComponent(p.name_es || p.name)}&body=${encodeURIComponent("https://onlybeachfronthomes.com" + url)}">Email</a><!--/email_off--><button type="button" data-act="print">Imprimir</button><button type="button" data-act="cmp" data-id="${p.id}" aria-pressed="false">Comparar</button><a class="cmpgo" hidden href="/">Comparar</a></div>
+<div class="sharebar"><button type="button" data-act="save" data-id="${p.id}" aria-pressed="false">☆ Guardar</button><button type="button" data-act="share">Compartir</button><button type="button" data-act="copy">Copiar enlace</button><button type="button" data-act="cmp" data-id="${p.id}" aria-pressed="false">Comparar</button><a class="cmpgo" hidden href="/">Comparar</a><details class="shmore"><summary>Más</summary><div><a href="https://wa.me/?text=${encodeURIComponent((p.name_es || p.name) + " https://onlybeachfronthomes.com" + url)}" rel="nofollow noopener" target="_blank">WhatsApp</a><!--email_off--><a href="mailto:?subject=${encodeURIComponent(p.name_es || p.name)}&body=${encodeURIComponent("https://onlybeachfronthomes.com" + url)}">Email</a><!--/email_off--><button type="button" data-act="print">Imprimir</button></div></details></div>
 </div>
 <div><img class="lphoto" src="/${p.img}" alt="${esc(esType(p.type))} sobre la playa en ${esc(p.loc)}, ${esc(esCountry(p.country))}" width="760" height="507" fetchpriority="high" decoding="async">
 ${(p.gal || []).length ? `<ul class="lgal" aria-label="Más fotos">${p.gal.map((g, i) => `<li><a href="/${g}" target="_blank" rel="noopener"><img src="/${g.replace(/\.webp$/, "@480.webp")}" alt="Foto ${i + 2} de ${p.gal.length + 1}: ${esc(esType(p.type))} en ${esc(p.loc.split(",")[0])}" width="160" height="107" loading="lazy" decoding="async"></a></li>`).join("")}</ul>` : ""}
@@ -623,7 +623,8 @@ ${(p.gal || []).length ? `<ul class="lgal" aria-label="Más fotos">${p.gal.map((
 <div><div class="k">Precio</div><div class="v">${usd(p.usd)}</div><div class="s">${esc(p.local ? String(p.local).replace(/(\d),(?=\d{3}\b)/g, "$1.") : "precio publicado")}</div></div>
 <div><div class="k">Qué hay en la orilla</div><div class="v">${orilla === "arena" ? "Arena" : orilla === "roca" ? "Roca" : "No lo dice"}</div><div class="s">${orilla === "arena" ? "las palabras del vendedor hablan de arena o playa" : orilla === "roca" ? "el límite es el agua, no hay playa" : "el anuncio no lo dice"}</div></div>
 ${aqui.length > 1 ? `<div><div class="k">Entre nuestras ${aqui.length} de ${esc(esCountry(p.country))}</div><div class="v">${puesto === 1 ? "La más barata" : puesto === aqui.length ? "La más cara" : `${puesto}ª de ${aqui.length}`}</div><div class="s">más cara que el ${pctEs(p.usd, aquiUsd)}% de las que listamos allí</div></div>` : ""}
-${p.built ? `<div><div class="k">Por m² construido</div><div class="v">${usd(Math.round(p.usd / p.built))}</div><div class="s">${p.built} m² construidos</div></div>` : ""}
+${aqui.length > 2 ? (() => { const m = median(aquiUsd), d = Math.round(100 * (p.usd - m) / m); return `<div><div class="k">Frente a la mediana de ${esc(esCountry(p.country))}</div><div class="v">${d === 0 ? "En la mediana" : (d > 0 ? "+" : "") + d + "%"}</div><div class="s">mediana de nuestras ${aquiUsd.length} allí: ${usd(m)}</div></div>`; })() : ""}
+${p.built ? (() => { const m2Aqui = aqui.filter(x => x.built > 0).map(x => x.usd / x.built), mine = p.usd / p.built; return `<div><div class="k">Por m² construido</div><div class="v">${usd(Math.round(mine))}</div><div class="s">${m2Aqui.length > 1 ? `el ${pctEs(mine, m2Aqui)}% de nuestras fichas de ${esc(esCountry(p.country))} sale más barato por m²` : `${p.built} m² construidos; la única de allí con superficie`}</div></div>`; })() : ""}
 ${p.frontage ? `<div><div class="k">Frente de playa</div><div class="v">${p.frontage} m</div><div class="s">${usd(Math.round(p.usd / p.frontage))} el metro</div></div>` : ""}
 ${dias != null ? `<div><div class="k">En este índice</div><div class="v">${dias === 0 ? "Hoy" : dias === 1 ? "1 día" : `${dias} días`}</div><div class="s">desde el ${esc(p.added)}</div></div>` : ""}
 </div>
@@ -838,6 +839,10 @@ ${qa.map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join("")}
 <p class="lead">${inv.length} inmuebles en ${countries.length} países. Cambie a satélite y mire usted mismo la orilla: si hay una carretera, un dique o una duna entre la parcela y el agua se ve desde aquí en diez segundos, y es la comprobación más útil que puede hacer antes de contactar con nadie.</p>
 <div id="map" style="height:min(70vh,640px);border:1px solid var(--line);border-radius:var(--r);background:var(--sunk2)"></div>
 <p class="note" style="margin-top:10px">Las chinchetas están puestas en la localidad que indica el vendedor, no en el límite de la parcela, porque casi ningún vendedor publica la dirección exacta. Entienda una chincheta como "este pueblo, en este tramo de costa" y use el satélite y las fotos del vendedor para situarla con precisión.</p>
+<h2>Qué mirar en la vista satélite</h2>
+<ul class="plain"><li><strong>Lo que hay entre el edificio y el agua.</strong> Una carretera, un paseo marítimo con tráfico, una vía de tren o un dique son la diferencia entre primera línea y "cerca del mar".</li><li><strong>El color de la orilla.</strong> Arena clara, roca oscura o un muelle: el anuncio no siempre lo dice, y <a href="/es/roca-o-arena/">no es lo mismo para bañarse</a>.</li><li><strong>Los vecinos.</strong> Una parcela vacía delante puede ser una obra mañana; un hotel delante quiere decir que la primera línea es suya, no de usted.</li></ul>
+<h2>Dónde hay más fichas</h2>
+<p>${countries.map(c => [c, inv.filter(p => p.country === c).length]).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([c, n]) => `<a href="${esCountryPath(c)}">${esc(esCountry(c))}</a> (${n})`).join(" · ")}. <a href="/es/cobertura/">Dónde el índice es flojo, y por qué.</a></p>
 <p><a class="btn ghost" href="/es/paises/">Ver por países</a> <a class="btn ghost" href="/map/">The map in English</a></p>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin>
@@ -1135,11 +1140,150 @@ ${REJECTED.map(r => `<tr><td data-l="Inmueble">${esc(r.p_es || r.p)}</td><td dat
 <p>El uso exige citar a ${BRAND} con enlace. Los precios y las descripciones son de los vendedores y van citados. La investigación, la estructura, la clasificación y los descartes son nuestros.</p>`,
   });
 
+  /* ── informes e índice por país en español (ronda continua, 23 Nov 19:00) ──
+     Las cinco páginas inglesas que más se enlazan desde fuera (la más barata en
+     cada país, los tres tramos de precio y la cobertura) no tenían gemela
+     española, y son exactamente las búsquedas con las que llega un comprador
+     hispanohablante: "primera línea de playa por menos de 100.000". Todo sale
+     del inventario en cada publicación, como las inglesas. */
+  const ownKind = c => { const r = OWN_RULES.find(x => x[1] === c); return r ? r[2] : "conditional"; };
+  const byCountryEs = l => { const m = {}; l.forEach(p => (m[p.country] = m[p.country] || []).push(p)); return m; };
+  const allInEs = (p, co) => co ? Math.round(p.usd * (1 + (co.lo + co.hi) / 200)) : null;
+  const pctEsN = n => String(n).replace(".", ",");
+  {
+    const url = "/es/la-mas-barata-por-pais/";
+    const rows = countries.map(c => {
+      const l = inv.filter(p => p.country === c).sort((a, b) => a.usd - b.usd);
+      return { c, p: l[0], n: l.length, co: COSTS[c] };
+    }).filter(r => r.p).sort((a, b) => a.p.usd - b.p.usd);
+    page(url, {
+      title: `La primera línea de playa más barata en cada uno de ${countries.length} países`,
+      desc: `El precio de entrada de un inmueble que su propio vendedor sitúa en primera línea, en los ${countries.length} países del índice, con los gastos de compra y lo que puede tener un extranjero.`,
+      crumbs: [H, [url, "La más barata por país"]],
+      alt: [{ lang: "en", href: "/cheapest-beachfront-by-country/" }, { lang: "es", href: url }],
+      body: `<h1>La primera línea más barata en cada país</h1>
+<p class="lead">Una fila por país: lo mínimo que se paga por un inmueble cuyo vendedor dice, con sus palabras, que está en primera línea, y lo que ese país añade encima en gastos de compra. ${usd(rows[0].p.usd)} es el suelo del índice, y está en ${esc(esCountry(rows[0].c))}.</p>
+<div class="tbl"><table class="resp sortable"><thead><tr><th>País</th><th>La más barata comprobada</th><th>Qué es</th><th>Gastos de compra</th><th>Propiedad extranjera</th></tr></thead><tbody>
+${rows.map(({ c, p, co }) => {
+        const all = allInEs(p, co);
+        return `<tr><td data-l="País"><a href="${esCountryPath(c)}">${p.flag} ${esc(esCountry(c))}</a></td><td data-l="La más barata"><strong>${usd(p.usd)}</strong>${all ? `<div class="note">≈ ${usd(all)} con gastos</div>` : ""}</td><td data-l="Qué es"><a href="${esListingPath(p)}">${esc(p.name_es || esType(p.type))}</a><div class="note">${esc(p.loc)}</div></td><td data-l="Gastos">${co ? `${pctEsN(co.lo)}–${pctEsN(co.hi)}%` : "—"}</td><td data-l="Propiedad">${ownChip(ownKind(c))}</td></tr>`;
+      }).join("")}
+</tbody></table></div>
+<h2>Mire la cifra pequeña, no la grande</h2>
+<p>La cifra "con gastos" debajo de cada precio es la que sale de su cuenta, y reordena la tabla. Un país que parece barato por el precio pedido y suma un 15% en impuestos sale más caro que otro que parece más caro y suma un 2%. En una compra en primera línea, además, esa segunda cifra es la que nadie le dice hasta el final. Es el punto medio del intervalo de gastos de cada país: <a href="/es/costes/">el desglose está aquí</a>.</p>
+<p class="note">"La más barata" quiere decir la más barata que hemos comprobado, no la más barata del país. <a href="/es/cobertura/">Dónde este índice es flojo también se publica.</a></p>`,
+    });
+  }
+
+  const bandEs = (url, enUrl, label, test, title, lead, body) => {
+    const l = inv.filter(test).sort((a, b) => a.usd - b.usd);
+    if (!l.length) return;
+    const byC = byCountryEs(l);
+    const order = Object.keys(byC).sort((a, b) => byC[b].length - byC[a].length);
+    page(url, {
+      title,
+      desc: `${l.length} inmuebles en primera línea ${lead}, en ${order.length} ${order.length === 1 ? "país" : "países"}, con lo que puede tener un extranjero y lo que suman los gastos de compra.`,
+      crumbs: [H, [url, label]],
+      alt: [{ lang: "en", href: enUrl }, { lang: "es", href: url }],
+      body: `<h1>${esc(label)}</h1>
+<p class="lead">${l.length} de nuestras ${inv.length} fichas están en primera línea y ${esc(lead)}, repartidas en ${order.length} ${order.length === 1 ? "país" : "países"}. Sale del índice, no de una selección a mano, así que cambia cuando cambia el inventario.</p>
+<div class="stat">
+<div><div class="k">Fichas</div><div class="v">${l.length}</div></div>
+<div><div class="k">La más barata</div><div class="v">${usd(l[0].usd)}</div></div>
+<div><div class="k">Mediana</div><div class="v">${usd(median(l.map(p => p.usd)))}</div></div>
+<div><div class="k">Países</div><div class="v">${order.length}</div></div>
+</div>
+<h2>Por país</h2>
+<div class="tbl"><table class="resp sortable"><thead><tr><th>País</th><th>En este informe</th><th>La más barata</th><th>Mediana</th><th>Gastos de compra</th><th>Propiedad extranjera</th></tr></thead><tbody>
+${order.map(c => {
+        const li = byC[c], co = COSTS[c];
+        return `<tr><td data-l="País"><a href="${esCountryPath(c)}">${li[0].flag} ${esc(esCountry(c))}</a></td><td data-l="Fichas">${li.length}</td><td data-l="La más barata">${usd(li[0].usd)}</td><td data-l="Mediana">${usd(median(li.map(p => p.usd)))}</td><td data-l="Gastos">${co ? `${pctEsN(co.lo)}–${pctEsN(co.hi)}%` : "—"}</td><td data-l="Propiedad">${ownChip(ownKind(c))}</td></tr>`;
+      }).join("")}
+</tbody></table></div>
+${body}
+<h2>Las ${Math.min(12, l.length)} que miraríamos primero</h2>
+${gridEs(l.slice(0, 12))}
+<p class="note" style="margin-top:18px">Se puede citar con un enlace. Son precios pedidos por el vendedor convertidos a dólares a tipos medios con fecha, no precios de venta: nadie los publica en este mercado.</p>`,
+    });
+  };
+
+  bandEs("/es/informes/primera-linea-por-menos-de-100000-dolares/", "/reports/beachfront-under-100k/",
+    "Primera línea de playa por menos de 100.000 $",
+    p => p.usd < 100000,
+    `Dónde se compra en primera línea de playa por menos de 100.000 $`,
+    "cuestan menos de 100.000 $",
+    `<h2>Qué se compra de verdad a este precio</h2>
+<p>Casi siempre una de tres cosas. Un estudio o un piso de un dormitorio en un bloque turístico del mar Negro o del mar Rojo, y por eso Bulgaria y Egipto dominan la cuenta: ese producto existe en cantidad, está de verdad sobre la arena y es barato porque la economía turística que lo rodea es de temporada. Un terreno, barato por metro cuadrado y caro en todo lo demás. O un inmueble en un país donde un extranjero no puede tener el suelo, donde parte del precio bajo es el descuento por la estructura con la que hay que comprarlo.</p>
+<h2>Lo primero que hay que comprobar</h2>
+<p>A este precio el fallo más común no es un engaño, son los gastos de comunidad. Un bloque turístico con piscina, recepción y chiringuito cuesta dinero mantenerlo esté usted o no, y en un piso de 70.000 $ una cuota anual de 1.200 $ es una parte importante de la rentabilidad. Pida las cuentas de los dos últimos años, no la cifra del folleto.</p>
+<p class="note">El suelo de este índice es ${usd(cheapest)}. No publicamos nada más barato porque todo lo más barato que decía estar en la playa resultó no estarlo.</p>
+<p><a class="btn ghost" href="/es/precio/under-100k/">Todas las fichas de menos de 100.000 $</a> <a class="btn ghost" href="/es/que-se-compra-con-100000-dolares/">Qué se compra con 100.000 $</a></p>`);
+
+  bandEs("/es/informes/primera-linea-por-menos-de-250000-dolares/", "/reports/beachfront-under-250k/",
+    "Primera línea de playa por menos de 250.000 $",
+    p => p.usd <= 250000,
+    `Dónde se compra en primera línea de playa por menos de 250.000 $`,
+    "cuestan 250.000 $ o menos",
+    `<h2>Lo que casi nunca aparece por debajo de 250.000 $</h2>
+<p>Una casa independiente, terminada, en su propia parcela, sobre la arena y en un país donde se puede tener la plena propiedad a su nombre. Cuando vea una anunciada así, es el momento de leer la descripción palabra por palabra y de mirar la foto de satélite.</p>
+<p><a class="btn ghost" href="/es/precio/100k-250k/">De 100.000 a 250.000 $</a> <a class="btn ghost" href="/es/costes/">Lo que suman los gastos</a></p>`);
+
+  bandEs("/es/informes/primera-linea-por-mas-de-un-millon/", "/reports/beachfront-over-1m/",
+    "Primera línea de playa por más de un millón de dólares",
+    p => p.usd >= 1000000,
+    `Primera línea de playa por más de un millón de dólares, y qué compra la prima`,
+    "cuestan un millón de dólares o más",
+    `<h2>Qué cambia por encima del millón</h2>
+<p>Dos cosas. La primera es que los vendedores empiezan a dar los metros de frente de playa en vez de describir la playa, lo que suele querer decir que hay un levantamiento hecho y se puede pedir. La segunda es que la diferencia entre estar sobre la arena y estar cerca deja de ser cuestión de gusto y se convierte en la mayor parte del precio: en una parcela así se compra el frente de playa, y la casa es lo que está construido encima.</p>
+<h2>Qué no cambia</h2>
+<p>La propiedad. La posición de un extranjero en Tailandia o en Indonesia es la misma con diez millones que con setenta mil, y las estructuras que hacen viable un piso barato se ven muy distintas cuando sostienen un activo de ocho cifras. <a href="/es/propiedad-extranjera/">La situación país por país está aquí</a>, y a este nivel compensa pagar a un abogado sin relación con el vendedor para leerla con usted.</p>
+<p>Tampoco cambia nuestra prueba: la ficha más cara del índice lleva la misma advertencia que la más barata cuando su propia foto no enseña lo que dice su titular.</p>`);
+
+  /* ── cobertura ── */
+  {
+    const url = "/es/cobertura/";
+    const rows = countries.map(c => [c, inv.filter(p => p.country === c).length]).sort((a, b) => b[1] - a[1]);
+    const thin = rows.filter(([, n]) => n <= 3).map(([c]) => c);
+    const byRegion = regions.map(r => [r, ctx.byRegion(r)]).filter(([, l]) => l.length).sort((a, b) => b[1].length - a[1].length);
+    const n = c => inv.filter(p => p.country === c).length;
+    page(url, {
+      title: `Dónde este índice es flojo, y dónde no`,
+      desc: `Un mapa honesto de nuestra propia cobertura: ${inv.length} fichas en ${countries.length} países, los países con tres o menos y los portales que no se dejan leer.`,
+      crumbs: [H, [url, "Cobertura"]],
+      alt: [{ lang: "en", href: "/coverage/" }, { lang: "es", href: url }],
+      body: `<h1>Dónde este índice es flojo</h1>
+<p class="lead">${inv.length} fichas en ${countries.length} países. Eso no es cubrir la primera línea del mundo, y un índice que no dice dónde es débil no merece confianza en lo que dice que es fuerte.</p>
+<h2>Por región</h2>
+<div class="tbl"><table class="resp"><thead><tr><th>Región</th><th>Fichas</th><th>Países</th><th>Desde</th></tr></thead><tbody>
+${byRegion.map(([r, l]) => `<tr><td data-l="Región"><a href="${esRegionPath(r)}">${esc(esRegion(r))}</a></td><td data-l="Fichas">${l.length}</td><td data-l="Países">${new Set(l.map(p => p.country)).size}</td><td data-l="Desde">${usd(Math.min(...l.map(p => p.usd)))}</td></tr>`).join("")}
+</tbody></table></div>
+<h2>Los huecos, sin maquillar</h2>
+<p><strong>España tiene ${n("Spain")}, Italia ${n("Italy")} y Grecia ${n("Greece")}.</strong> Son tres de los mercados con más compradores extranjeros y miles de kilómetros de costa, así que esas cifras son un comienzo y no una cobertura. La razón está más abajo, en los portales, no en el mercado. Y hay una segunda: lo que más se anuncia en esas costas vende vistas o cercanía ("a 50 metros", "vistas al mar", "junto al paseo"), y eso no pasa nuestro criterio.</p>
+<p><strong>Bulgaria tiene ${n("Bulgaria")} y Egipto ${n("Egypt")}.</strong> Están sobrerrepresentados, no porque sus costas sean mejores, sino porque su oferta es barata, está en portales legibles y es fácil de comprobar. Lea la forma de este índice como un mapa de dónde comprobar es fácil, no de dónde está la buena propiedad.</p>
+<p><strong>Japón no tiene ninguna, a propósito.</strong> En casi toda la costa japonesa accesible hay una carretera costera pública o un dique entre la parcela y el agua. <a href="/es/que-es-primera-linea/">Con nuestro criterio eso es un descarte</a>, así que Japón sigue vacío hasta que algo cumpla de verdad.</p>
+<p><strong>Aún sin llegar:</strong> la mayoría de las islas del Caribe, el Pacífico más allá de Fiyi, África occidental más allá de Cabo Verde y Gambia, el Adriático más allá de Croacia y Montenegro, Escandinavia más allá de Noruega y Dinamarca, y toda Asia al norte de Vietnam.</p>
+<h2>Los portales que se dejan leer y los que no</h2>
+<p>Donde este índice es flojo no suele ser porque la costa lo sea, sino porque el portal que tiene los anuncios de ese país no deja leerlos a un programa. Lo honesto es decir cuáles.</p>
+<h3>Los que lo permiten por escrito</h3>
+<p>Las 63 fichas que entraron el 22 de noviembre de 2026 salieron de <strong>storia.ro</strong> (Rumanía), <strong>imovirtual.com</strong> (Portugal) y <strong>olx.bg</strong> (Bulgaria). Los tres publican <code>Allow: /</code> y <code>Content-Signal: search=yes, ai-input=yes</code>, que es un portal diciendo por escrito que un índice puede leerlo. Por eso son los tres países que más crecieron.</p>
+<h3>Los que responden 403 a un lector automático</h3>
+<p>Probamos 42. Responden 403 a una petición directa, entre otros, idealista, immobiliare.it, spitogatos, fotocasa, otodom, njuskalo, imobiliare.ro, hepsiemlak, casa.it, bazaraki, vivareal, encuentra24 y lamudi. Desde el 23 de noviembre leemos idealista e immobiliare.it a través de un servicio de lectura que sí reciben, y por eso España e Italia han vuelto a crecer (Vera Playa en Almería, Calabria). Un 403 es una puerta a la que se puede volver a llamar con otra herramienta.</p>
+<h3>Los que no leemos porque pidieron que no se les lea</h3>
+<p><strong>merrjep.al</strong> prohíbe en su robots.txt "la agregación de precios o de anuncios", que es exactamente lo que es este índice. <strong>Rightmove</strong> también, <strong>subito.it</strong> prohíbe con palabras cualquier acceso automático y xe.gr cierra <code>/property/search</code>. No son puertas que no supimos abrir: son instrucciones. Nos cuesta Albania y deja fuera el mayor portal británico, y preferimos pagar eso a fingir que no leímos el archivo.</p>
+<h2>Países con tres fichas o menos</h2>
+<p>${thin.map(c => `<a href="${esCountryPath(c)}">${esc(esCountry(c))}</a>`).join(" · ")}</p>
+<h2>Si usted puede tapar un hueco</h2>
+<p>Preferimos un inmueble comprobado en primera línea en un país que no cubrimos a diez más en Bulgaria. Si vende en una costa que aquí está floja, <a href="/submit/">envíelo</a>: es gratis, y el criterio está publicado para que lo compruebe antes de molestarse.</p>
+<p class="note">Se actualiza solo en cada publicación, así que esta página no puede desfasarse del inventario.</p>`,
+    });
+  }
+
   /* ── mapa del sitio ── */
   {
     const sec = [
       ["Para empezar", [["/es/", "Buscar"], ["/es/mapa/", "El mapa"], ["/es/paises/", "Todos los países"], ["/es/novedades/", "Novedades"]]],
       ["Antes de comprar", [["/es/que-es-primera-linea/", "Qué cuenta como primera línea"], ["/es/como-comprobar-primera-linea/", "Compruébelo en diez minutos"], ["/es/glosario/", "El vocabulario, 14 idiomas"], ["/es/preguntas-al-agente/", "Qué preguntar al agente"], ["/es/costes/", "Costes de compra"], ["/es/propiedad-extranjera/", "Quién puede comprar"], ["/es/roca-o-arena/", "Roca o arena"], ["/es/precio-por-metro-de-playa/", "Precio por metro de playa"]]],
+      ["Informes", [["/es/la-mas-barata-por-pais/", "La más barata en cada país"], ["/es/informes/primera-linea-por-menos-de-100000-dolares/", "Primera línea por menos de 100.000 $"], ["/es/informes/primera-linea-por-menos-de-250000-dolares/", "Primera línea por menos de 250.000 $"], ["/es/informes/primera-linea-por-mas-de-un-millon/", "Primera línea por más de un millón"], ["/es/cobertura/", "Dónde este índice es flojo"]]],
       ["Transparencia", [["/es/descartes/", "Lo que descartamos"], ["/es/metodo/", "Cómo comprobamos"], ["/es/datos/", "Datos abiertos"], ["/es/preguntas/", "Preguntas"]]],
     ];
     page("/es/mapa-del-sitio/", {
