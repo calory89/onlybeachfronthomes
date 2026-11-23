@@ -2696,6 +2696,32 @@ window.renderRecent=renderRecent;
   row.insertAdjacentHTML("beforeend",`<button class="chip" data-chip="${i}">Just added</button>`);
 })();
 
+/* ── 100 · "Sea in the photo first" ───────────────────────────── */
+/* Our own reading, by eye, of every main photograph (data/sea-photos.json):
+   homes whose photo shows the sea come first, cheapest first within each
+   group. It reorders, it never hides a home. */
+(function(){
+  const sel=$("sort");if(!sel)return;
+  if(![...sel.options].some(o=>o.value==="sea"))sel.add(new Option("Sea in the photo first","sea"));
+  const _res=results;
+  window.results=function(){
+    if(S.sort!=="sea")return _res.apply(this,arguments);
+    const save=S.sort;S.sort="usd";
+    const out=_res.apply(this,arguments).slice();
+    S.sort=save;
+    out.sort((a,b)=>(a.down?1:0)-(b.down?1:0)||(b.sea?1:0)-(a.sea?1:0)||a.usd-b.usd);
+    return out;
+  };
+  results=window.results;
+  /* ?sort=sea (or ?sort=added) is read before these options exist, so the
+     select showed "Price: low to high" while the list was in the other order */
+  if([...sel.options].some(o=>o.value===S.sort)&&sel.value!==S.sort){sel.value=S.sort;try{renderResults()}catch(e){}}
+  const row=$("quickChips");if(!row||!window.CHIPS)return;
+  const i=CHIPS.length;
+  CHIPS.push(()=>{S.sort="sea";const s=$("sort");if(s)s.value="sea"});
+  row.insertAdjacentHTML("afterbegin",`<button class="chip" data-chip="${i}">Sea in the photo</button>`);
+})();
+
 /* ── 98/99 · table view: sticky header, focusable rows ──────────── */
 (function(){
   const st=document.createElement("style");

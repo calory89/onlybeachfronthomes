@@ -22,7 +22,7 @@ import { generateSpace } from "./space.mjs";
 import { generateDeFr } from "./defr.mjs";
 import { generateRedirects } from "./redirects.mjs";
 import { seoPass, summaryPass, homePass } from "./seo-pass.mjs";
-import { listingPath, SITE, BRAND, slug } from "./lib.mjs";
+import { listingPath, SITE, BRAND, slug, seaPhoto } from "./lib.mjs";
 import { applyNoDash } from "./nodash.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -319,7 +319,9 @@ const tailNoDash = t => t.replace(/([”"])\s+—\s+/g, "$1: ").split(" — ").j
      the seed so the hero is whole on the first paint, not a column that
      appears a moment later. */
   const HERO = [401, 207, 402];
-  const slimmed = INVENTORY.map(slim);
+  /* sea: 1 when our reading of the main photo (data/sea-photos.json) says it
+     shows the sea, for the "Sea in the photo first" order. */
+  const slimmed = INVENTORY.map(slim).map(p => seaPhoto(p) ? { ...p, sea: 1 } : p);
   const live = slimmed.filter(p => !p.pending);
   const seed = live
     .sort((a, b) => (a.down ? 1 : 0) - (b.down ? 1 : 0) || a.usd - b.usd)

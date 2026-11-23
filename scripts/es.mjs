@@ -3,7 +3,7 @@
    porque es la prueba, y todo lo demás está escrito en español. */
 import fs from "node:fs";
 import path from "node:path";
-import { esc, slug, OWN, TYPES, BANDS, bandOf, typeOf, countryPath, listingPath, regionPath, bandPath, typePath, SITE, BRAND, airportsNear, median, spreadHtml, placesHtml, heroSrcset } from "./lib.mjs";
+import { esc, slug, OWN, TYPES, BANDS, bandOf, typeOf, countryPath, listingPath, regionPath, bandPath, typePath, SITE, BRAND, airportsNear, median, spreadHtml, placesHtml, heroSrcset, leadPhoto, leadFigure } from "./lib.mjs";
 import { layout, breadcrumbLD, COASTS, coastPath, COAST_ES, ppmOf } from "./pages.mjs";
 import { countryAlts, homeAlts } from "./defr.mjs";
 import { esType } from "./es-types.mjs";
@@ -344,8 +344,9 @@ ${regions.map(r => {
       desc: `${list.length} ${list.length === 1 ? "inmueble" : "inmuebles"} en primera línea en ${esCountry(c)}, de ${usd(lo)} a ${usd(hi)}. Qué puede tener un extranjero, qué cuesta cerrar y la prueba del propio vendedor.`,
       crumbs: [H, [esRegionPath(region), esRegion(region)], [url, esCountry(c)]],
       alt: countryAlts(c),
-      image: "/" + list[0].img,
-      body: `<h1>Primera línea de playa en ${esc(esCountry(c))}</h1>
+      image: "/" + leadPhoto(list).img,
+      body: `${(() => { const lead = leadPhoto(list), hp = lead.p; return leadFigure(lead.img, `${esc(esType(hp.type))} sobre la playa en ${esc(hp.loc)}, ${esc(esCountry(c))}`, `<a href="${esListingPath(hp)}">${esc(hp.name_es || hp.name)}</a>, ${lead.cheapest ? `la más asequible que tenemos en ${esc(esCountry(c))}` : !lead.sea ? `${usd(hp.usd)}` : `${usd(hp.usd)}: la más asequible que tenemos en ${esc(esCountry(c))} con el mar en sus fotos`}. Foto publicada por ${esc(hp.src)}.`); })()}
+<h1>Primera línea de playa en ${esc(esCountry(c))}</h1>
 <p class="lead">${flag} ${list.length} ${list.length === 1 ? "inmueble" : "inmuebles"} sobre la orilla en ${esc(esCountry(c))}, de ${usd(lo)} a ${usd(hi)}. De cada uno citamos las palabras del vendedor que prueban que el mar está delante.</p>
 ${(() => {
   const m2 = list.filter(p => p.built > 0).map(p => p.usd / p.built), nd = list.filter(p => p.np).length, dn = list.filter(p => p.down).length;
@@ -448,9 +449,10 @@ ${faq.map(([q, a2]) => `<h3>${esc(q)}</h3>\n<p>${esc(a2)}</p>`).join("\n")}
       page(url, {
         title: `Primera línea de playa en venta en ${enNm}: ${list.length} ${list.length === 1 ? "casa" : "casas"}`,
         desc: `${list.length} casas en primera línea en ${enNm} (${esCountry(c)}), desde ${usd(list[0].usd)}. Cada una cita la frase del vendedor que la pone en la playa.`,
-        crumbs: [H, [esCountryPath(c), esCountry(c)], [url, nm]], image: "/" + list[0].img,
+        crumbs: [H, [esCountryPath(c), esCountry(c)], [url, nm]], image: "/" + leadPhoto(list).img,
         alt: [{ lang: "es", href: url }, { lang: "en", href: en }],
-        body: `<h1>Primera línea de playa en ${esc(enNm)}</h1>
+        body: `${(() => { const lead = leadPhoto(list), hp = lead.p; return leadFigure(lead.img, `${esc(esType(hp.type))} sobre la playa en ${esc(hp.loc)}, ${esc(esCountry(c))}`, `<a href="${esListingPath(hp)}">${esc(hp.name_es || hp.name)}</a>, ${lead.cheapest ? `la más barata que tenemos en ${esc(enNm)}` : !lead.sea ? `${usd(hp.usd)}` : `${usd(hp.usd)}: la más barata que tenemos en ${esc(enNm)} con el mar en sus fotos`}. Foto publicada por ${esc(hp.src)}.`); })()}
+<h1>Primera línea de playa en ${esc(enNm)}</h1>
 <p class="lead">${list[0].flag} ${list.length} casas verificadas en ${esc(enNm)}, de ${usd(list[0].usd)} a ${usd(list[list.length - 1].usd)}.</p>
 <p><a href="${esCountryPath(c)}">Todo ${esc(esCountry(c))}</a> · <a href="/es/costa/">Todas las costas</a></p>
 ${(() => {
@@ -496,8 +498,9 @@ ${live.sort((a, b) => b[2].length - a[2].length).map(([n, c, l]) => { const s2 =
       title: `Primera línea de playa en ${esRegion(r)}: ${list.length} ${list.length === 1 ? "ficha" : "fichas"}`,
       desc: `${list.length} inmuebles en primera línea en ${cs.length} países de ${esRegion(r)}, desde ${usd(Math.min(...list.map(p => p.usd)))}.`,
       crumbs: [H, [url, esRegion(r)]], alt: [{ lang: "en", href: regionPath(r) }, { lang: "es", href: url }], noindex: list.length < 3,
-      image: "/" + list[0].img,
-      body: `<h1>Primera línea de playa en ${esc(esRegion(r))}</h1>
+      image: "/" + leadPhoto(list).img,
+      body: `${(() => { const lead = leadPhoto(list), hp = lead.p; return leadFigure(lead.img, `${esc(esType(hp.type))} sobre la playa en ${esc(hp.loc)}, ${esc(esCountry(hp.country))}`, `<a href="${esListingPath(hp)}">${esc(hp.name_es || hp.name)}</a> (${esc(esCountry(hp.country))}), ${lead.cheapest ? `la más asequible que tenemos en ${esc(esRegion(r))}` : !lead.sea ? `${usd(hp.usd)}` : `${usd(hp.usd)}: la más asequible que tenemos en ${esc(esRegion(r))} con el mar en sus fotos`}. Foto publicada por ${esc(hp.src)}.`); })()}
+<h1>Primera línea de playa en ${esc(esRegion(r))}</h1>
 <p class="lead">${list.length} inmuebles sobre la orilla en ${cs.length} ${cs.length === 1 ? "país" : "países"}, desde ${usd(Math.min(...list.map(p => p.usd)))}.</p>
 <h2>Por país</h2>
 <div class="tbl"><table class="sortable"><thead><tr><th>País</th><th>Fichas</th><th>Desde</th><th>Propiedad extranjera</th></tr></thead><tbody>

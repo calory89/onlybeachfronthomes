@@ -7,7 +7,7 @@ import path from "node:path";
 import {
   esc, slug, money, OWN, TYPES, BANDS, bandOf, typeOf,
   listingPath, countryPath, regionPath, bandPath, typePath,
-  SITE, BRAND, CSS, airportsNear , median, spreadHtml, placesHtml, heroSrcset,
+  SITE, BRAND, CSS, airportsNear , median, spreadHtml, placesHtml, heroSrcset, leadPhoto, leadFigure,
 } from "./lib.mjs";
 import { esCountryPath, esRegionPath, esBandPath, esTypePath, esListingPath } from "./i18n.mjs";
 import { countryAlts } from "./defr.mjs";
@@ -199,7 +199,7 @@ ${(() => { const ld = jsonld.slice(); const types = ld.flatMap(j => j["@graph"] 
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav"><div class="wrap"><div class="navrow">
 <a class="logo" href="${lang === "es" ? "/es/" : "/"}"><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17"><circle cx="12" cy="8.6" r="3.9" fill="#ffd27a"/><path d="M2.5 15c2.4 0 2.4-1.6 4.75-1.6S9.6 15 12 15s2.4-1.6 4.75-1.6S19.1 15 21.5 15M2.5 19.4c2.4 0 2.4-1.6 4.75-1.6s2.35 1.6 4.75 1.6 2.4-1.6 4.75-1.6 2.35 1.6 4.75 1.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg></span><span class="lt">Only<span>Beachfront</span>Homes</span></a>
-<nav class="navlinks" aria-label="Main">${nav.map(([h, t]) => `<a href="${h}"${h === canonical ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>${(() => { const o = alt.find(x => x.lang !== lang && (x.lang === "es" || x.lang === "en")); return o ? `<a class="langsw" href="${esc(o.href)}" hreflang="${o.lang}" lang="${o.lang}">${o.lang === "es" ? "ES" : "EN"}</a>` : ""; })()}
+<nav class="navlinks" aria-label="Main">${nav.filter(([h, t]) => !(h === "/" && t === "English" && alt.some(x => x.lang === "en"))).map(([h, t]) => `<a href="${h}"${h === canonical ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>${(() => { const o = alt.find(x => x.lang !== lang && (x.lang === "es" || x.lang === "en")); return o ? `<a class="langsw" href="${esc(o.href)}" hreflang="${o.lang}" lang="${o.lang}">${o.lang === "es" ? "ES" : "EN"}</a>` : ""; })()}
 </div></div></header>
 <main id="main"><div class="wrap">
 <p class="printonly">${esc(SITE + canonical)} · printed from ${BRAND}</p>
@@ -715,8 +715,8 @@ ${similar.length ? `<div class="noprint"><h2>Similar</h2>${grid(similar)}</div>`
       ].filter(Boolean);
       return { qs, ld: { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: qs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) } };
     })();
-    const heroP = list.slice().sort((a, b) => a.usd - b.usd)[0];
-    const body = `<figure class="chero"><img src="/${heroP.img}" alt="${esc(heroP.type + " on the beach at " + heroP.loc + ", " + c)}" width="1080" height="360" fetchpriority="high" decoding="async"><figcaption class="note">${esc(heroP.name)}, the most affordable we list in ${esc(c)}. Photo published by ${esc(heroP.src)}.</figcaption></figure>
+    const lead = leadPhoto(list), heroP = lead.p;
+    const body = `${leadFigure(lead.img, esc(heroP.type + " on the beach at " + heroP.loc + ", " + c), `<a href="${listingPath(heroP)}">${esc(heroP.name)}</a>, ${lead.cheapest ? `the most affordable we list in ${esc(c)}` : !lead.sea ? `${money(heroP.usd)}` : `${money(heroP.usd)}: the most affordable home we list in ${esc(c)} whose photos show the sea`}. Photo published by ${esc(heroP.src)}.`)}
 <h1>Beachfront property for sale in ${esc(c)}</h1>
 <p class="lead">${flag} ${list.length} ${list.length === 1 ? "property" : "properties"} on the shore in ${esc(c)}, from ${money(lo)} to ${money(hi)}. Every one of them quotes the seller's own words proving the sea is in front of it, and says what a foreigner can legally hold.</p>
 <p><a class="btn ghost" href="/?country=${encodeURIComponent(c)}">Filter these on the map and search</a></p>
@@ -784,7 +784,7 @@ ${countryFaq.qs.map(([q, a]) => `<details><summary>${esc(q)}</summary><div><p>${
     write(url, layout({
       title: `Beachfront property for sale in ${c} (${list.length} listings) | ${BRAND}`,
       desc: `${list.length} beachfront ${list.length === 1 ? "property" : "properties"} in ${c}, ${money(lo)} to ${money(hi)}. What a foreigner can own, what closing costs are, and the seller's own proof the sea is in front.`,
-      canonical: url, crumbs, image: "/" + heroP.img, body,
+      canonical: url, crumbs, image: "/" + lead.img, body,
       alt: countryAlts(c),
       jsonld: [breadcrumbLD(crumbs), countryFaq.ld, {
         "@context": "https://schema.org", "@type": "ItemList", name: `Beachfront property in ${c}`,
@@ -804,9 +804,10 @@ ${countryFaq.qs.map(([q, a]) => `<details><summary>${esc(q)}</summary><div><p>${
     write(url, layout({
       title: `Beachfront property for sale in ${r} | ${BRAND}`,
       desc: `${list.length} beachfront properties across ${cs.length} countries in ${r}, from ${money(Math.min(...list.map(p => p.usd)))}.`,
-      canonical: url, crumbs, noindex: list.length < 3, image: "/" + list[0].img,
+      canonical: url, crumbs, noindex: list.length < 3, image: "/" + leadPhoto(list).img,
       alt: [{ lang: "en", href: url }, { lang: "es", href: esRegionPath(r) }],
-      body: `<h1>Beachfront property for sale in ${esc(r)}</h1>
+      body: `${(() => { const lead = leadPhoto(list), hp = lead.p; return leadFigure(lead.img, esc(hp.type + " on the beach at " + hp.loc + ", " + hp.country), `<a href="${listingPath(hp)}">${esc(hp.name)}</a> (${esc(hp.country)}), ${lead.cheapest ? `the most affordable we list in ${esc(r)}` : !lead.sea ? `${money(hp.usd)}` : `${money(hp.usd)}: the most affordable home we list in ${esc(r)} whose photos show the sea`}. Photo published by ${esc(hp.src)}.`); })()}
+<h1>Beachfront property for sale in ${esc(r)}</h1>
 <p class="lead">${list.length} properties on the shore across ${cs.length} ${cs.length === 1 ? "country" : "countries"}, from ${money(Math.min(...list.map(p => p.usd)))}.</p>
 <h2>By country</h2>
 <div class="tbl"><table class="sortable"><thead><tr><th>Country</th><th>Listings</th><th>From</th><th>Can a foreigner own?</th></tr></thead><tbody>
@@ -876,9 +877,10 @@ ${grid(list)}`}`,
     write(url, layout({
       title: `Beachfront property for sale ${onN} (${list.length}) | ${BRAND}`,
       desc: desc0.length > 160 ? `${list.length} verified beachfront homes ${onN}, ${country}, from ${money(v[0])}, median ${money(mid)}. Seller's own proof for each.` : desc0,
-      canonical: url, crumbs, image: "/" + list[0].img,
+      canonical: url, crumbs, image: "/" + leadPhoto(list).img,
       alt: [{ lang: "en", href: url }, { lang: "es", href: coastPathEs(name) }],
-      body: `<h1>Beachfront property ${esc(onN)}</h1>
+      body: `${(() => { const lead = leadPhoto(list), hp = lead.p; return leadFigure(lead.img, esc(hp.type + " on the beach at " + hp.loc + ", " + country), `<a href="${listingPath(hp)}">${esc(hp.name)}</a>, ${lead.cheapest ? `the cheapest we list ${esc(onN)}` : !lead.sea ? `${money(hp.usd)}` : `${money(hp.usd)}: the cheapest home we list ${esc(onN)} whose photos show the sea`}. Photo published by ${esc(hp.src)}.`); })()}
+<h1>Beachfront property ${esc(onN)}</h1>
 <p class="lead">${list[0].flag} ${list.length} homes we have verified ${esc(onN)}, from ${money(v[0])} to ${money(v[v.length - 1])}, median ${money(mid)}. Every one quotes the seller's own sentence that puts it on the beach.</p>
 <p><a href="${countryPath(country)}">Everything in ${esc(country)}</a> · <a href="/map/?c=${encodeURIComponent(country)}">On the map</a> · <a href="/costs/">What you pay on top</a> · <a href="/coast/">Other coasts</a></p>
 <div class="stat">

@@ -433,3 +433,39 @@ export function heroSrcset(rel) {
   if (!w || w < 600 || small === rel || !fs.existsSync(new URL(small, PUB))) return "";
   return ` srcset="/${small} 480w, /${rel} ${w}w" sizes="(max-width: 599px) calc(100vw - 32px), (max-width: 799px) 100vw, 480px"`;
 }
+
+/* The photograph that leads a country or coast page. It used to be the
+   cheapest listing's main photo, which on many pages was a kitchen, a
+   bedroom or a watermarked render: the first thing a visitor from a search
+   saw was not the sea. data/sea-photos.json is our own reading, by eye, of
+   every main photo; the lead is now the cheapest listing whose photo shows
+   the sea (a live advert first), and the caption says which rule picked it.
+   Nothing about which homes are listed, or their order, depends on it. */
+const SEA = (() => { try { return JSON.parse(fs.readFileSync(new URL("../data/sea-photos.json", import.meta.url), "utf8")); } catch { return { sea: [], watermarked: [] }; } })();
+const SEA_IDS = new Set(SEA.sea || []);
+export const seaPhotoData = () => SEA;
+export const seaPhoto = p => SEA_IDS.has(p.id);
+const SEA_GAL = SEA.sea_gallery || {};
+const PADDED = new Set(SEA.padded || []);
+export function leadPhoto(list) {
+  const byPrice = list.slice().sort((a, b) => a.usd - b.usd);
+  const cheapest = byPrice[0];
+  /* Rightmove listings are not chosen to lead a page while the decision on
+     that source is open; bars baked into a file look broken at full width. */
+  const ok = p => SEA_IDS.has(p.id) && !PADDED.has(p.id) && !/rightmove/i.test(p.src || "");
+  let pick = byPrice.find(p => ok(p) && !p.down) || byPrice.find(ok);
+  if (pick) return { p: pick, img: pick.img, cheapest: pick === cheapest, sea: true };
+  /* no main photo on the page shows the sea: one of the listing's other
+     photographs may, and that is still the seller's own picture */
+  pick = byPrice.find(p => SEA_GAL[p.id] && (p.gal || []).includes(SEA_GAL[p.id]) && !/rightmove/i.test(p.src || ""));
+  if (pick) return { p: pick, img: SEA_GAL[pick.id], cheapest: pick === cheapest, sea: true };
+  const plain = byPrice.find(p => !/rightmove/i.test(p.src || "")) || cheapest;
+  return { p: plain, img: plain.img, cheapest: plain === cheapest, sea: false };
+}
+/* The lead is drawn the full width of the column (at most 1,048 px) and
+   320 px high, so a phone gets the @480 variant and a desktop the full file. */
+export function leadFigure(img, alt, caption) {
+  const w = webpWidth(img), small = String(img).replace(/\.webp$/, "@480.webp");
+  const ss = w && w >= 600 && small !== img && fs.existsSync(new URL(small, PUB)) ? ` srcset="/${small} 480w, /${img} ${w}w" sizes="(max-width: 1111px) calc(100vw - 32px), 1048px"` : "";
+  return `<figure class="chero"><img src="/${img}"${ss} alt="${alt}" width="1080" height="360" fetchpriority="high" decoding="async"><figcaption class="note">${caption}</figcaption></figure>`;
+}

@@ -562,6 +562,37 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
     }
   }
 
+  /* 9h: the photograph that leads each country and coast page. The ids in
+     data/sea-photos.json are our own reading of each main photo; a stale id
+     (a listing that left the index) or an id in both lists is a mistake in
+     that file, and the count below says how many lead pages open on the sea. */
+  {
+    const sp = (() => { try { return JSON.parse(fs.readFileSync(path.join(pub, "..", "data", "sea-photos.json"), "utf8")); } catch { return null; } })();
+    const invF = path.join(pub, "inventory.json");
+    if (sp && fs.existsSync(invF)) {
+      const inv4 = JSON.parse(fs.readFileSync(invF, "utf8"));
+      const ids = new Set(inv4.map(p => p.id)), sea = new Set(sp.sea || []), wm = new Set(sp.watermarked || []);
+      const both = [...sea].filter(i => wm.has(i));
+      if (both.length) warn.push(`sea photos: ${both.join(", ")} are in both lists of data/sea-photos.json`);
+      const stale = [...sea, ...wm].filter(i => !ids.has(i));
+      if (stale.length) warn.push(`sea photos: ${stale.length} id(s) in data/sea-photos.json are no longer listed (${stale.slice(0, 5).join(", ")})`);
+      const byImg = Object.fromEntries(inv4.map(p => [p.img, p.id]));
+      let pages = 0, onSea = 0;
+      for (const dir of ["country", "coast", path.join("es", "pais"), path.join("es", "costa")]) {
+        const d = path.join(pub, dir);
+        if (!fs.existsSync(d)) continue;
+        for (const sub of fs.readdirSync(d)) {
+          const f = path.join(d, sub, "index.html");
+          if (!fs.existsSync(f)) continue;
+          const m = fs.readFileSync(f, "utf8").match(/<figure class="chero"><img src="\/([^"]+)"/);
+          if (!m) { warn.push(`lead photo: ${dir}/${sub}/ has no lead photograph`); continue; }
+          pages++; if (sea.has(byImg[m[1]]) || Object.values(sp.sea_gallery || {}).includes(m[1])) onSea++;
+        }
+      }
+      console.log(`lead photos: ${onSea} of ${pages} country and coast pages open on a photo of the sea (${sea.size} of ${inv4.length} main photos show it in our reading)`);
+    }
+  }
+
   /* 10 — the sitemap may not promise a page that does not exist */
   for (const sm of ["sitemap-homes.xml", "sitemap-pages.xml"]) {
     const f = path.join(pub, sm);
