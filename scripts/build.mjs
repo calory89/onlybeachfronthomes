@@ -14,8 +14,8 @@ import { generateContent } from "./content.mjs";
 import { generateExtras } from "./extras.mjs";
 import { generateEs } from "./es.mjs";
 import { generateExtraPages } from "./extra-pages.mjs";
-import { generateExtras2 } from "./extras2.mjs";
 import { listingPath, SITE, BRAND } from "./lib.mjs";
+import { applyNoDash } from "./nodash.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const tmpl = fs.readFileSync(path.join(root, "src/template.html"), "utf8");
@@ -119,6 +119,31 @@ if (NEW_REJECTIONS.length) {
     INVENTORY.push(listing);
     have.add(a.id);
   }
+  /* data/pins.json is the last word on where a listing sits.
+
+     Every listing here claims the sea is in front of it, and the map pin is
+     the only part of that claim a reader can check in one glance. Three Byala
+     listings were pinned on the Danube plain and three Sunny Beach ones eight
+     kilometres inland, because a geocoder asked for a town name returns the
+     town it ranks first and Bulgaria has more than one Byala.
+
+     Correcting one of those used to mean rewriting the 370 KB additions file,
+     which is why they stayed wrong. A pin is four numbers and a reason, so it
+     belongs in a file the size of its own contents. scripts/coastline.py finds
+     the ones worth looking at; this is where the answer goes. */
+  const PINS = readJSON("data/pins.json") || {};
+  let repinned = 0;
+  for (const [id, pin] of Object.entries(PINS)) {
+    if (pin.lat == null || pin.lon == null) { console.error(`pin ${id}: lat and lon are both required`); process.exit(1) }
+    if (!pin.why) { console.error(`pin ${id}: say why, the next person needs to know what was wrong`); process.exit(1) }
+    /* A correction for a listing that is not published is a correction aimed
+       at nothing, and the usual way that happens is a typo in the id. */
+    if (!have.has(+id)) { console.error(`pin ${id}: no listing with that id is in the index`); process.exit(1) }
+    COORDS.byId[id] = { lat: pin.lat, lon: pin.lon };
+    repinned++;
+  }
+  if (repinned) console.log(`pins: ${repinned} coordinate(s) corrected by data/pins.json`);
+
   const live = ADDITIONS.length - held.length - retiredAdds;
   if (retiredAdds) console.log(`retired: ${retiredAdds} addition(s) withheld by data/retired.json`);
   if (live) console.log(`additions: ${live} listing(s) joined from data/additions.json`);
@@ -226,70 +251,7 @@ app = app
   .replace(/\{\{CHEAPEST\}\}/g, price)
   .replace(/\{\{TODAY\}\}/g, new Date().toISOString().slice(0, 10));
 
-/* Carlos does not want em dashes in the copy, and the application template
-   was written before that rule. Applied here rather than in the template so
-   the template stays byte-identical to what is in the repository, which is
-   what lets the build run without re-uploading a 175 KB file. Listing names
-   keep theirs: those are the sellers' own titles and changing one would
-   change its URL. A dash standing in for a missing value also stays, since
-   it is a marker in a table cell and not prose. */
-const NO_DASH = [
-  ["counts are literal — every amenity a listing names, counted — so they", "counts are literal, every amenity a listing names counted, so they"],
-  ["country we list — and each card carries", "country we list, and each card carries"],
-  ["a beachfront plot — which is why", "a beachfront plot, which is why"],
-  ["fronts the sea — <i>p", "fronts the sea: <i>p"],
-  ["at different times — all fifteen were pulled", "at different times. All fifteen were pulled"],
-  ["we have verified — nothing more", "we have verified, nothing more"],
-  ["and no contract — your listing links", "and no contract. Your listing links"],
-  ["beach\" is rejected — not to be difficult", "beach\" is rejected, not to be difficult"],
-  ["in one pass — we already read", "in one pass. We already read"],
-  ["listings appear here — the shortlist to contact first", "listings appear here, the shortlist to contact first"],
-  ["Add a listing — free", "Add a listing, free"],
-  ["or investment advice — coastal-zone rules", "or investment advice. Coastal-zone rules"],
-  ["${esc(p.name)} — ${esc(p.loc)}", "${esc(p.name)}, ${esc(p.loc)}"],
-  ["published by ${esc(p.src)} — the original listing has the full gallery", "published by ${esc(p.src)}. The original listing has the full gallery"],
-  ["Illustration, not a photograph — the seller has published no image", "Illustration, not a photograph. The seller has published no image"],
-  ["and your residency — a local lawyer", "and your residency. A local lawyer"],
-  ["${esc(p.roi.src)} — not verified by this marketplace", "${esc(p.roi.src)}, not verified by this marketplace"],
-  ["your arithmetic — this marketplace publishes no rental", "your arithmetic. This marketplace publishes no rental"],
-  ["Facilities — ${p.facN}, by category", "Facilities: ${p.facN}, by category"],
-  ["(July 2026), in full — nine categories", "(July 2026), in full: nine categories"],
-  ["Facilities — ${p.facN} named on the listing", "Facilities: ${p.facN} named on the listing"],
-  ["<b>${money(x.usd)}</b> — ${esc(x.name)}", "<b>${money(x.usd)}</b>, ${esc(x.name)}"],
-  ["is pulled, not hidden — and it shows up", "is pulled, not hidden, and it shows up"],
-  ["<b>${money(cheapest)}</b> — beat it", "<b>${money(cheapest)}</b>. Beat it"],
-  ["de frente para o mar” — feet in the sand", "de frente para o mar”, feet in the sand"],
-  ["the seller's own words — in any language — that say", "the seller's own words, in any language, that say"],
-  ["get more views — buyers filter on this", "get more views. Buyers filter on this"],
-  ["in your panel either way — and if it's rejected", "in your panel either way, and if it's rejected"],
-  ["what is being sold — freehold, leasehold", "what is being sold: freehold, leasehold"],
-  ["matching it appears — which, in the", "matching it appears, which, in the"],
-  ["in the browser tab — no account is created", "in the browser tab. No account is created"],
-  ["You are offline — photos and source links", "You are offline. Photos and source links"],
-  ["to non-residents at all — check before you count", "to non-residents at all. Check before you count"],
-  ["OnlyBeachfrontHomes — the marketplace for beachfront property only", "OnlyBeachfrontHomes: the marketplace for beachfront property only"],
-  ["from $34,500 — OnlyBeachfrontHomes", "from $34,500 | OnlyBeachfrontHomes"],
-  ["Thanks — flagged for review", "Thanks, flagged for review"],
-  ["Facilities on site — tick everything that applies", "Facilities on site, tick everything that applies"],
-  ["Tenure — what exactly is being sold?", "Tenure: what exactly is being sold?"],
-  ["Submitted by the seller — the verification team confirms", "Submitted by the seller. The verification team confirms"],
-  ["Submitted — and it's the cheapest on the marke", "Submitted, and it's the cheapest on the marke"],
-  ["`${p.name} — ${p.facN} facilities`", "`${p.name}: ${p.facN} facilities`"],
-];
-for (const [from, to] of NO_DASH) {
-  if (app.includes(from)) { app = app.split(from).join(to); continue }
-  /* The sentence may have been fixed in the template itself since this list
-     was written, and then there is nothing left to do and nothing wrong. The
-     refusal is for the other case: neither the dashed sentence nor the fixed
-     one is in the template any more, which means the pass is now aimed at
-     words that do not exist and a real em dash could walk straight past it.
-     This cost a day's deploys on 23 November: the template was corrected in
-     one commit, the list still demanded the old wording, and every build
-     after it refused. */
-  if (app.includes(to)) continue;
-  console.error(`the no-em-dash pass no longer matches: ${from.slice(0, 48)}`);
-  process.exit(1);
-}
+app = applyNoDash(app);
 
 /* The homepage's structured data was a 16 KB literal typed into the template
    in August: it promised 127 items and pointed every one of them at a hash
@@ -370,7 +332,7 @@ console.log(`head: ${n} listings · ${c} countries · from ${price}`);
    The generated tree is wiped first. A listing that comes out of the inventory
    has to stop having a page, and a stale page left behind from an earlier build
    is exactly how an index starts lying. public/img is the source and stays. */
-for (const d of ["home", "country", "region", "price", "type", "compare", "es", "admin", "countries", "costs", "ownership", "faq", "beachfront-criteria", "rejected", "press", "about", "methodology", "changelog", "for-agencies", "submit", "contact", "how-we-make-money", "map", "coverage", "reports", "glossary", "how-to-check-a-beachfront-claim", "claim-check", "questions-to-ask-an-agent", "price-per-metre-of-beach", "rock-shore-or-sand", "recently-added", "data", "sitemap", "cheapest-beachfront-by-country", "price-watch", "beachfront-index", "budget", ".well-known"]) {
+for (const d of ["home", "country", "region", "price", "type", "compare", "es", "admin", "countries", "costs", "ownership", "faq", "beachfront-criteria", "rejected", "press", "about", "methodology", "changelog", "for-agencies", "submit", "contact", "how-we-make-money", "map", "coverage", "reports", "glossary", "how-to-check-a-beachfront-claim", "claim-check", "questions-to-ask-an-agent", "price-per-metre-of-beach", "rock-shore-or-sand", "recently-added", "data", "sitemap", "cheapest-beachfront-by-country", ".well-known"]) {
   fs.rmSync(path.join(root, "public", d), { recursive: true, force: true });
 }
 
@@ -381,7 +343,6 @@ generateEs(ctx);
 /* Pages that carry code rather than prose, in both languages. After the
    Spanish section, because the Spanish ones read their menu back from it. */
 generateExtraPages(ctx);
-generateExtras2(ctx);
 const sm = generateExtras(ctx);
 
 const esPages = ctx.out.filter(o => o.loc.startsWith("/es/")).length;
