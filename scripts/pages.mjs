@@ -288,6 +288,27 @@ document.addEventListener('click',function(e){
     main.addEventListener('click',function(){open(0)});main.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(0)}});
     var c=document.createElement('button');c.type='button';c.className='lbxc';c.textContent=(es?'Ver las ':'See all ')+src.length+(es?' fotos':' photos');c.onclick=function(){open(0)};main.insertAdjacentElement('afterend',c);
   })();
+  /* A table wider than its box scrolls sideways, which a mouse and a finger
+     can do and a keyboard cannot unless the box itself can take focus. axe
+     calls this scrollable-region-focusable and found it on /rejected/ at
+     320 px on 23 November 2026, where the table is plain text and so holds
+     nothing focusable at all. Only the boxes that actually overflow get a tab
+     stop, so no page gains a stop it does not need, and the name comes from
+     the heading above the table rather than from a guess. */
+  (function(){var es=document.documentElement.lang==='es';
+    function mark(){document.querySelectorAll('.tbl').forEach(function(d){
+      var over=d.scrollWidth>d.clientWidth+1;
+      if(over&&!d.hasAttribute('tabindex')){
+        var h=d.previousElementSibling,t='';
+        while(h&&!/^H[1-6]$/.test(h.tagName))h=h.previousElementSibling;
+        if(h)t=h.textContent.trim().slice(0,70);
+        d.setAttribute('tabindex','0');d.setAttribute('role','region');
+        d.setAttribute('aria-label',(es?'Tabla, desplazable':'Table, scrollable')+(t?': '+t:''));
+      }else if(!over&&d.getAttribute('role')==='region'){
+        d.removeAttribute('tabindex');d.removeAttribute('role');d.removeAttribute('aria-label');
+      }})}
+    mark();addEventListener('resize',mark,{passive:true});
+  })();
   document.querySelectorAll('a[target="_blank"]').forEach(function(a){if(!a.querySelector('.vh')){var s=document.createElement('span');s.className='vh';s.textContent=document.documentElement.lang==='es'?' (se abre en otra pestaña)':' (opens in a new tab)';a.appendChild(s)}});
 })();
 </script>

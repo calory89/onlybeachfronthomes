@@ -60,6 +60,7 @@ export function generateContent(ctx) {
       `Published rejections: ${REJECTED.length} properties marketed as beachfront that failed our test, with the seller's own wording and the reason.`,
       `<h1>${REJECTED.length} properties that called themselves beachfront</h1>
 <p class="lead">No index publishes its rejections. We do, because the rejections are the argument. Each of these was marketed as beachfront or waterfront, and each failed on the seller's own words.</p>
+<p>Turning things down is most of the work. On 22 November 2026 we read 9,700 adverts on the three portals that allow it, opened 2,900, found 213 that said where the building stands rather than what can be seen from it, and published 63. Fewer than one in a hundred. <a href="/methodology/">The whole funnel, step by step, is on the method page.</a></p>
 ${(() => {
   const cat = r => {
     const w = (r.why || "").toLowerCase();
@@ -262,6 +263,19 @@ ${row("Foreign ownership", `<span class="chip ${ra[2] === "direct" ? "ok" : ra[2
 <p class="lead">Published in full, dated, and applied the same way to every listing. If we have broken our own rule somewhere, this page is what you use to hold us to it.</p>
 <h2>1. The beachfront test</h2>
 <p>The seller's own page must say the property is on the beach, the shore or the water. We copy the sentence verbatim onto the listing page and name where we read it. Portal tags, filter checkboxes and category labels are never used as evidence. <a href="/beachfront-criteria/">The full criterion, with the wording we accept and reject, is here.</a></p>
+<p>Not every sentence about the sea is the same kind of sentence, and since 22 November 2026 the filter reads the difference. A <strong>claim about position</strong> says where the building stands: <i>prima linie pe plaja</i>, <i>на първа линия</i>, "directly on the beach", "direct access to the sand". If that is false the seller is wrong about a fact, and a fact is something an agent can be asked to put in writing. A <strong>claim about atmosphere</strong> says what it feels like: "by the sea", "sea views", <i>la malul mării</i>, <i>край морето</i>. Those are true of half the town. Only the first kind gets a property in here.</p>
+<p>The distinction is not pedantry, it is where the fakes live. <i>La malul mării</i> translates as "on the seashore", which sounds like a position and is not: it is what a Romanian agent writes about anything within sight of the coast. The Polish <i>w pierwszej linii zabudowy</i> translates as "in the first line of buildings", which sounds like a claim about the water and is a planning term that fits the front row of any street. Translate first and the difference is gone, which is why the filter reads the original and why every listing quotes the seller in their own language with our translation labelled as ours.</p>
+<h3>What that filter did to one harvest</h3>
+<p>The run of 22 November 2026, on the three portals that allow reading, in full:</p>
+<div class="tbl"><table class="resp"><thead><tr><th>Step</th><th>Adverts</th></tr></thead><tbody>
+<tr><td data-l="Step">Read on the portals</td><td data-l="Adverts">9,700</td></tr>
+<tr><td data-l="Step">Worth opening (the title is not a plot or a building site)</td><td data-l="Adverts">2,900</td></tr>
+<tr><td data-l="Step">Carrying a claim about position rather than atmosphere</td><td data-l="Adverts">213</td></tr>
+<tr><td data-l="Step">Survived a second, stricter reading</td><td data-l="Adverts">145</td></tr>
+<tr><td data-l="Step">Below the median price per square metre of that country's verified beachfront</td><td data-l="Adverts">72</td></tr>
+<tr><td data-l="Step"><strong>Published</strong></td><td data-l="Adverts"><strong>63</strong></td></tr>
+</tbody></table></div>
+<p>Fewer than one in a hundred. The second reading is the expensive one: it threw out 68 adverts that had passed the first pass, among them four Portuguese ones whose first line turned out to be the river Douro rather than the Atlantic. <a href="/rejected/">The ones we turned down are published with the reason.</a></p>
 <h2>2. The link has to answer</h2>
 <p>Every listing URL is fetched. A status code alone is not enough: some portals return a cheerful 200 for a dead listing and quietly redirect you to a regional search page, so we also confirm the page still carries that listing's own reference. A listing whose link stops answering gets marked, then removed.</p>
 <h2>3. The photo has to be real</h2>
@@ -559,10 +573,19 @@ ${(() => {
 ${byRegion.map(([r, n]) => `<tr><td data-l="Region"><a href="${regionPath(r)}">${esc(r)}</a></td><td data-l="Listings">${n}</td><td data-l="Countries">${new Set(ctx.byRegion(r).map(p => p.country)).size}</td><td data-l="From">${money(Math.min(...ctx.byRegion(r).map(p => p.usd)))}</td></tr>`).join("")}
 </tbody></table></div>
 <h2>The honest gaps</h2>
-<p><strong>Spain has ${ctx.byCountry("Spain").length}.</strong> Spain alone has thousands of kilometres of coast and a mature market in foreign buyers. Three listings is a placeholder, not coverage. The same goes for Greece at ${ctx.byCountry("Greece").length} and Italy at ${ctx.byCountry("Italy").length}, both of which should be among the deepest countries here.</p>
+<p><strong>Spain has ${ctx.byCountry("Spain").length}.</strong> Spain alone has thousands of kilometres of coast and a mature market in foreign buyers, so ${ctx.byCountry("Spain").length} is a placeholder and not coverage. The same goes for Greece at ${ctx.byCountry("Greece").length} and Italy at ${ctx.byCountry("Italy").length}, both of which should be among the deepest countries here. The reason is the section below rather than the market.</p>
 <p><strong>Bulgaria has ${ctx.byCountry("Bulgaria").length} and Egypt ${ctx.byCountry("Egypt").length}.</strong> Those two are over-represented, not because those coasts are better but because their inventory is cheap, in English, and easy to verify. Treat the shape of this index as a map of where verification is easy, not of where the good property is.</p>
 <p><strong>Japan has none, on purpose.</strong> A public coastal road or seawall runs between the plot and the water on essentially all the accessible Japanese coast. <a href="/beachfront-criteria/">That is a rejection under our criterion</a>, so Japan stays empty until something genuinely qualifies.</p>
 <p><strong>Not reached yet:</strong> most of the Caribbean island nations, the Pacific beyond Fiji, west Africa beyond Cape Verde and the Gambia, the Adriatic beyond Croatia and Montenegro, Scandinavia beyond Norway and Denmark, and all of Asia north of Vietnam.</p>
+<h2>The countries we can read, and the ones we cannot</h2>
+<p>Where this index is thin it is usually not because the coast is thin. It is because the portal that holds that country's listings will not let a program read it, and the honest thing is to say which ones.</p>
+<h3>The three that let us read</h3>
+<p>Every one of the 63 listings added on 22 November 2026 came from <strong>storia.ro</strong> (Romania), <strong>imovirtual.com</strong> (Portugal) and <strong>olx.bg</strong> (Bulgaria). All three publish <code>Allow: /</code> and <code>Content-Signal: search=yes, ai-input=yes</code>, which is a portal saying in writing that an index may read it. That is also why Romania, Portugal and Bulgaria are the three countries that grew.</p>
+<h3>The ones that will not serve an automated reader</h3>
+<p>42 hosts were tried. These answer with 403: <strong>idealista</strong> (Spain and Italy), <strong>immobiliare.it</strong>, <strong>subito.it</strong>, <strong>spitogatos</strong>, fotocasa (which renders one listing per page on the server), otodom, njuskalo, imobiliare.ro, hepsiemlak, casa.it, indomio, bazaraki, vivareal, encuentra24, ddproperty and lamudi. gate-away.com serves a JavaScript challenge instead of a page. That is the whole explanation for Spain, Italy and Greece being among the thinnest countries here and having no source of their own: the four portals that hold most of their beachfront inventory are the four that will not open.</p>
+<h3>The ones we will not read, because they asked not to be read</h3>
+<p><strong>merrjep.al</strong> forbids "price or listing aggregation" in its robots.txt, which is exactly what this index is. <strong>Rightmove</strong> forbids it too, and xe.gr disallows <code>/property/search</code> and <code>/property/results</code>. Those are not doors we failed to open; they are instructions, and a site that asks not to be aggregated is not aggregated here. It costs us Albania and it keeps the largest British portal out, and we would rather pay that than pretend we did not read the file.</p>
+<p class="note">A 403 is a door we may knock on again with a different tool. A robots.txt is not, so a country whose only portal says no stays empty on purpose.</p>
 <h2>Countries with three listings or fewer</h2>
 <p>${thin.map(c => `<a href="${countryPath(c)}">${esc(c)}</a>`).join(" · ")}</p>
 <h2>If you can fix a gap</h2>

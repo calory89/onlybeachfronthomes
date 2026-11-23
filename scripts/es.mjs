@@ -32,7 +32,92 @@ const FOOTER_ES = `<footer class="ft"><div class="wrap">
 </div></footer>`;
 
 export function generateEs(ctx) {
-  const { INVENTORY, COSTS, OWN_RULES, REJECTED = [], COORDS, LINK = { results: {} }, PRICES = {}, RISK = { profiles: {}, byCountry: {} }, write, inv, countries, regions, cheapest } = ctx;
+  const { INVENTORY, COSTS, OWN_RULES, REJECTED = [], COORDS, LINK = { results: {} }, PRICES = {}, RISK = { profiles: {}, byCountry: {} }, ES_TEXT = {}, write, inv, countries, regions, cheapest } = ctx;
+
+  /* Tenure and the advert's own feature list, in Spanish where data/es.json
+     has the phrase and in the advert's own words where it does not. A feature
+     we cannot translate is left exactly as the seller wrote it rather than
+     guessed at, which is the same rule the evidence quote follows. */
+  const T_ES = ES_TEXT.tenure || {}, F_ES = ES_TEXT.fac || {};
+  const FLOOR_ES = { ground: "baja", first: "primera", second: "segunda", third: "tercera", fourth: "cuarta", fifth: "quinta", sixth: "sexta", seventh: "séptima", eighth: "octava", ninth: "novena", tenth: "décima" };
+  const tenureEs = t => T_ES[t] || t;
+  const facEs = f => {
+    const s = String(f), hit = F_ES[s.toLowerCase()];
+    if (hit) return hit;
+    let m;
+    if ((m = /^Built (\d{4})$/.exec(s))) return `Construido en ${m[1]}`;
+    if ((m = /^Floor: (.+)$/.exec(s))) return `Planta: ${m[1]}`;
+    if ((m = /^Floors: (.+)$/.exec(s))) return `Plantas: ${m[1]}`;
+    if ((m = /^On the ([a-z]+) floor$/.exec(s)) && FLOOR_ES[m[1]]) return `En la planta ${FLOOR_ES[m[1]]}`;
+    if ((m = /^On the (\d+)(?:st|nd|rd|th) floor$/.exec(s))) return `En la planta ${m[1]}`;
+    if ((m = /^Heating: (.+)$/.exec(s))) return `Calefacción: ${F_ES[m[1].toLowerCase()] ? F_ES[m[1].toLowerCase()].toLowerCase() : m[1]}`;
+    if ((m = /^Furnishing: (.+)$/.exec(s))) return `Mobiliario: ${F_ES[m[1].toLowerCase()] ? F_ES[m[1].toLowerCase()].toLowerCase() : m[1]}`;
+    if ((m = /^HOA (.+)$/.exec(s))) return `Gastos de comunidad: ${m[1].replace(/ a month$/, " al mes").replace(/ a year$/, " al año")}`;
+    if ((m = /^(\d+) bedrooms?, (\d+) bathrooms?$/.exec(s))) return `${m[1]} dormitorios, ${m[2]} baños`;
+    if ((m = /^(\d+) bedrooms?$/.exec(s))) return `${m[1]} dormitorios`;
+    if ((m = /^(\d+) bathrooms?$/.exec(s))) return `${m[1]} baños`;
+    return s;
+  };
+
+  /* The caveat under a listing ("what we could not confirm") is written by
+     this index out of a small set of sentences, one per thing we had to say.
+     So it can be translated sentence by sentence, exactly, with no guessing:
+     a note made only of sentences we know comes out in Spanish, and a note
+     with one sentence we do not know stays in English whole rather than
+     arriving half translated. The count of the ones still in English is
+     printed by scripts/check.mjs, so it can be driven down a round at a
+     time. The seller's own quoted sentence is never touched. */
+  const ES_NUM = s => String(s).replace(/,/g, "\u0000").replace(/\./g, ",").replace(/\u0000/g, ".");
+  const ES_MONTH = { January: "enero", February: "febrero", March: "marzo", April: "abril", May: "mayo", June: "junio", July: "julio", August: "agosto", September: "septiembre", October: "octubre", November: "noviembre", December: "diciembre" };
+  const ES_WHERE = { Bulgaria: "Bulgaria", Romania: "Rumanía", Portugal: "Portugal", Poland: "Polonia", Greece: "Grecia", Italy: "Italia", Spain: "España" };
+  const NOTE_SENT = [
+    [/^Converted at ([A-Z]{3})\/USD ([\d.]+), the rate this index uses for November (\d{4})\.\s*/,
+      m => `Convertido a ${m[1]}/USD ${ES_NUM(m[2])}, el tipo que este índice usa para noviembre de ${m[3]}.`],
+    [/^Converted at ([A-Z]{3})\/USD ([\d.]+), the reference rate on (\d{1,2}) (\w+) (\d{4})\.\s*/,
+      m => ES_MONTH[m[4]] && `Convertido a ${m[1]}/USD ${ES_NUM(m[2])}, el tipo de referencia del ${m[3]} de ${ES_MONTH[m[4]]} de ${m[5]}.`],
+    [/^Converted at ([A-Z]{3})\/USD ([\d.]+), the mid-market rate on (\d{1,2}) (\w+) (\d{4})\.\s*/,
+      m => ES_MONTH[m[4]] && `Convertido a ${m[1]}/USD ${ES_NUM(m[2])}, el tipo medio de mercado del ${m[3]} de ${ES_MONTH[m[4]]} de ${m[5]}.`],
+    [/^At \$([\d,]+) per square metre it sits below the \$([\d,]+) median of the (\d+) beachfront candidates this round verified in (\w+)\.\s*/,
+      m => ES_WHERE[m[4]] && `A ${ES_NUM(m[1])} $ por metro cuadrado queda por debajo de la mediana de ${ES_NUM(m[2])} $ de los ${m[3]} candidatos en primera línea que esta ronda verificó en ${ES_WHERE[m[4]]}.`],
+    [/^The headline counts rooms while the description calls it a studio\. We publish the room count and flag the disagreement rather than pick the flattering one\.\s*/,
+      () => "El titular cuenta habitaciones y la descripción lo llama estudio. Publicamos el número de habitaciones y señalamos la discrepancia en vez de quedarnos con la versión que favorece al anuncio."],
+    [/^OLX Bulgaria publishes no location for the ad, so the map pin is the centre of ([^,]+), not the building\.\s*/,
+      m => `OLX Bulgaria no publica la ubicación del anuncio, así que el pin del mapa es el centro de ${m[1]}, no el edificio.`],
+    [/^The map pin is the portal's, not a survey\.\s*/,
+      () => "El pin del mapa es el del portal, no una medición sobre el terreno."],
+    [/^The map pin is the portal's own pin for the ad, not a surveyed plot boundary\.\s*/,
+      () => "El pin del mapa es el que el portal pone a ese anuncio, no el límite medido de la parcela."],
+    [/^The map pin is the portal[''’]s approximate area, not the exact plot\.\s*/,
+      () => "El pin del mapa es la zona aproximada del portal, no la parcela exacta."],
+    [/^The agent lists the price as “Guide Price”\.\s*/,
+      () => "El agente publica el precio como “Guide Price”, es decir como precio orientativo."],
+    [/^The agent lists the price as “Offers in Region of”\.\s*/,
+      () => "El agente publica el precio como “Offers in Region of”, es decir como una cifra en torno a la que espera ofertas."],
+    [/^The advert gives (\d+) square metres and (\d+) room\(s\)\. Those two figures do not sit together, and the area is the one the portal's own price per square metre agrees with, so this record publishes the area and no bedroom count\.\s*/,
+      m => `El anuncio da ${m[1]} metros cuadrados y ${m[2]} habitación(es). Las dos cifras no encajan, y la superficie es la que cuadra con el precio por metro cuadrado del propio portal, así que esta ficha publica la superficie y no da número de dormitorios.`],
+    [/^The agent lists the price as “([^”]+)”\.\s*/,
+      m => ({ "Guide Price": "El agente publica el precio como “Guide Price”, es decir como precio orientativo.",
+              "Offers in Region of": "El agente publica el precio como “Offers in Region of”, es decir como una cifra en torno a la que espera ofertas.",
+              "Fractional Ownership": "El agente publica el precio como “Fractional Ownership”, es decir por una parte del inmueble y no por el inmueble entero." })[m[1]]],
+    [/^The photo the seller publishes is a computer render, not a photograph of a finished building: ask for current site photos\.\s*/,
+      () => "La foto que publica el vendedor es un render, no la fotografía de un edificio terminado: pida fotos actuales de la obra."],
+    [/^The seller places it on the promenade stretch: the building fronts the promenade, so the walkway runs between it and the sand\. Check which side of the promenade the entrance is on before you travel\.\s*/,
+      () => "El vendedor la sitúa en el tramo del paseo: el edificio da al paseo, así que el paseo queda entre él y la arena. Compruebe de qué lado del paseo está la entrada antes de viajar."],
+    [/^Listing (\d+) in Obzor carries the same price for ([\d.]+) m2 against this one's ([\d.]+) m2, with the same wording\. They may be two flats in one block or the same flat offered twice; both are published with this caveat rather than one of them quietly dropped\.\s*/,
+      m => `La ficha ${m[1]} de Obzor tiene el mismo precio por ${ES_NUM(m[2])} m² frente a los ${ES_NUM(m[3])} m² de esta, con la misma redacción. Pueden ser dos pisos de un mismo bloque o el mismo piso ofrecido dos veces; se publican los dos con esta advertencia en vez de retirar uno sin decirlo.`],
+  ];
+  const noteEs = note => {
+    let rest = String(note || "").trim(); const out = [];
+    while (rest) {
+      let hit = null;
+      for (const [rx, fn] of NOTE_SENT) {
+        const m = rx.exec(rest);
+        if (m) { const t = fn(m); if (!t) return null; out.push(t); rest = rest.slice(m[0].length); hit = true; break }
+      }
+      if (!hit) return null;
+    }
+    return out.join(" ") || null;
+  };
 
   const page = (url, opts) => write(url, layout({
     ...opts, canonical: url, lang: "es", nav: NAV_ES, footer: FOOTER_ES,
@@ -303,13 +388,13 @@ ${gridEs(list)}`,
       alt: [{ lang: "en", href: listingPath(p) }, { lang: "es", href: url }],
       image: "/" + p.img,
       jsonld: [breadcrumbLD([H, [esCountryPath(p.country), esCountry(p.country)], [url, p.name_es || p.name]]),
-        { "@context": "https://schema.org", "@type": "Residence", "@id": "https://onlybeachfronthomes.com" + url + "#residence", name: p.name_es || p.name, description: p.evid, url: "https://onlybeachfronthomes.com" + url, image: ["https://onlybeachfronthomes.com/" + p.img, ...(p.gal || []).map(g => "https://onlybeachfronthomes.com/" + g)],
+        { "@context": "https://schema.org", "@type": "Residence", "@id": "https://onlybeachfronthomes.com" + url + "#residence", name: p.name_es || p.name, description: p.evid_es || p.evid, url: "https://onlybeachfronthomes.com" + url, image: ["https://onlybeachfronthomes.com/" + p.img, ...(p.gal || []).map(g => "https://onlybeachfronthomes.com/" + g)],
           address: { "@type": "PostalAddress", addressLocality: p.loc, addressCountry: esCountry(p.country) },
           ...(coordEs(p) ? { geo: { "@type": "GeoCoordinates", latitude: coordEs(p).lat, longitude: coordEs(p).lon } } : {}),
           ...(p.built ? { floorSize: { "@type": "QuantitativeValue", value: p.built, unitCode: "MTK" } } : {}),
           ...(p.bd ? { numberOfBedrooms: p.bd } : {}), ...(p.ba ? { numberOfBathroomsTotal: p.ba } : {}),
           offers: { "@type": "Offer", price: p.usd, priceCurrency: "USD", availability: p.down ? "https://schema.org/Discontinued" : "https://schema.org/InStock", url: p.url, seller: { "@type": "Organization", name: p.seller || p.src } } },
-        { "@context": "https://schema.org", "@type": "RealEstateListing", name: p.name_es || p.name, url: "https://onlybeachfronthomes.com" + url, image: "https://onlybeachfronthomes.com/" + p.img, datePosted: p.added, dateModified: p.added, inLanguage: "es", description: p.evid, mainEntity: { "@id": "https://onlybeachfronthomes.com" + url + "#residence" }, offers: { "@type": "Offer", price: p.usd, priceCurrency: "USD", url: "https://onlybeachfronthomes.com" + url } }],
+        { "@context": "https://schema.org", "@type": "RealEstateListing", name: p.name_es || p.name, url: "https://onlybeachfronthomes.com" + url, image: "https://onlybeachfronthomes.com/" + p.img, datePosted: p.added, dateModified: p.added, inLanguage: "es", description: p.evid_es || p.evid, mainEntity: { "@id": "https://onlybeachfronthomes.com" + url + "#residence" }, offers: { "@type": "Offer", price: p.usd, priceCurrency: "USD", url: "https://onlybeachfronthomes.com" + url } }],
       body: `<div class="hero">
 <div>
 <h1>${esc(p.name_es || p.name)}</h1>
@@ -317,7 +402,7 @@ ${gridEs(list)}`,
 <p class="pricehead"><strong>${usd(p.usd)}</strong>${p.local && !/^USD /.test(p.local) ? ` <span class="note">${esc(p.local)}</span>` : ""}${p.bd ? ` · ${p.bd} dorm.` : ""}${p.built ? ` · ${p.built} m²` : ""}</p>
 <p>${ownChip(p.own)}${p.down ? `<span class="chip crit">Anuncio del vendedor no encontrado desde el ${esc(p.down)}</span>` : p.verified ? '<span class="chip ok">✓ Enlace comprobado</span>' : ""}${p.np ? '<span class="chip warn">Sobre plano u obra nueva</span>' : ""}<span class="chip">${esc(ES.bands[band.slug])}</span></p>
 <h2 style="margin-top:18px">Por qué esta cuenta como primera línea</h2>
-<blockquote class="quote">${esc(p.evid)}<cite>Palabras del propio vendedor, en ${esc(p.src)}, en su idioma original. Citamos, no parafraseamos.</cite></blockquote>
+<blockquote class="quote">${esc(p.evid_es || p.evid)}<cite>Palabras del propio vendedor, en ${esc(p.src)}, en su idioma original. Citamos, no parafraseamos${p.evid_es ? ", y la traducción es nuestra" : ""}.</cite></blockquote>
 <p><a class="btn" href="${esc(p.url)}" rel="nofollow noopener" target="_blank">${p.down ? `La página del vendedor en ${esc(p.src)} (no encontrada el ${esc(p.down)})` : `Ver el inmueble en ${esc(p.src)}`}</a>
 <a class="btn ghost" href="/contact/?ref=${p.id}">Pregúntenos por ella</a></p>
 <div class="sharebar"><button type="button" data-act="save" data-id="${p.id}" aria-pressed="false">☆ Guardar</button><button type="button" data-act="share">Compartir</button><button type="button" data-act="copy">Copiar enlace</button><a href="https://wa.me/?text=${encodeURIComponent((p.name_es || p.name) + " https://onlybeachfronthomes.com" + url)}" rel="nofollow noopener" target="_blank">WhatsApp</a><!--email_off--><a href="mailto:?subject=${encodeURIComponent(p.name_es || p.name)}&body=${encodeURIComponent("https://onlybeachfronthomes.com" + url)}">Email</a><!--/email_off--><button type="button" data-act="print">Imprimir</button><button type="button" data-act="cmp" data-id="${p.id}" aria-pressed="false">Comparar</button><a class="cmpgo" hidden href="/">Comparar</a></div>
@@ -345,14 +430,14 @@ ${aqui.length > 2 ? `<p class="note">Dónde queda en precio entre las ${aqui.len
 
 <h2 id="numeros">Los números</h2>
 <div class="kv">${facts.map(([k, v]) => `<div><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>
-${p.tenure ? `<h2>Título y tenencia</h2><p>${esc(p.tenure)}</p>` : ""}
+${p.tenure ? `<h2>Título y tenencia</h2><p>${esc(tenureEs(p.tenure))}</p>` : ""}
 ${rule ? `<h2 id="propiedad">¿Puede comprarla un extranjero?</h2><p>${ownChip(p.own)}</p><p>${esc(ES.own[p.country] || rule[3])}</p>` : ""}
-${p.note ? `<div class="card"><h3 style="margin-top:0">Lo que no hemos podido confirmar</h3><p style="margin:0">${esc(p.note)}</p></div>` : ""}
+${(p.note_es || p.note) ? `<div class="card"><h3 style="margin-top:0">Lo que no hemos podido confirmar</h3><p style="margin:0">${esc(p.note_es || noteEs(p.note) || p.note)}</p></div>` : ""}
 ${co && cesc ? `<h2 id="gastos">Lo que se paga por encima del precio</h2><p>En ${esc(esCountry(p.country))} un comprador extranjero debe contar con un <strong>${co.lo}% a ${co.hi}%</strong> del precio en gastos, que sobre ${usd(p.usd)} son entre ${usd(Math.round(p.usd * co.lo / 100))} y ${usd(Math.round(p.usd * co.hi / 100))}.</p><ul class="plain">${cesc.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul><p class="note">Recurrente: ${esc(cesc.annual)}</p>` : ""}
 ${co ? `<h3 id="calculo">Lo que le cuesta, con hipoteca</h3><div class="card calc" data-price="${p.usd}" data-lo="${co.lo}" data-hi="${co.hi}" data-es="1">
 <div class="calcrow"><label>Entrada % <input type="number" name="dep" value="30" min="0" max="100" inputmode="decimal"></label><label>Interés % <input type="number" name="rate" value="4.5" min="0" max="20" step="0.1" inputmode="decimal"></label><label>Años <input type="number" name="yrs" value="20" min="1" max="40" inputmode="numeric"></label></div>
 <p class="calcout" aria-live="polite"></p><p class="note" style="margin:0">Gastos de compra al punto medio entre el ${co.lo} y el ${co.hi}%. A un comprador extranjero el banco suele pedirle entre un 30 y un 50% de entrada; esto es aritmética, no una oferta.</p></div>` : ""}
-${(p.fac || []).length ? `<h2>Lo que menciona el anuncio</h2><ul class="cols">${p.fac.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+${(p.fac || []).length ? `<h2>Lo que menciona el anuncio</h2><ul class="cols">${p.fac.map(f => `<li>${esc(facEs(f))}</li>`).join("")}</ul>` : ""}
 ${lc && (lc.state === "gone" || lc.state === "error") ? `<div class="card"><h3 style="margin-top:0">Este anuncio ya no está</h3><p style="margin:0">Nuestra comprobación diaria no encontró el anuncio del vendedor el ${esc(lc.at)}. La última vez que se confirmó vivo fue el ${esc(lc.last_live || p.added)}. <a href="${esCountryPath(p.country)}">Vea qué más hay en esa costa.</a></p></div>` : (lc && lc.last_live ? `<p class="note">Página del vendedor confirmada viva el ${esc(lc.last_live)} por una comprobación automática que corre cada mañana.</p>` : "")}
 ${hist.length > 1 ? `<h2>Historial de precio</h2><div class="tbl"><table class="sortable"><thead><tr><th>Registrado</th><th>Precio</th></tr></thead><tbody>${hist.slice().reverse().map(h => `<tr><td>${esc(h.on)}</td><td>${usd(h.usd)}</td></tr>`).join("")}</tbody></table></div>` : ""}
 ${(() => {
@@ -478,6 +563,19 @@ ${groups.map(g => {
 <p class="lead">Publicado entero, con fecha, y aplicado igual a todas las fichas. Si en algún sitio hemos incumplido nuestra propia regla, esta página es con la que se nos puede exigir.</p>
 <h2>1. La prueba de primera línea</h2>
 <p>La página del propio vendedor tiene que decir que el inmueble está sobre la playa, la orilla o el agua. Copiamos la frase literal en la ficha y decimos dónde la leímos. Las etiquetas, las casillas y las categorías de un portal nunca se usan como prueba. <a href="/es/que-es-primera-linea/">El criterio completo está aquí.</a></p>
+<p>No todas las frases sobre el mar son la misma clase de frase, y desde el 22 de noviembre de 2026 el filtro lee la diferencia. Una <strong>afirmación de posición</strong> dice dónde está el edificio: <i>prima linie pe plaja</i>, <i>на първа линия</i>, "directamente en la playa", "acceso directo a la arena". Si eso es falso, el vendedor se equivoca en un hecho, y un hecho es algo que se le puede pedir por escrito. Una <strong>afirmación de ambiente</strong> dice qué se siente: "junto al mar", "vistas al mar", <i>la malul mării</i>, <i>край морето</i>. Eso es cierto para medio pueblo. Solo entra la primera clase.</p>
+<p>La distinción no es pedantería: es donde viven los anuncios falsos. <i>La malul mării</i> se traduce como "a la orilla del mar", suena a posición y no lo es, porque es lo que un agente rumano escribe de cualquier cosa a la vista de la costa. El polaco <i>w pierwszej linii zabudowy</i> se traduce como "en la primera línea de edificación", suena a una afirmación sobre el agua y es un término urbanístico que vale para la primera fila de casas de cualquier calle. Si se traduce primero, la diferencia se pierde. Por eso el filtro lee el original, y por eso cada ficha cita al vendedor en su idioma con nuestra traducción etiquetada como nuestra.</p>
+<h3>Lo que ese filtro hizo con una cosecha</h3>
+<p>La tanda del 22 de noviembre de 2026, en los tres portales que permiten leer, entera:</p>
+<div class="tbl"><table class="resp"><thead><tr><th>Paso</th><th>Anuncios</th></tr></thead><tbody>
+<tr><td data-l="Paso">Leídos en los portales</td><td data-l="Anuncios">9.700</td></tr>
+<tr><td data-l="Paso">Que merecían abrirse (el título no es parcela ni obra)</td><td data-l="Anuncios">2.900</td></tr>
+<tr><td data-l="Paso">Con una afirmación de posición, no de ambiente</td><td data-l="Anuncios">213</td></tr>
+<tr><td data-l="Paso">Que sobrevivieron a una segunda lectura más estricta</td><td data-l="Anuncios">145</td></tr>
+<tr><td data-l="Paso">Por debajo de la mediana por metro cuadrado de la primera línea verificada de su país</td><td data-l="Anuncios">72</td></tr>
+<tr><td data-l="Paso"><strong>Publicados</strong></td><td data-l="Anuncios"><strong>63</strong></td></tr>
+</tbody></table></div>
+<p>Menos de uno de cada cien. La segunda lectura es la que más cuesta: tiró 68 anuncios que habían pasado la primera, entre ellos cuatro portugueses cuya primera línea resultó ser la del Duero y no la del Atlántico. <a href="/es/descartes/">Los que descartamos se publican con el motivo.</a></p>
 <h2>2. El enlace tiene que responder</h2>
 <p>Cada URL se descarga. El código de estado no basta: algunos portales devuelven un 200 alegre para un anuncio muerto y redirigen en silencio a una página de búsqueda regional, así que comprobamos también que la página sigue llevando la referencia propia de ese anuncio. Una ficha cuyo enlace deja de responder se marca y después se retira.</p>
 <h2>3. La foto tiene que ser real</h2>
@@ -544,6 +642,18 @@ ${qa.map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join("")}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">
+<style>
+/* Same fix /map/ got on 23 November, which this page never received: Leaflet's
+   own attribution link was told apart from the text beside it by colour alone,
+   and in dark mode it sat at about 1.3:1 against the bar. The bar stays light
+   in both schemes, which is also what keeps it readable over the tiles. After
+   leaflet.min.css on purpose: it loses the specificity tie otherwise. */
+.leaflet-container .leaflet-control-attribution{background:#fff;color:#333}
+.leaflet-container .leaflet-control-attribution a{color:#0a4ea0;text-decoration:underline}
+.leaflet-container .leaflet-control-attribution a:visited{color:#0a4ea0}
+.leaflet-container .leaflet-control-attribution a:hover,.leaflet-container .leaflet-control-attribution a:focus-visible{color:#062f61}
+.leaflet-popup-content .mploc{color:#5c5c5c}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script>
@@ -791,9 +901,10 @@ ${Object.keys(byDate).sort().reverse().map(d => `<h2>${esc(d)}</h2>${gridEs(byDa
     crumbs: [H, ["/es/descartes/", "Lo que descartamos"]],
     alt: [{ lang: "en", href: "/rejected/" }, { lang: "es", href: "/es/descartes/" }],
     body: `<h1>${REJECTED.length} inmuebles que se llamaban primera línea</h1>
-<p class="lead">Ningún índice publica sus descartes. Nosotros sí, porque los descartes son el argumento. Cada uno de estos se anunciaba como primera línea o frente al mar, y cada uno falló con las palabras de su propio vendedor. El motivo va en el idioma en que lo leímos.</p>
+<p class="lead">Ningún índice publica sus descartes. Nosotros sí, porque los descartes son el argumento. Cada uno de estos se anunciaba como primera línea o frente al mar, y cada uno falló con las palabras de su propio vendedor. Lo que va entre comillas es del vendedor, en el idioma en que lo leímos; el motivo es nuestro y va en español.</p>
+<p>Descartar es la mayor parte del trabajo. El 22 de noviembre de 2026 leímos 9.700 anuncios en los tres portales que lo permiten, abrimos 2.900, encontramos 213 que decían dónde está el edificio en vez de qué se ve desde él, y publicamos 63. Menos de uno de cada cien. <a href="/es/metodo/">El embudo completo, paso a paso, está en el método.</a></p>
 <div class="tbl"><table class="resp"><thead><tr><th>Inmueble</th><th>Precio</th><th>Por qué no está aquí</th></tr></thead><tbody>
-${REJECTED.map(r => `<tr><td data-l="Inmueble">${esc(r.p)}</td><td data-l="Precio">${esc(r.price)}</td><td data-l="Motivo">${esc(r.why)}</td></tr>`).join("")}
+${REJECTED.map(r => `<tr><td data-l="Inmueble">${esc(r.p_es || r.p)}</td><td data-l="Precio">${esc(r.price)}</td><td data-l="Motivo">${esc(r.why_es || r.why)}</td></tr>`).join("")}
 </tbody></table></div>
 <p class="note" style="margin-top:18px">Nombramos el inmueble y el motivo, nunca al agente concreto. Varios de estos son buenos inmuebles a precios razonables. Sencillamente no están sobre la playa, y este índice solo hace una cosa.</p>
 <p><a href="/es/que-es-primera-linea/">El criterio que no pasaron</a> · <a href="/es/glosario/">Las palabras que los delatan</a></p>`,

@@ -407,6 +407,33 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
     console.log(`hreflang: ${alts.size} pages declare a twin, all reciprocal`);
   }
 
+  /* 8d — a Spanish page that is really an English page ─────────────────
+     Every page under /es/ is written in Spanish, except where a field came
+     straight out of a data file and nobody had translated it yet. That is how
+     a reader ends up on a Spanish listing whose caveat is in English. The
+     seller's own quoted sentence is exempt, because it is evidence and stays
+     in its own language; the giveaways below are only ever ours. A warning
+     and not a refusal: the debt is real but it is not a broken page, and the
+     number has to be able to go down one round at a time. */
+  {
+    const marks = [
+      ["Lo que no hemos podido confirmar", /(Converted at|The map pin is the portal|publishes no location for the ad|per square metre it sits)/],
+      ["Título y tenencia", /(Not stated on the listing|confirm with the agent|Freehold)/],
+    ];
+    let mixed = 0; const where = [];
+    for (const f of pages) {
+      if (!f.endsWith("index.html") || !f.slice(pub.length).startsWith(path.sep + "es" + path.sep)) continue;
+      const h = fs.readFileSync(f, "utf8");
+      for (const [section, rx] of marks) {
+        const i = h.indexOf(section);
+        if (i < 0) continue;
+        if (rx.test(h.slice(i, i + 1200))) { mixed++; if (where.length < 3) where.push(f.slice(pub.length) + " (" + section + ")"); break }
+      }
+    }
+    if (mixed) warn.push(`pages under /es/ still showing a field in English: ${mixed} (${where.join(", ")})`);
+    console.log(`spanish side: ${mixed} page(s) under /es/ still show one of our own fields in English`);
+  }
+
   /* 9 — every listing must have its own page, or it is invisible to search */
   {
     const inv2 = INV;

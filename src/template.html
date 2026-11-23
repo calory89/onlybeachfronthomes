@@ -380,7 +380,15 @@ html[data-theme="dark"] .vbadge{color:#5fd45f}
   transition:transform .12s,box-shadow .12s,background .15s}
 .ctaBig:hover{background:var(--s1d);transform:translateY(-2px);box-shadow:0 10px 28px rgba(42,120,214,.42)}
 .ctaBig:active{transform:translateY(0)}
-.ctaBig small{display:block;font-size:11.5px;font-weight:550;opacity:.85;letter-spacing:0}
+.ctaBig small{display:block;font-size:11.5px;font-weight:550;letter-spacing:0}
+/* The call to action carries two lines of white on blue, and the second one is
+   11.5 px. An opacity of .85 left it at 4.26:1 in light and 3.06:1 in dark,
+   both under 4.5:1, so the sub-line is now full white and the dark scheme
+   gives the button its own darker blue instead of the lighter --s1 that the
+   rest of the dark palette wants for links. The hover shade follows, because
+   --s1d in dark is a pale blue that would put white text at about 2:1. */
+html[data-theme="dark"] .ctaBig{background:#1f5fb0}
+html[data-theme="dark"] .ctaBig:hover{background:#17497f}
 .ctaSide{background:var(--surface);border:1px solid var(--line2);color:var(--ink);border-radius:12px;height:58px;
   padding:0 18px;font-size:14.5px;font-weight:640;cursor:pointer;white-space:nowrap}
 .ctaSide:hover{border-color:var(--ink2)}
@@ -772,8 +780,8 @@ html[data-theme="dark"] .top{background:rgba(22,22,21,.92);backdrop-filter:blur(
     <a class="btno sm" href="/map/" style="text-decoration:none"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.15em"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg> Map</a>
     <button class="btno sm" id="submitBtn">＋ List a home</button>
     <select class="ctl" id="cur" title="Currency" aria-label="Display currency"><option>USD</option><option>EUR</option><option>GBP</option></select>
-    <button class="ctl" id="units" title="Units" aria-label="Switch between square metres and square feet">m²</button>
-    <button class="ctl" id="tt" aria-label="Switch colour theme">Dark</button>
+    <button class="ctl" id="units" title="Units" aria-label="m², switch between square metres and square feet">m²</button>
+    <button class="ctl" id="tt" aria-label="Dark, switch colour theme">Dark</button>
     <button class="btnp" id="authBtn">Sign in</button>
   </div>
   <div class="wrap"><div class="mobtabs">
@@ -801,8 +809,8 @@ html[data-theme="dark"] .top{background:rgba(22,22,21,.92);backdrop-filter:blur(
       <div class="fgrp">
         <div class="flab">Price</div>
         <div class="two">
-          <input id="fMin" type="search" placeholder="Min" inputmode="numeric">
-          <input id="fMax" type="search" placeholder="Max" inputmode="numeric">
+          <input id="fMin" type="search" placeholder="Min" inputmode="numeric" aria-label="Lowest price, in US dollars">
+          <input id="fMax" type="search" placeholder="Max" inputmode="numeric" aria-label="Highest price, in US dollars">
         </div>
         <div class="hint" id="priceHint"></div>
       </div>
@@ -1663,8 +1671,30 @@ onlybeachfronthomes.com`;
 }
 
 /* ══════════ nav ══════════ */
+/* Every view but the listings one hid the page's only heading of the first
+   rank along with the hero, so axe reported page-has-heading-one on all five.
+   The heading cannot sit in the markup: check.mjs refuses a page with more
+   than one of them, and it is right to, because only one view is ever on
+   screen. So the active view gets one, written here, and the hero keeps its
+   own. */
+const VIEW_H1={
+  data:"Market data: what beachfront actually costs",
+  guide:"Foreign ownership, country by country",
+  method:"How we verify a beachfront claim",
+  agents:"List your beachfront properties",
+  panel:"Your panel"
+};
+function viewHeading(v){
+  const sec=document.querySelector("#v-"+v+" section");
+  if(!sec||!VIEW_H1[v])return;
+  if(sec.firstElementChild&&sec.firstElementChild.tagName==="H1")return;
+  const h=document.createElement("h1");
+  h.className="srv";h.textContent=VIEW_H1[v];
+  sec.insertBefore(h,sec.firstChild);
+}
 function nav(v){
   S.view=v;
+  viewHeading(v);
   document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));
   document.querySelectorAll("[data-nav]").forEach(b=>b.classList&&b.classList.toggle("on",b.dataset.nav===v));
   if(v==="panel")renderPanel();
@@ -1801,10 +1831,10 @@ vg.setAttribute("aria-pressed","true");vt.setAttribute("aria-pressed","false");
 document.getElementById("cur").onchange=e=>{S.cur=e.target.value;renderResults();drawAux();drawCharts();
   if(S.view==="panel")renderPanel()};
 document.getElementById("units").onclick=e=>{S.units=S.units==="m2"?"ft2":"m2";
-  e.target.textContent=S.units==="m2"?"m²":"ft²";renderResults();if(S.view==="panel")renderPanel()};
+  e.target.textContent=S.units==="m2"?"m²":"ft²";e.target.setAttribute("aria-label",(S.units==="m2"?"m²":"ft²")+", switch between square metres and square feet");renderResults();if(S.view==="panel")renderPanel()};
 const tt=document.getElementById("tt");
 if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark";
-const syncT=()=>tt.textContent=document.documentElement.dataset.theme==="dark"?"Light":"Dark";
+const syncT=()=>{const w=document.documentElement.dataset.theme==="dark"?"Light":"Dark";tt.textContent=w;tt.setAttribute("aria-label",w+", switch colour theme")};
 tt.onclick=()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==="dark"?"light":"dark";syncT()};
 syncT();
 addEventListener("keydown",e=>{
@@ -1844,12 +1874,12 @@ if(Array.isArray(saved.fav))saved.fav.forEach(id=>S.fav.add(id));
 if(Array.isArray(saved.recent))S.recent=saved.recent;
 if(Array.isArray(saved.searches))S.searches=saved.searches;
 if(saved.cur&&RATES[saved.cur]){S.cur=saved.cur;const e=document.getElementById("cur");if(e)e.value=saved.cur}
-if(saved.units){S.units=saved.units;const e=document.getElementById("units");if(e)e.textContent=S.units==="m2"?"m²":"ft²"}
+if(saved.units){S.units=saved.units;const e=document.getElementById("units");if(e){e.textContent=S.units==="m2"?"m²":"ft²";e.setAttribute("aria-label",(S.units==="m2"?"m²":"ft²")+", switch between square metres and square feet")}}
 if(saved.sort){S.sort=saved.sort;const e=document.getElementById("sort");if(e)e.value=saved.sort}
 if(saved.per)S.per=saved.per;
 if(saved.gridView===false)setTimeout(()=>{const t=document.getElementById("vTbl");if(t)t.click()},0);
 if(saved.theme){document.documentElement.dataset.theme=saved.theme;
-  const t=document.getElementById("tt");if(t)t.textContent=saved.theme==="dark"?"Light":"Dark"}
+  const t=document.getElementById("tt");if(t){const w=saved.theme==="dark"?"Light":"Dark";t.textContent=w;t.setAttribute("aria-label",w+", switch colour theme")}}
 
 /* ─── 9-10 · filters in the URL ─────────────────────────────────── */
 const URLKEYS=["min","max","region","country","type","beds","q"];

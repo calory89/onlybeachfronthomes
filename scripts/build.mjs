@@ -198,6 +198,36 @@ if (NEW_REJECTIONS.length) {
   for (const r of REJECTED) { if (r.why) r.why = nodash(r.why); if (r.price) r.price = nodash(r.price) }
 }
 
+/* ── data/es.json: the Spanish side of what is ours to write ──
+   The seller's sentence is never translated away: it is the evidence, and it
+   stays in the language we read it in. Everything the index writes itself (a
+   listing's name, the caveat under it, the tenure line, what the advert
+   mentions, the reason a property was turned down) belongs in Spanish on a
+   Spanish page. Those translations live in one small file instead of inside
+   the 380 KB data files, so a reader can audit all of them in one place and
+   so a translation never has to wait for a 380 KB file to move. */
+let ES_TEXT = {};
+{
+  ES_TEXT = readJSON("data/es.json") || {};
+  const L = ES_TEXT.listings || {}, R = ES_TEXT.rejections || {};
+  let done = 0, behind = 0;
+  for (const p of INVENTORY) {
+    const t = L[p.id];
+    if (t) {
+      if (!p.name_es && t.name) p.name_es = t.name;
+      if (t.evid) p.evid_es = t.evid;
+      if (t.note) p.note_es = t.note;
+      done++;
+    } else if (p.note) behind++;
+  }
+  let rdone = 0;
+  for (const r of REJECTED) {
+    const t = R[r.p];
+    if (t) { if (t.p) r.p_es = t.p; if (t.why) r.why_es = t.why; rdone++ }
+  }
+  console.log(`spanish: ${done} listing(s) and ${rdone} of ${REJECTED.length} rejection(s) carry hand-written Spanish; the caveat on the other ${behind} is translated sentence by sentence at build time, and scripts/check.mjs counts the ones that could not be`);
+}
+
 /* A seller's advert that our daily check found gone (404/410) stays in the
    index with its page, because the record is still useful, but the search has
    to say so and stop showing it first. The date is the day the check missed it. */
@@ -433,7 +463,7 @@ for (const d of ["home", "country", "region", "price", "type", "compare", "es", 
 }
 
 const ctx = generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK, PRICES, RISK, COORDS });
-Object.assign(ctx, { root, INVENTORY, COSTS, OWN_RULES, REJECTED, COORDS, LINK, PRICES, RISK, RETIRED });
+Object.assign(ctx, { root, INVENTORY, COSTS, OWN_RULES, REJECTED, COORDS, LINK, PRICES, RISK, RETIRED, ES_TEXT });
 generateContent(ctx);
 generateEs(ctx);
 /* Pages that carry code rather than prose, in both languages. After the
