@@ -4,9 +4,24 @@ export const esc = s => String(s == null ? "" : s)
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
   .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
+/* Letters NFD does not take apart, so the accent strip above leaves them
+   whole and [^a-z0-9] then throws them away: Durasevici became urasevici and
+   Constanta became constan-a. A letter that is dropped changes the address a
+   page is published at, so each of these says what it should be read as. */
+const FOLD = {
+  "ł": "l", "đ": "d", "ø": "o", "ß": "ss", "ı": "i",
+  "ş": "s", "ţ": "t", "ș": "s", "ț": "t", "æ": "ae",
+  "œ": "oe", "þ": "th", "ð": "d", "ħ": "h", "ſ": "s",
+};
+
 export const slug = s => String(s == null ? "" : s)
   .normalize("NFD").replace(/[̀-ͯ]/g, "")
-  .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70);
+  .toLowerCase()
+  .replace(/[łđøßışţșțæœþðħſ]/g, c => FOLD[c])
+  /* the trim comes after the cut, not before it: a name cut at 70 characters
+     can end on the dash that stood between two words, and a trailing dash in
+     an address is the kind of thing a reader notices and nobody fixes */
+  .replace(/[^a-z0-9]+/g, "-").slice(0, 70).replace(/^-+|-+$/g, "");
 
 export const money = n => "$" + Number(n).toLocaleString("en-US");
 

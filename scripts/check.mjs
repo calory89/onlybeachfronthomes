@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import { slug } from "./lib.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const file = path.join(root, "public/index.html");
@@ -357,7 +358,10 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
   const invM2 = fs.readFileSync(path.join(pub, "index.html"), "utf8").match(/const INVENTORY = (\[[\s\S]*?\]);\n/);
   if (invM2) {
     const inv2 = JSON.parse(invM2[1]);
-    const sl = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70);
+    /* the one the pages were written with, not a copy of it: a checker with
+       its own idea of what an address looks like reports pages missing that
+       are sitting right there */
+    const sl = slug;
     const noPage = inv2.filter(p => !fs.existsSync(path.join(pub, "home", sl(p.country), `${sl(p.name)}-${p.id}`, "index.html")));
     if (noPage.length) fail2.push(`${noPage.length} listing(s) have no page of their own: ${noPage.slice(0, 3).map(p => p.name).join(", ")}`);
     if (pages.length < inv2.length) fail2.push(`only ${pages.length} pages for ${inv2.length} listings`);
