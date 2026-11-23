@@ -2,6 +2,7 @@
    the FAQ, and the pages that say who we are and how we make money.
    These are the pages that get linked to. The listings get found; the writing
    is what makes someone trust the listings. */
+import { spaceHeadline, SPACE_EN } from "./space.mjs";
 import { WRITTEN } from "./i18n.mjs";
 import { esc, slug, money, OWN, TYPES, BANDS, bandOf, typeOf, countryPath, listingPath, regionPath, bandPath, SITE, BRAND } from "./lib.mjs";
 
@@ -405,7 +406,7 @@ ${row("Foreign ownership", `<span class="chip ${ra[2] === "direct" ? "ok" : ra[2
 <p><strong>Closing costs on a beachfront purchase vary by a factor of twenty.</strong> From about 1% of the price in the cheapest jurisdictions to 21% in Seychelles, where a non-citizen pays 12% sanction duty on a house but only 1.5% on a condominium unit.</p>
 <p><strong>In ${OWN_RULES.filter(r => r[2] === "structure").length} of the ${OWN_RULES.length} countries we cover, a foreigner cannot own the land at all.</strong> What changes hands is a lease or a company, and buyers routinely do not know this until a deposit is already paid.</p>
 <p><strong>Japan has no accessible private beachfront to speak of.</strong> A public coastal road or seawall runs between private plots and the water on essentially all of the reachable coast. Two listings marketed as oceanfront and beachfront both disclosed the road in their own text.</p>
-<p><strong>The word beachfront is applied by portals, not sellers.</strong> Of the properties we examined and rejected, the most common failure was a portal tag contradicted by the seller's own description.</p>
+${(() => { const h = spaceHeadline(inv); return h.most && h.least ? `<p><strong>$100,000 buys about ${h.ratio} times as much beachfront floor space in ${esc(h.most.c)} as in ${esc(h.least.c)}.</strong> About ${h.most.m2} m² against ${h.least.m2} m², at the median asking price per square metre built of the verified listings in each, among countries where at least ${h.min} listings state an area. <a href="${SPACE_EN}">The full table, by country and by coast</a>.</p>\n` : ""; })()}<p><strong>The word beachfront is applied by portals, not sellers.</strong> Of the properties we examined and rejected, the most common failure was a portal tag contradicted by the seller's own description.</p>
 <h2>Data</h2>
 <p><a href="/listings.json">Every listing as JSON</a> · <a href="/listings.csv">as CSV</a> · <a href="/buying-costs.csv">Closing costs, CSV</a> · <a href="/foreign-ownership.csv">Foreign ownership, CSV</a> · <a href="/feed.xml">RSS of new listings</a></p>
 <p>The two tables as pages: <a href="/costs/">closing costs by country</a> and <a href="/ownership/">who can own what</a>. Both print cleanly to PDF.</p>
@@ -928,6 +929,7 @@ ${Object.keys(byDate).sort().reverse().map(d => `<h2>${esc(d)}</h2>${grid(byDate
 <tr><td data-l="File"><a href="/buying-costs.csv">buying-costs.csv</a></td><td data-l="Contents">Acquisition costs for a foreign buyer, by country, with the components named</td><td data-l="Rows">${Object.keys(COSTS).length}</td></tr>
 <tr><td data-l="File"><a href="/foreign-ownership.csv">foreign-ownership.csv</a></td><td data-l="Contents">What a foreigner can hold, by country, in three categories</td><td data-l="Rows">${OWN_RULES.length}</td></tr>
 <tr><td data-l="File"><a href="/rejected.csv">rejected.csv</a></td><td data-l="Contents">Properties marketed as beachfront that failed our test, with the reason</td><td data-l="Rows">${REJECTED.length}</td></tr>
+<tr><td data-l="File"><a href="${SPACE_EN}data.csv">what-100k-buys-on-the-beach/data.csv</a></td><td data-l="Contents">Median price per m² built and the floor area $100,000 buys, by country and by coast (<a href="${SPACE_EN}">as a page</a>)</td><td data-l="Rows">${(() => { const h = spaceHeadline(inv); return h.rows + h.coasts; })()}</td></tr>
 <tr><td data-l="File"><a href="/map.json">map.json</a></td><td data-l="Contents">Coordinates and price for the map layer</td><td data-l="Rows">${inv.length}</td></tr>
 <tr><td data-l="File"><a href="/feed.xml">feed.xml</a></td><td data-l="Contents">RSS of new listings, with photographs</td><td data-l="Rows">40</td></tr>
 </tbody></table></div>

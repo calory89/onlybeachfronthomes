@@ -208,7 +208,7 @@ ${body}
 ${footer || `<footer class="ft"><div class="wrap">
 <div class="ftgrid">
 <div><h2 class="fh">${BRAND}</h2><p class="note">A marketplace for beachfront property only. Every listing quotes the seller's own words proving the sea is in front of it.</p></div>
-<div><h2 class="fh">Browse</h2><div><a href="/countries/">All countries</a></div><div><a href="/coast/">By stretch of coast</a></div><div><a href="/map/">The map</a></div><div><a href="/recently-added/">Recently added</a></div><div><a href="/budget/">What fits my budget</a></div><div><a href="/price-watch/">Price watch</a></div><div><a href="/beachfront-index/">Beachfront index</a></div><div><a href="/claim-check/">Check a listing yourself</a></div><div><a href="/price/under-100k/">Under $100,000</a></div><div><a href="/type/villas/">Villas</a></div><div><a href="/type/land/">Land</a></div><div><a href="/sitemap/">Every page</a></div></div>
+<div><h2 class="fh">Browse</h2><div><a href="/countries/">All countries</a></div><div><a href="/coast/">By stretch of coast</a></div><div><a href="/map/">The map</a></div><div><a href="/recently-added/">Recently added</a></div><div><a href="/budget/">What fits my budget</a></div><div><a href="/price-watch/">Price watch</a></div><div><a href="/beachfront-index/">Beachfront index</a></div><div><a href="/what-100k-buys-on-the-beach/">What $100,000 buys</a></div><div><a href="/claim-check/">Check a listing yourself</a></div><div><a href="/price/under-100k/">Under $100,000</a></div><div><a href="/type/villas/">Villas</a></div><div><a href="/type/land/">Land</a></div><div><a href="/sitemap/">Every page</a></div></div>
 <div><h2 class="fh">Know before you buy</h2><div><a href="/how-to-check-a-beachfront-claim/">Check a claim in ten minutes</a></div><div><a href="/glossary/">The vocabulary, 14 languages</a></div><div><a href="/questions-to-ask-an-agent/">What to ask the agent</a></div><div><a href="/costs/">Buying costs by country</a></div><div><a href="/ownership/">Who can own what</a></div><div><a href="/rock-shore-or-sand/">Rock shore or sand</a></div><div><a href="/rejected/">What we turned down</a></div><div><a href="/faq/">Questions</a></div></div>
 <div><h2 class="fh">En español</h2><div><a href="/es/" hreflang="es">El índice en español</a></div><div><a href="/de/" hreflang="de">Deutsch</a> · <a href="/fr/" hreflang="fr">Français</a></div><div><a href="/es/costes/" hreflang="es">Costes de compra por país</a></div><div><a href="/es/propiedad-extranjera/" hreflang="es">Qué puede tener un extranjero</a></div><div><a href="/es/que-es-primera-linea/" hreflang="es">Nuestro criterio</a></div></div>
 <div><h2 class="fh">About</h2><div><a href="/about/">Who runs this</a></div><div><a href="/methodology/">How we check</a></div><div><a href="/how-we-make-money/">How we make money</a></div><div><a href="/for-agencies/">For agencies</a></div><div><a href="/submit/">Submit a property</a></div><div><a href="/contact/">Contact</a></div></div>
@@ -722,7 +722,7 @@ ${(() => {
   return `<div class="stat">
 <div><div class="k">Cheapest</div><div class="v">${money(v[0])}</div></div>
 <div><div class="k">Median</div><div class="v">${money(mid)}</div><div class="s">half are below this</div></div>
-${m2.length >= 3 ? `<div><div class="k">Median per m² built</div><div class="v">${money(Math.round(m2[Math.floor((m2.length - 1) / 2)]))}</div><div class="s">across ${m2.length} with a stated size</div></div>` : ""}
+${m2.length >= 3 ? `<div><div class="k">Median per m² built</div><div class="v">${money(Math.round(m2.length % 2 ? m2[(m2.length - 1) / 2] : (m2[m2.length / 2 - 1] + m2[m2.length / 2]) / 2))}</div><div class="s">across ${m2.length} with a stated size · <a href="/what-100k-buys-on-the-beach/">what $100,000 buys</a></div></div>` : ""}
 <div><div class="k">Ready to move in</div><div class="v">${list.filter(p => !p.np).length} of ${list.length}</div><div class="s">${(() => { const d = list.filter(p => p.down).length; const n = list.filter(p => p.np).length; return [n ? `${n} off-plan or new build` : "none sold off-plan", d ? `${d} advert${d === 1 ? "" : "s"} gone on the last daily check` : ""].filter(Boolean).join(", "); })()}</div></div>
 <div><div class="k">Newest here</div><div class="v" style="font-size:15px"><a href="${listingPath(newest)}">${esc(newest.name.length > 48 ? newest.name.slice(0, 46) + "…" : newest.name)}</a></div><div class="s">added ${esc(newest.added || "")}</div></div>
 </div>`;
@@ -873,7 +873,7 @@ ${grid(list)}`}`,
 <div class="stat">
 <div><div class="k">Cheapest</div><div class="v">${money(v[0])}</div></div>
 <div><div class="k">Median</div><div class="v">${money(mid)}</div><div class="s">half are below this</div></div>
-${m2mid ? `<div><div class="k">Median per m² built</div><div class="v">${money(m2mid)}</div><div class="s">across ${m2.length} with a stated size</div></div>` : ""}
+${m2mid ? `<div><div class="k">Median per m² built</div><div class="v">${money(m2mid)}</div><div class="s">across ${m2.length} with a stated size · <a href="/what-100k-buys-on-the-beach/">what $100,000 buys</a></div></div>` : ""}
 <div><div class="k">Ready to move in</div><div class="v">${ready} of ${list.length}</div><div class="s">${[list.length - ready ? `${list.length - ready} off-plan or new build` : "none sold off-plan", down ? `${down} advert${down === 1 ? "" : "s"} gone on the last daily check` : ""].filter(Boolean).join(", ")}</div></div>
 <div><div class="k">Shore</div><div class="v">${sandN} sand</div><div class="s">${rockN ? `${rockN} rock, ` : ""}${list.length - sandN - rockN} not stated by the seller</div></div>
 </div>
@@ -898,8 +898,9 @@ ${faq.map(([q, a2]) => `<h3>${esc(q)}</h3>\n<p>${esc(a2)}</p>`).join("\n")}
       alt: [{ lang: "en", href: "/coast/" }, { lang: "es", href: "/es/costa/" }],
       body: `<h1>Beachfront property by stretch of coast</h1>
 <p class="lead">Where we hold at least three verified homes on the same coast. Countries are on <a href="/countries/">their own page</a>.</p>
-<div class="tbl"><table class="sortable"><thead><tr><th>Coast</th><th>Country</th><th>Homes</th><th>From</th></tr></thead><tbody>
-${live.sort((a, b) => b[2].length - a[2].length).map(([n, c, l]) => `<tr><td><a href="${coastPath(n)}">${esc(n)}</a></td><td>${l[0].flag} ${esc(c)}</td><td>${l.length}</td><td data-v="${Math.min(...l.map(p => p.usd))}">${money(Math.min(...l.map(p => p.usd)))}</td></tr>`).join("")}
+<p>Every column sorts. The median per m² uses the built area each seller states, and needs three listings that give one; <a href="/what-100k-buys-on-the-beach/">what $100,000 buys on each coast</a> turns it into floor space.</p>
+<div class="tbl"><table class="sortable"><thead><tr><th>Coast</th><th>Country</th><th>Homes</th><th>From</th><th>Median</th><th>Median per m²</th><th>Ready to move in</th></tr></thead><tbody>
+${live.sort((a, b) => b[2].length - a[2].length).map(([n, c, l]) => { const s2 = l.map(p => p.usd).sort((a, b) => a - b), k = s2.length, med = k % 2 ? s2[(k - 1) / 2] : Math.round((s2[k / 2 - 1] + s2[k / 2]) / 2); const a2 = l.filter(p => p.built > 0).map(p => p.usd / p.built).sort((a, b) => a - b), j = a2.length, m2 = j >= 3 ? Math.round(j % 2 ? a2[(j - 1) / 2] : (a2[j / 2 - 1] + a2[j / 2]) / 2) : 0; return `<tr><td><a href="${coastPath(n)}">${esc(n)}</a></td><td>${l[0].flag} ${esc(c)}</td><td>${l.length}</td><td data-v="${s2[0]}">${money(s2[0])}</td><td data-v="${med}">${money(med)}</td><td data-v="${m2}">${m2 ? money(m2) : "n/a"}</td><td data-v="${l.filter(p => !p.np).length}">${l.filter(p => !p.np).length} of ${l.length}</td></tr>`; }).join("")}
 </tbody></table></div>`,
       jsonld: [breadcrumbLD([["/", "Home"], ["/coast/", "Coasts"]])],
     }));
@@ -1030,7 +1031,7 @@ ${(() => {
 <div><div class="k">Listings</div><div class="v">${list.length}</div><div class="s">in ${cs.length} ${cs.length === 1 ? "country" : "countries"}</div></div>
 <div><div class="k">From</div><div class="v">${money(v[0])}</div></div>
 <div><div class="k">Median</div><div class="v">${money(med)}</div></div>
-${wb.length ? `<div><div class="k">Median per m² built</div><div class="v">${money(wb.map(p => Math.round(p.usd / p.built)).sort((a, b2) => a - b2)[Math.floor(wb.length / 2)])}</div><div class="s">across ${wb.length} that state a size</div></div>` : ""}
+${wb.length ? `<div><div class="k">Median per m² built</div><div class="v">${(() => { const w2 = wb.map(p => p.usd / p.built).sort((a, b2) => a - b2), k = w2.length; return money(Math.round(k % 2 ? w2[(k - 1) / 2] : (w2[k / 2 - 1] + w2[k / 2]) / 2)); })()}</div><div class="s">across ${wb.length} that state a size</div></div>` : ""}
 </div>`;
 })()}
 ${TYPE_CHECK[t.slug] ? `<h2>What to check before buying</h2><p>${esc(TYPE_CHECK[t.slug][0])}</p>` : ""}

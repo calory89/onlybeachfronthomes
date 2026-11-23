@@ -43,7 +43,7 @@ const NAV_ES = [
 const FOOTER_ES = `<footer class="ft"><div class="wrap">
 <div class="ftgrid">
 <div><h2 class="fh">${BRAND}</h2><p class="note">Un índice de inmuebles en primera línea de playa, y solo eso. Cada ficha cita las palabras del propio vendedor que prueban que el mar está delante.</p></div>
-<div><h2 class="fh">Buscar</h2><div><a href="/es/mapa/">Mapa de todas las fichas</a></div><div><a href="/es/paises/">Todos los países</a></div><div><a href="/es/novedades/">Novedades</a></div><div><a href="/es/presupuesto/">Qué entra en mi presupuesto</a></div><div><a href="/es/vigilancia-de-precios/">Vigilancia de precios</a></div><div><a href="/es/indice-primera-linea/">Índice de primera línea</a></div><div><a href="/es/comprobar-anuncio/">Comprobar un anuncio</a></div><div><a href="/es/tipo/villas/">Villas</a> · <a href="/es/tipo/houses/">Casas</a> · <a href="/es/tipo/apartments/">Apartamentos</a></div><div><a href="/es/mapa-del-sitio/">Todas las páginas</a></div><div><a href="/es/precio/under-100k/">Primera línea por menos de 100.000</a></div><div><a href="/es/tipo/land/">Suelo</a></div></div>
+<div><h2 class="fh">Buscar</h2><div><a href="/es/mapa/">Mapa de todas las fichas</a></div><div><a href="/es/paises/">Todos los países</a></div><div><a href="/es/novedades/">Novedades</a></div><div><a href="/es/presupuesto/">Qué entra en mi presupuesto</a></div><div><a href="/es/vigilancia-de-precios/">Vigilancia de precios</a></div><div><a href="/es/indice-primera-linea/">Índice de primera línea</a></div><div><a href="/es/que-se-compra-con-100000-dolares/">Qué se compra con 100.000 $</a></div><div><a href="/es/comprobar-anuncio/">Comprobar un anuncio</a></div><div><a href="/es/tipo/villas/">Villas</a> · <a href="/es/tipo/houses/">Casas</a> · <a href="/es/tipo/apartments/">Apartamentos</a></div><div><a href="/es/mapa-del-sitio/">Todas las páginas</a></div><div><a href="/es/precio/under-100k/">Primera línea por menos de 100.000</a></div><div><a href="/es/tipo/land/">Suelo</a></div></div>
 <div><h2 class="fh">Antes de comprar</h2><div><a href="/es/como-comprobar-primera-linea/">Compruébelo usted en diez minutos</a></div><div><a href="/es/glosario/">El vocabulario, en 14 idiomas</a></div><div><a href="/es/preguntas-al-agente/">Qué preguntar al agente</a></div><div><a href="/es/costes/">Qué cuesta comprar, por país</a></div><div><a href="/es/propiedad-extranjera/">Qué puede tener un extranjero</a></div><div><a href="/es/roca-o-arena/">Roca o arena</a></div><div><a href="/es/descartes/">Lo que descartamos</a></div><div><a href="/es/metodo/">Cómo comprobamos cada ficha</a></div></div>
 <div><h2 class="fh">En inglés</h2><div><a href="/">The index in English</a></div><div><a href="/es/datos/">Datos abiertos</a></div><div><a href="/press/">Press and data</a></div><div><a href="/submit/">Submit a property</a></div><div><a href="/contact/">Contact</a></div></div>
 </div>
@@ -358,7 +358,7 @@ ${(() => {
   return `<div class="stat">
 <div><div class="k">La más barata</div><div class="v">${usd(v[0])}</div></div>
 <div><div class="k">Mediana</div><div class="v">${usd(mid)}</div><div class="s">la mitad cuesta menos</div></div>
-${m2mid ? `<div><div class="k">Mediana por m² construido</div><div class="v">${usd(m2mid)}</div><div class="s">de ${m2.length} con superficie publicada</div></div>` : ""}
+${m2mid ? `<div><div class="k">Mediana por m² construido</div><div class="v">${usd(m2mid)}</div><div class="s">de ${m2.length} con superficie publicada · <a href="/es/que-se-compra-con-100000-dolares/">qué se compra con 100.000 $</a></div></div>` : ""}
 <div><div class="k">Listas para entrar</div><div class="v">${ready} de ${list.length}</div></div>
 </div>
 <p class="note"><strong>Localidades:</strong> ${towns.map(([t, n]) => `${esc(t)} (${n})`).join(" · ")}</p>`;
@@ -374,8 +374,10 @@ ${gridEs(list)}`,
       crumbs: [H, ["/es/costa/", "Costas"]],
       alt: [{ lang: "es", href: "/es/costa/" }, { lang: "en", href: "/coast/" }],
       body: `<h1>Primera línea de playa por costa</h1>
-<div class="tbl"><table class="sortable"><thead><tr><th>Costa</th><th>País</th><th>Casas</th><th>Desde</th></tr></thead><tbody>
-${live.sort((a, b) => b[2].length - a[2].length).map(([n, c, l]) => `<tr><td><a href="/es/costa/${slug(NOM[n] || n)}/">${esc(NOM[n] || n)}</a></td><td>${l[0].flag} ${esc(esCountry(c))}</td><td>${l.length}</td><td data-v="${l[0].usd}">${usd(l[0].usd)}</td></tr>`).join("")}
+<p class="lead">Las costas donde tenemos al menos tres casas verificadas en primera línea. Los países tienen <a href="/es/paises/">su propia página</a>.</p>
+<p>Todas las columnas se pueden ordenar. La mediana por m² usa la superficie construida que indica cada vendedor y necesita tres fichas que la den; <a href="/es/que-se-compra-con-100000-dolares/">qué se compra con 100.000 $ en cada costa</a> la convierte en metros.</p>
+<div class="tbl"><table class="sortable"><thead><tr><th>Costa</th><th>País</th><th>Casas</th><th>Desde</th><th>Mediana</th><th>Mediana por m²</th><th>Listas para entrar</th></tr></thead><tbody>
+${live.sort((a, b) => b[2].length - a[2].length).map(([n, c, l]) => { const s2 = l.map(p => p.usd).sort((a, b) => a - b), k = s2.length, med = k % 2 ? s2[(k - 1) / 2] : Math.round((s2[k / 2 - 1] + s2[k / 2]) / 2); const a2 = l.filter(p => p.built > 0).map(p => p.usd / p.built).sort((a, b) => a - b), j = a2.length, m2 = j >= 3 ? Math.round(j % 2 ? a2[(j - 1) / 2] : (a2[j / 2 - 1] + a2[j / 2]) / 2) : 0; return `<tr><td><a href="/es/costa/${slug(NOM[n] || n)}/">${esc(NOM[n] || n)}</a></td><td>${l[0].flag} ${esc(esCountry(c))}</td><td>${l.length}</td><td data-v="${s2[0]}">${usd(s2[0])}</td><td data-v="${med}">${usd(med)}</td><td data-v="${m2}">${m2 ? usd(m2) : "s/d"}</td><td data-v="${l.filter(p => !p.np).length}">${l.filter(p => !p.np).length} de ${l.length}</td></tr>`; }).join("")}
 </tbody></table></div>`,
       jsonld: [breadcrumbLD([H, ["/es/costa/", "Costas"]])],
     });
@@ -432,7 +434,7 @@ ${(() => { const v = list.map(p => p.usd).sort((a, b2) => a - b2), med = v.lengt
 <div><div class="k">Fichas</div><div class="v">${list.length}</div><div class="s">en ${new Set(list.map(p => p.country)).size} países</div></div>
 <div><div class="k">Desde</div><div class="v">${usd(v[0])}</div></div>
 <div><div class="k">Mediana</div><div class="v">${usd(med)}</div></div>
-${wb.length ? `<div><div class="k">Mediana por m² construido</div><div class="v">${usd(Math.round(wb[Math.floor(wb.length / 2)]))}</div><div class="s">de ${wb.length} con superficie publicada</div></div>` : ""}
+${wb.length ? `<div><div class="k">Mediana por m² construido</div><div class="v">${usd(Math.round(wb.length % 2 ? wb[(wb.length - 1) / 2] : (wb[wb.length / 2 - 1] + wb[wb.length / 2]) / 2))}</div><div class="s">de ${wb.length} con superficie publicada · <a href="/es/que-se-compra-con-100000-dolares/">qué se compra con 100.000 $</a></div></div>` : ""}
 </div>`; })()}
 ${SUB_CHECK[t.slug] ? `<h2>Qué comprobar antes de comprar</h2><p>${esc(SUB_CHECK[t.slug][1])}</p>` : ""}
 <h2>Por país</h2><p>${[...new Set(list.map(p => p.country))].sort((a, b2) => esCountry(a).localeCompare(esCountry(b2), "es")).map(c => { const sb = subsetsOf(ctx.byCountry(c)).find(x => x.kind === "type" && x.key === t.slug); return `<a href="${sb ? esSubPath(c, sb) : esCountryPath(c)}">${esc(esCountry(c))}</a> (${list.filter(p => p.country === c).length})`; }).join(" · ")}</p>

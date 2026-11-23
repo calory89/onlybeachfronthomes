@@ -18,10 +18,11 @@ import { generateExtraPages } from "./extra-pages.mjs";
 /* price watch, beachfront index, budget tool (EN + ES). Keep this import and
    the call below: the footer links to these pages, so dropping them refuses the build. */
 import { generateExtras2 } from "./extras2.mjs";
+import { generateSpace } from "./space.mjs";
 import { generateDeFr } from "./defr.mjs";
 import { generateRedirects } from "./redirects.mjs";
 import { seoPass, summaryPass, homePass } from "./seo-pass.mjs";
-import { listingPath, SITE, BRAND } from "./lib.mjs";
+import { listingPath, SITE, BRAND, slug } from "./lib.mjs";
 import { applyNoDash } from "./nodash.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -199,6 +200,27 @@ if (NEW_REJECTIONS.length) {
   }
   for (const r of OWN_RULES) r[3] = nodash(r[3]);
   for (const r of REJECTED) { if (r.why) r.why = nodash(r.why); if (r.price) r.price = nodash(r.price) }
+  /* A listing's displayed name loses its dash too. Its address does not move:
+     slug() turns every run of punctuation and spaces into one hyphen, so
+     "Kruce — sea-front villa" and "Kruce: sea-front villa" make the same URL,
+     and the build stops below if that ever stops being true. */
+  let renamed = 0;
+  for (const p of INVENTORY) {
+    if (typeof p.name !== "string" || !p.name.includes("—")) continue;
+    const before = slug(p.name), named = p.name.replace(/\s*—\s*/g, ": ");
+    if (slug(named) !== before) { console.error(`BUILD REFUSED: taking the dash out of listing ${p.id}'s name would move its address`); process.exit(1) }
+    p.name = named; renamed++;
+  }
+  /* The seller's words keep whatever punctuation they used; what follows the
+     closing quote mark is our own gloss, and so are the location and the
+     price note. */
+  for (const p of INVENTORY) {
+    if (typeof p.evid === "string") p.evid = p.evid.replace(/([”"»])\s+—\s+/g, "$1: ");
+    if (typeof p.loc === "string") p.loc = nodash(p.loc);
+    if (typeof p.priceNote === "string") p.priceNote = nodash(p.priceNote);
+    if (typeof p.ownNote === "string") p.ownNote = nodash(p.ownNote);
+  }
+  if (renamed) console.log(`names: ${renamed} listing name(s) shown with a colon instead of a dash, addresses unchanged`);
 }
 
 /* ── data/es.json: the Spanish side of what is ours to write ──
@@ -470,7 +492,7 @@ console.log(`head: ${n} listings · ${c} countries · from ${price}`);
    The generated tree is wiped first. A listing that comes out of the inventory
    has to stop having a page, and a stale page left behind from an earlier build
    is exactly how an index starts lying. public/img is the source and stays. */
-for (const d of ["home", "country", "region", "price", "type", "compare", "es", "admin", "countries", "costs", "ownership", "faq", "beachfront-criteria", "rejected", "press", "about", "methodology", "changelog", "for-agencies", "submit", "contact", "how-we-make-money", "map", "coverage", "reports", "coast", "glossary", "how-to-check-a-beachfront-claim", "claim-check", "questions-to-ask-an-agent", "price-per-metre-of-beach", "rock-shore-or-sand", "recently-added", "data", "sitemap", "cheapest-beachfront-by-country", "price-watch", "beachfront-index", "budget", "de", "fr", ".well-known"]) {
+for (const d of ["home", "country", "region", "price", "type", "compare", "es", "admin", "countries", "costs", "ownership", "faq", "beachfront-criteria", "rejected", "press", "about", "methodology", "changelog", "for-agencies", "submit", "contact", "how-we-make-money", "map", "coverage", "reports", "coast", "glossary", "how-to-check-a-beachfront-claim", "claim-check", "questions-to-ask-an-agent", "price-per-metre-of-beach", "rock-shore-or-sand", "recently-added", "data", "sitemap", "cheapest-beachfront-by-country", "price-watch", "beachfront-index", "what-100k-buys-on-the-beach", "budget", "de", "fr", ".well-known"]) {
   fs.rmSync(path.join(root, "public", d), { recursive: true, force: true });
 }
 
@@ -482,6 +504,7 @@ generateEs(ctx);
    Spanish section, because the Spanish ones read their menu back from it. */
 generateExtraPages(ctx);
 generateExtras2(ctx);
+generateSpace(ctx);
 generateDeFr(ctx);
 const sm = generateExtras(ctx);
 generateRedirects(ctx);
