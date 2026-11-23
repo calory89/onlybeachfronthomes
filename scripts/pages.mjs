@@ -85,8 +85,26 @@ function layout({ title, desc, canonical, body, jsonld = [], crumbs = [], image,
      so the brand suffix gives way first, and a long description is cut at a
      word, never in the middle of one. Social cards keep the full text. */
   const SUFFIX = " | " + BRAND;
-  const serpTitle = title.length > 62 && title.endsWith(SUFFIX) ? title.slice(0, -SUFFIX.length) : title;
+  /* SEO layer, applied to every page any generator writes (present and
+     future): titles fit in 60, descriptions sit between 70 and 160, every
+     indexable page carries JSON-LD (a WebPage at least) and a BreadcrumbList
+     when it has crumbs, and og:locale follows the page language. */
+  const serpTitle = (() => {
+    let t = title.length > 60 && title.endsWith(SUFFIX) ? title.slice(0, -SUFFIX.length) : title;
+    if (t.length <= 60) return t;
+    t = t.replace(/^Beachfront property for sale in /, "Beachfront homes in ").replace(/^Beachfront property /, "Beachfront ").replace(/ \(\d+ listings\)/, "").replace(/^Primera línea de playa en venta en /, "Primera línea en ").replace(/^Casas en primera línea de playa en /, "Primera línea en ").replace(/ en primera línea de playa/, " en primera línea");
+    if (t.length <= 60) return t;
+    /* a listing title ending "…: 94.975 USD en Cabo Verde" can lose the
+       country (it is in the breadcrumb, the URL and the description) */
+    t = t.replace(/(\d[\d.,]* ?(?:USD|\$|€|EUR)) en [^:,|]+$/, "$1");
+    if (t.length <= 60) return t;
+    /* Past this point a title is not cut: cutting turned distinct listings
+       into identical titles (same building, same street). Google shows the
+       first ~60 characters, so names are written with the distinctive part first. */
+    return t;
+  })();
   const serpDesc = (() => {
+    if (desc && desc.length < 70) desc = desc.replace(/\s*$/, "") + ({ es: " Primera línea verificada, con la cita del vendedor.", de: " Geprüfte erste Strandlinie, mit dem Zitat des Verkäufers.", fr: " Première ligne vérifiée, avec la citation du vendeur." }[lang] || " Verified beachfront, quoted from the seller's own listing.");
     if (!desc || desc.length <= 160) return desc;
     const head = desc.slice(0, 158), stop = head.lastIndexOf(". ");
     if (stop >= 100) return head.slice(0, stop + 1);
@@ -111,8 +129,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">\n' : '<meta name="rob
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${esc(og)}">
-<meta property="og:locale" content="${lang === "es" ? "es_ES" : "en_GB"}">
-<meta property="og:locale:alternate" content="${lang === "es" ? "en_GB" : "es_ES"}">
+${(() => { const L = { en: "en_GB", es: "es_ES", de: "de_DE", fr: "fr_FR" }; const others = alt.map(a => L[a.lang]).filter(x => x && x !== L[lang]); return `<meta property="og:locale" content="${L[lang] || "en_GB"}">` + [...new Set(others.length ? others : [lang === "es" ? "en_GB" : "es_ES"])].map(x => `\n<meta property="og:locale:alternate" content="${x}">`).join(""); })()}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
@@ -122,7 +139,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">\n' : '<meta name="rob
 <link rel="stylesheet" href="/site.css">
 ${preload ? `<link rel="preload" as="image" href="${esc(preload)}" fetchpriority="high">\n` : ""}<link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="New beachfront listings" href="/feed.xml">
-${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join("\n")}
+${(() => { const ld = jsonld.slice(); const types = ld.flatMap(j => j["@graph"] ? j["@graph"].map(g => g["@type"]) : [j["@type"]]); if (!noindex && crumbs.length > 1 && !types.includes("BreadcrumbList")) ld.push(breadcrumbLD(crumbs)); if (!noindex && types.filter(t => t !== "BreadcrumbList").length === 0) ld.push({ "@context": "https://schema.org", "@type": "WebPage", "@id": SITE + canonical + "#page", url: SITE + canonical, name: serpTitle, description: serpDesc, inLanguage: lang, isPartOf: { "@type": "WebSite", "@id": SITE + "/#site", name: BRAND, url: SITE + "/" }, primaryImageOfPage: og, dateModified: new Date().toISOString().slice(0, 10) }); return ld.map(j => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n"); })()}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -139,7 +156,7 @@ ${body}
 ${footer || `<footer class="ft"><div class="wrap">
 <div class="ftgrid">
 <div><h2 class="fh">${BRAND}</h2><p class="note">A marketplace for beachfront property only. Every listing quotes the seller's own words proving the sea is in front of it.</p></div>
-<div><h2 class="fh">Browse</h2><div><a href="/countries/">All countries</a></div><div><a href="/coast/">By stretch of coast</a></div><div><a href="/map/">The map</a></div><div><a href="/recently-added/">Recently added</a></div><div><a href="/budget/">What fits my budget</a></div><div><a href="/price-watch/">Price watch</a></div><div><a href="/beachfront-index/">Beachfront index</a></div><div><a href="/price/under-100k/">Under $100,000</a></div><div><a href="/type/villas/">Villas</a></div><div><a href="/type/land/">Land</a></div><div><a href="/sitemap/">Every page</a></div></div>
+<div><h2 class="fh">Browse</h2><div><a href="/countries/">All countries</a></div><div><a href="/coast/">By stretch of coast</a></div><div><a href="/map/">The map</a></div><div><a href="/recently-added/">Recently added</a></div><div><a href="/budget/">What fits my budget</a></div><div><a href="/price-watch/">Price watch</a></div><div><a href="/beachfront-index/">Beachfront index</a></div><div><a href="/claim-check/">Check a listing yourself</a></div><div><a href="/price/under-100k/">Under $100,000</a></div><div><a href="/type/villas/">Villas</a></div><div><a href="/type/land/">Land</a></div><div><a href="/sitemap/">Every page</a></div></div>
 <div><h2 class="fh">Know before you buy</h2><div><a href="/how-to-check-a-beachfront-claim/">Check a claim in ten minutes</a></div><div><a href="/glossary/">The vocabulary, 14 languages</a></div><div><a href="/questions-to-ask-an-agent/">What to ask the agent</a></div><div><a href="/costs/">Buying costs by country</a></div><div><a href="/ownership/">Who can own what</a></div><div><a href="/rock-shore-or-sand/">Rock shore or sand</a></div><div><a href="/rejected/">What we turned down</a></div><div><a href="/faq/">Questions</a></div></div>
 <div><h2 class="fh">En español</h2><div><a href="/es/" hreflang="es">El índice en español</a></div><div><a href="/de/" hreflang="de">Deutsch</a> · <a href="/fr/" hreflang="fr">Français</a></div><div><a href="/es/costes/" hreflang="es">Costes de compra por país</a></div><div><a href="/es/propiedad-extranjera/" hreflang="es">Qué puede tener un extranjero</a></div><div><a href="/es/que-es-primera-linea/" hreflang="es">Nuestro criterio</a></div></div>
 <div><h2 class="fh">About</h2><div><a href="/about/">Who runs this</a></div><div><a href="/methodology/">How we check</a></div><div><a href="/how-we-make-money/">How we make money</a></div><div><a href="/for-agencies/">For agencies</a></div><div><a href="/submit/">Submit a property</a></div><div><a href="/contact/">Contact</a></div></div>

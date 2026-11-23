@@ -298,6 +298,37 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
     console.log(`images: ${want.size} referenced across the pages, ${variants.length} of them small variants`);
   }
 
+  /* 8d — SEO floor for every indexable page, present and future. A page
+      without a canonical, a title, a description, exactly one h1, an og:image
+      or any structured data refuses the build; long titles, short pages and
+      pages almost nothing links to are reported as warnings. */
+  {
+    const bad = [], longT = [], thin = [], inl = new Map(), idx = [];
+    for (const f of pages) {
+      const h = fs.readFileSync(f, "utf8");
+      const rel = f.replace(pub, "").replace(/index\.html$/, "");
+      for (const m of h.matchAll(/href="(\/[^"#?]*)"/g)) inl.set(m[1], (inl.get(m[1]) || 0) + 1);
+      if (/name="robots" content="noindex/.test(h) || rel.startsWith("/admin")) continue;
+      idx.push(rel);
+      const miss = [];
+      if (!/<link rel="canonical" href="/.test(h)) miss.push("canonical");
+      if (!/<title>[^<]{10,}<\/title>/.test(h)) miss.push("title");
+      if (!/<meta name="description" content="[^"]{50,}"/.test(h)) miss.push("description");
+      if ((h.match(/<h1[\s>]/g) || []).length !== 1) miss.push("one h1");
+      if (!/property="og:image"/.test(h)) miss.push("og:image");
+      if (!/application\/ld\+json/.test(h)) miss.push("JSON-LD");
+      if (miss.length) bad.push(`${rel} (${miss.join(", ")})`);
+      const t = (h.match(/<title>([^<]*)<\/title>/) || [])[1] || "";
+      if (t.replace(/&amp;/g, "&").length > 70) longT.push(rel);
+      const main = (h.match(/<main[\s\S]*?<\/main>/) || [""])[0];
+      if (main.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length < 150) thin.push(rel);
+    }
+    if (bad.length) fail2.push(`${bad.length} indexable page(s) miss an SEO basic: ${bad.slice(0, 4).join("; ")}${bad.length > 4 ? " and more" : ""}`);
+    const weak = idx.filter(u => u !== "/" && (inl.get(u) || 0) < 2);
+    console.log(`seo: ${idx.length} indexable pages; ${longT.length} titles over 70 characters, ${thin.length} under 150 words, ${weak.length} linked from fewer than two pages`);
+    if (weak.length) console.log(`  weakly linked: ${weak.slice(0, 6).join(", ")}${weak.length > 6 ? " and more" : ""}`);
+  }
+
   /* 8c — hreflang has to be true in both directions. A page that claims a
       Spanish twin which does not exist, or whose twin does not point back,
       is worse than no hreflang at all. */

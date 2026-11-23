@@ -36,6 +36,11 @@ const T = {
     costs: (a, b) => `${a} bis ${b} % des Preises`,
     more: c => `Alles über ${c} auf Englisch: Eigentumsregeln im Detail, Küsten, Karte`,
     budget: "Was passt in mein Budget?", all: "Alle Länder",
+    ownTxt: { direct: c => `In ${c} kann ein Ausländer eine Immobilie am Strand unter denselben Bedingungen wie ein Einheimischer erwerben und wird als Eigentümer im Grundbuch eingetragen. Prüfen Sie trotzdem den Grundbuchauszug: Eigentümer, Lasten und ob ein Teil des Grundstücks zur öffentlichen Küstenzone gehört.`, conditional: c => `In ${c} kann ein Ausländer kaufen, aber es gibt Auflagen: eine Genehmigung, eine Mindestinvestition oder eine Behörde, die zustimmen muss. Planen Sie die Zeit dafür ein und lassen Sie sich von einem unabhängigen Anwalt vor Ort bestätigen, was genau für dieses Grundstück gilt.`, structure: c => `In ${c} kann ein Ausländer den Boden nicht direkt besitzen. Gekauft wird über eine Gesellschaft, eine langfristige Pacht oder eine ähnliche Konstruktion. Das kann sicher sein, aber nur mit einem unabhängigen Anwalt, der nicht vom Verkäufer bezahlt wird.` },
+    costTxt: (c, lo, hi, ex) => `Zum Kaufpreis kommen in ${c} etwa ${lo} bis ${hi} % Nebenkosten: Grunderwerbsteuer oder Stempelsteuer, Notar, Grundbuch und Anwalt. Beim günstigsten Haus hier wären das ungefähr ${ex}.`,
+    howH: "Wie wir prüfen", howTxt: "Jede Anzeige zitiert den Satz des Verkäufers, der das Haus an den Strand stellt: erste Linie, direkt am Strand, direkter Zugang. Formulierungen wie Meerblick oder in Strandnähe reichen nicht. Wir prüfen täglich, ob die Anzeige noch online ist, und markieren es, wenn sie verschwindet.",
+    faqH: "Häufige Fragen", near: "Weitere Länder in der Region",
+    faq: (c, n, lo, own, cost) => [[`Darf ein Ausländer in ${c} am Strand kaufen?`, own], [`Was kostet das günstigste Haus am Strand in ${c}?`, `${lo}. Das ist das günstigste, das wir geprüft haben, nicht unbedingt das günstigste im Land. Insgesamt führen wir ${n} Häuser in ${c}.`], [`Wie viel kommt beim Kauf in ${c} dazu?`, cost], [`Woher weiß ich, dass ein Haus wirklich am Strand liegt?`, `Wir veröffentlichen nur Anzeigen, in denen der Verkäufer selbst schreibt, dass das Haus am Strand liegt, und zitieren diesen Satz. Prüfen Sie außerdem das Satellitenbild: eine Straße oder Mauer zwischen Haus und Wasser sieht man in Sekunden.`]],
   },
   fr: {
     home: "/fr/", land: frCountryPath, num: n => n.toLocaleString("fr-FR") + " $",
@@ -55,6 +60,11 @@ const T = {
     costs: (a, b) => `${a} à ${b} % du prix`,
     more: c => `Tout sur ce pays en anglais : règles de propriété en détail, côtes, carte`,
     budget: "Que puis-je acheter avec mon budget ?", all: "Tous les pays",
+    ownTxt: { direct: c => `Dans ce pays (${c}), un étranger peut acheter en bord de mer aux mêmes conditions qu'un résident et être inscrit comme propriétaire au registre foncier. Vérifiez tout de même l'extrait du registre : propriétaire, charges, et si une partie du terrain relève du domaine public maritime.`, conditional: c => `Dans ce pays (${c}), un étranger peut acheter, mais sous conditions : une autorisation, un investissement minimum ou l'accord d'une administration. Prévoyez le délai et faites confirmer par un avocat local indépendant ce qui s'applique à ce terrain précis.`, structure: c => `Dans ce pays (${c}), un étranger ne peut pas détenir le terrain en direct. L'achat passe par une société, un bail de longue durée ou un montage équivalent. Cela peut être sûr, mais seulement avec un avocat indépendant qui n'est pas payé par le vendeur.` },
+    costTxt: (c, lo, hi, ex) => `Au prix s'ajoutent environ ${lo} à ${hi} % de frais d'achat (${c}) : droits de mutation ou de timbre, notaire, registre et avocat. Sur le bien le moins cher ici, cela ferait environ ${ex}.`,
+    howH: "Comment nous vérifions", howTxt: "Chaque annonce cite la phrase du vendeur qui place la maison sur la plage : première ligne, directement sur la plage, accès direct. « Vue mer » ou « proche de la plage » ne suffisent pas. Nous vérifions chaque jour que l'annonce est toujours en ligne et nous le signalons si elle disparaît.",
+    faqH: "Questions fréquentes", near: "Autres pays de la région",
+    faq: (c, n, lo, own, cost) => [[`Un étranger peut-il acheter en bord de mer (${c}) ?`, own], [`Combien coûte le bien en bord de mer le moins cher (${c}) ?`, `${lo}. C'est le moins cher que nous ayons vérifié, pas forcément le moins cher du pays. Nous avons ${n} biens (${c}) au total.`], [`Combien faut-il ajouter au prix (${c}) ?`, cost], [`Comment savoir qu'un bien est vraiment sur la plage ?`, `Nous ne publions que des annonces où le vendeur écrit lui-même que le bien est sur la plage, et nous citons cette phrase. Regardez aussi l'image satellite : une route ou un mur entre la maison et l'eau se voit en quelques secondes.`]],
   },
 };
 
@@ -84,6 +94,7 @@ export function generateDeFr(ctx) {
     for (const c of countries) {
       const l = inv.filter(p => p.country === c).sort((a, b) => a.usd - b.usd), co = COSTS[c], url = t.land(c), nm = name(c);
       const lo = t.num(l[0].usd), hi = t.num(l[l.length - 1].usd);
+      const faq = t.faq(nm, l.length, lo, t.ownTxt[kindOf(c)](nm), co ? t.costTxt(nm, co.lo, co.hi, t.num(Math.round(l[0].usd * co.lo / 100)) + "–" + t.num(Math.round(l[0].usd * co.hi / 100))) : (lang === "de" ? "Dazu haben wir für dieses Land noch keine geprüften Zahlen." : "Nous n'avons pas encore de chiffres vérifiés pour ce pays."));
       write(url, layout({
         lang, nav: t.nav, footer,
         title: t.ctyTitle(nm, l.length), desc: t.ctyDesc(nm, l.length, lo, hi),
@@ -91,11 +102,16 @@ export function generateDeFr(ctx) {
         body: `<h1>${l[0].flag} ${esc(t.ctyH1(nm))}</h1>
 <p class="lead">${esc(t.ctyLead(nm, l.length, lo, hi))}</p>
 <div class="stat"><div><div class="k">${t.k[0]}</div><div class="v">${l.length}</div></div><div><div class="k">${t.k[1]}</div><div class="v">${lo}</div></div><div><div class="k">${t.k[2]}</div><div class="v">${t.num(median(l.map(p => p.usd)))}</div></div>${co ? `<div><div class="k">${t.k[3]}</div><div class="v">${co.lo}–${co.hi} %</div><div class="s">${esc(t.costs(co.lo, co.hi))}</div></div>` : ""}<div><div class="k">${t.k[4]}</div><div class="v" style="font-size:1rem">${esc(t.own[kindOf(c)])}</div></div></div>
+<p>${esc(t.ownTxt[kindOf(c)](nm))}</p>
+${co ? `<p>${esc(t.costTxt(nm, co.lo, co.hi, t.num(Math.round(l[0].usd * co.lo / 100)) + "–" + t.num(Math.round(l[0].usd * co.hi / 100))))}</p>` : ""}
 <p class="note">${esc(t.note)}</p>
 <p><a href="${countryPath(c)}" hreflang="en">${esc(t.more(nm))}</a></p>
 <h2>${l.length} ${lang === "de" ? "Häuser, günstigstes zuerst" : "biens, du moins cher au plus cher"}</h2>
-${grid(l)}`,
-        jsonld: [breadcrumbLD([H, [url, nm]])],
+${grid(l)}
+<h2>${esc(t.howH)}</h2><p>${esc(t.howTxt)}</p>
+<h2>${esc(t.faqH)}</h2>${faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}
+${(() => { const ns = countries.filter(x => x !== c && (inv.find(p => p.country === x) || {}).region === l[0].region); return ns.length ? `<h2>${esc(t.near)}</h2><p>${ns.map(x => `<a href="${t.land(x)}">${esc(name(x))}</a>`).join(" · ")}</p>` : ""; })()}`,
+        jsonld: [breadcrumbLD([H, [url, nm]]), { "@context": "https://schema.org", "@type": "FAQPage", inLanguage: lang, mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
       }));
     }
   }

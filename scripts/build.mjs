@@ -18,6 +18,7 @@ import { generateExtraPages } from "./extra-pages.mjs";
    the call below: the footer links to these pages, so dropping them refuses the build. */
 import { generateExtras2 } from "./extras2.mjs";
 import { generateDeFr } from "./defr.mjs";
+import { seoPass, summaryPass } from "./seo-pass.mjs";
 import { listingPath, SITE, BRAND } from "./lib.mjs";
 import { applyNoDash } from "./nodash.mjs";
 
@@ -352,6 +353,9 @@ generateExtraPages(ctx);
 generateExtras2(ctx);
 generateDeFr(ctx);
 const sm = generateExtras(ctx);
+/* cross-links that need every page to exist first (see scripts/seo-pass.mjs) */
+console.log(`seo pass: cross-links added to ${seoPass(root)} pages`);
+console.log(`seo pass: listing summaries added to ${summaryPass(root)} short pages`);
 
 const esPages = ctx.out.filter(o => o.loc.startsWith("/es/")).length;
 const listingPages = ctx.out.filter(o => o.loc.startsWith("/home/")).length;
