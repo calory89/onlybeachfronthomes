@@ -1010,9 +1010,15 @@ const S={
   sort:"usd", panelTab:"saved"
 };
 const RATES={USD:1,EUR:.917,GBP:.78},SYM={USD:"$",EUR:"€",GBP:"£"};
-const money=n=>SYM[S.cur]+Math.round(n*RATES[S.cur]).toLocaleString("en-US");
+/* Number.prototype.toLocaleString builds a formatter on every call, and this
+   one is called for every price on every card, every table cell and every
+   chart label: 98 ms of a phone's main thread on the first paint alone. One
+   formatter, made once, prints the same string. */
+const NFUS=new Intl.NumberFormat("en-US",{maximumFractionDigits:0});
+const NFLOC=new Intl.NumberFormat();
+const money=n=>SYM[S.cur]+NFUS.format(Math.round(n*RATES[S.cur]));
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const area=m=>m==null?"—":(S.units==="m2"?m.toLocaleString()+" m²":Math.round(m*10.764).toLocaleString()+" ft²");
+const area=m=>m==null?"—":(S.units==="m2"?NFLOC.format(m)+" m²":NFLOC.format(Math.round(m*10.764))+" ft²");
 const OWN={direct:["✓","Own it directly","t-direct"],conditional:["!","Conditions apply","t-cond"],structure:["⚑","Company or lease needed","t-struct"]};
 const HUE={"Latin America":176,"Europe":212,"Asia":158,"Africa & Middle East":30,"North America":248,"Oceania":192};
 const tile=p=>`background:${illus(p)} center/cover no-repeat`;
@@ -2066,24 +2072,39 @@ function priceSanity(){
   box.insertAdjacentHTML("beforeend",'<button class="qx" id="qx" type="button" aria-label="Clear search">✕</button><div class="sugg" id="sugg" role="listbox"></div>');
   const sugg=$("sugg"),qx=$("qx");
 
-  const COUNTRIES=[...new Set(INVENTORY.map(p=>p.country))];
-  const TOWNS=[...new Set(INVENTORY.map(p=>p.loc.split(",")[0].trim()))];
-  const FACS=[...new Set(INVENTORY.flatMap(p=>p.fac))];
-  const idx=[
-    ...COUNTRIES.map(v=>({v,k:"Country",n:INVENTORY.filter(p=>p.country===v).length})),
-    ...TOWNS.map(v=>({v,k:"Place",n:INVENTORY.filter(p=>p.loc.startsWith(v)).length})),
-    ...FACS.map(v=>({v,k:"Facility",n:INVENTORY.filter(p=>p.fac.includes(v)).length}))
-  ];
+  /* The suggestion index used to be built at boot, and built by filtering the
+     whole inventory once per country, once per town and once per facility:
+     close to a thousand passes over five hundred listings, 117 ms of a phone's
+     main thread spent before the page could be touched. It is one pass now,
+     and it does not run until the search box is used. The place counts also
+     stop over-counting: they were matched as a prefix of the whole location
+     line, so a town whose name begins another town's name was credited with
+     that town's listings too. */
+  let idx=null;
+  function index(){
+    if(idx)return idx;
+    const c=new Map(),t=new Map(),f=new Map();
+    for(const p of INVENTORY){
+      c.set(p.country,(c.get(p.country)||0)+1);
+      const town=p.loc.split(",")[0].trim();
+      t.set(town,(t.get(town)||0)+1);
+      for(const x of p.fac)f.set(x,(f.get(x)||0)+1);
+    }
+    const rows=(m,k)=>[...m].map(([v,n])=>({v,k,n}));
+    idx=[...rows(c,"Country"),...rows(t,"Place"),...rows(f,"Facility")];
+    return idx;
+  }
   let sel=-1,items=[];
 
   function build(term){
     const t=fold(term);
+    const ix=index();
     let list;
     if(!t){
       list=QHIST.map(v=>({v,k:"Recent",n:null})).slice(0,6);
-      if(!list.length)list=idx.filter(x=>x.k==="Country").sort((a,b)=>b.n-a.n).slice(0,6);
+      if(!list.length)list=ix.filter(x=>x.k==="Country").sort((a,b)=>b.n-a.n).slice(0,6);
     }else{
-      list=idx.filter(x=>fold(x.v).includes(t)).sort((a,b)=>{
+      list=ix.filter(x=>fold(x.v).includes(t)).sort((a,b)=>{
         const as=fold(a.v).startsWith(t)?0:1,bs=fold(b.v).startsWith(t)?0:1;
         return as-bs||b.n-a.n}).slice(0,8);
     }

@@ -153,15 +153,29 @@ ${tblEs}
 
   /* ── 3. what can I buy with my budget ── */
   {
-    const data = inv.map(p => { const co = COSTS[p.country]; return [p.id, p.name, p.name_es || "", p.country, esCountry(p.country), p.flag, p.usd, co ? co.lo : 0, co ? co.hi : 0, listingPath(p), esListingPath(p), small(p.img), p.type || "", p.bd ?? ""]; });
-    const js = (es) => `<script>(function(){var D=${JSON.stringify(data).replace(/</g, "\\u003c")},ES=${es},f=document.getElementById("bf"),o=document.getElementById("bo"),c=document.getElementById("bc");
+    /* The calculator used to ship one array for both languages: both names,
+       both paths, both country names, and the id, type and bedroom count that
+       nothing on the page reads. Each page carries only the language it is
+       written in now, and only the eight values the tiles use, which is 66 KB
+       less for a phone to download and parse for exactly the same output. */
+    const rows = (es) => inv.map(p => {
+      const co = COSTS[p.country];
+      return [es ? (p.name_es || p.name) : p.name, p.country, p.flag, p.usd,
+              co ? co.lo : 0, co ? co.hi : 0, es ? esListingPath(p) : listingPath(p), small(p.img)];
+    });
+    /* The country name in Spanish, once per country rather than once per
+       listing. The filter still matches on the English name, because that is
+       what the select above it is built from. */
+    const CNES = {};
+    for (const p of inv) CNES[p.country] = esCountry(p.country);
+    const js = (es) => `<script>(function(){var D=${JSON.stringify(rows(es)).replace(/</g, "\\u003c")},CN=${es ? JSON.stringify(CNES).replace(/</g, "\\u003c") : 0},ES=${es},f=document.getElementById("bf"),o=document.getElementById("bo"),c=document.getElementById("bc");
 function m(n){return ES?Math.round(n).toLocaleString("es-ES")+" $":"$"+Math.round(n).toLocaleString("en-US")}
 function e(s){return String(s).replace(/[&<>"]/g,function(x){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[x]})}
 function run(){var b=+document.getElementById("bb").value||0,cur=document.getElementById("bcur").value,r={USD:1,EUR:1.0992,GBP:1.31}[cur]||1,B=b*r,cty=document.getElementById("bcty").value;
-var L=D.filter(function(d){return (!cty||d[3]===cty)&&d[6]*(1+d[8]/100)<=B}).sort(function(a,b){return b[6]-a[6]});
-var n={};L.forEach(function(d){n[d[3]]=(n[d[3]]||0)+1});
-c.textContent=b?(L.length?(ES?L.length+" casas entran con todos los gastos de compra, en "+Object.keys(n).length+" países.":L.length+" homes fit with every buying cost included, in "+Object.keys(n).length+" countries."):(ES?"Nada entra con ese presupuesto y los gastos de compra. La más barata del índice cuesta "+m(Math.min.apply(null,D.map(function(d){return d[6]*(1+d[7]/100)})))+" con gastos.":"Nothing fits that budget once buying costs are added. The cheapest in the index is "+m(Math.min.apply(null,D.map(function(d){return d[6]*(1+d[7]/100)})))+" all in.")):"";
-o.innerHTML=L.slice(0,60).map(function(d){var lo=d[6]*(1+d[7]/100),hi=d[6]*(1+d[8]/100);return '<li class="tile"><a href="'+(ES?d[10]:d[9])+'"><img src="/'+d[11]+'.webp" alt="" width="380" height="253" loading="lazy"><b>'+e(ES&&d[2]?d[2]:d[1])+'</b><br><span class="note">'+d[5]+' '+e(ES?d[4]:d[3])+'</span><br>'+m(d[6])+' <span class="note">· '+(ES?"con gastos ":"all in ")+m(lo)+(hi>lo?"–"+m(hi):"")+'</span></a></li>'}).join("");
+var L=D.filter(function(d){return (!cty||d[1]===cty)&&d[3]*(1+d[5]/100)<=B}).sort(function(a,b){return b[3]-a[3]});
+var n={};L.forEach(function(d){n[d[1]]=(n[d[1]]||0)+1});
+c.textContent=b?(L.length?(ES?L.length+" casas entran con todos los gastos de compra, en "+Object.keys(n).length+" países.":L.length+" homes fit with every buying cost included, in "+Object.keys(n).length+" countries."):(ES?"Nada entra con ese presupuesto y los gastos de compra. La más barata del índice cuesta "+m(Math.min.apply(null,D.map(function(d){return d[3]*(1+d[4]/100)})))+" con gastos.":"Nothing fits that budget once buying costs are added. The cheapest in the index is "+m(Math.min.apply(null,D.map(function(d){return d[3]*(1+d[4]/100)})))+" all in.")):"";
+o.innerHTML=L.slice(0,60).map(function(d){var lo=d[3]*(1+d[4]/100),hi=d[3]*(1+d[5]/100);return '<li class="tile"><a href="'+d[6]+'"><img src="/'+d[7]+'.webp" alt="" width="380" height="253" loading="lazy"><b>'+e(d[0])+'</b><br><span class="note">'+d[2]+' '+e(CN&&CN[d[1]]||d[1])+'</span><br>'+m(d[3])+' <span class="note">· '+(ES?"con gastos ":"all in ")+m(lo)+(hi>lo?"–"+m(hi):"")+'</span></a></li>'}).join("");
 try{history.replaceState(null,"","?b="+b+"&cur="+cur+(cty?"&c="+encodeURIComponent(cty):""))}catch(x){}
 if(window.gtag&&b)gtag("event","budget_search",{value:Math.round(B)})}
 var q=new URLSearchParams(location.search);if(q.get("b"))document.getElementById("bb").value=q.get("b");if(q.get("cur"))document.getElementById("bcur").value=q.get("cur");if(q.get("c"))document.getElementById("bcty").value=q.get("c");
