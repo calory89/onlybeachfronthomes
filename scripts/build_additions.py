@@ -363,7 +363,11 @@ def build(rows, start_id, bars):
             noun = "apartment" if "apartment" in noun else noun
         name = " ".join(x for x in [beds, noun if beds else k, front + ",", where] if x)
         name = name[0].upper() + name[1:]
-        loc = ", ".join(x for x in [town, county, r["country"]] if x)
+        # The country is deliberately not in this line. Every page that prints a
+        # location adds the country after it, so writing it here produced
+        # "Vagos, Aveiro, Portugal, Portugal" on 147 listings before anyone
+        # noticed. The build trims the old ones; new ones do not need trimming.
+        loc = ", ".join(x for x in [town, county] if x)
         note_bits = [f"Converted at {cur}/USD {rate}, the rate this index uses for November 2026."
                      if cur != "EUR" else
                      f"Converted at EUR/USD {rate}, the rate this index uses for November 2026."]

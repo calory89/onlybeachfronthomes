@@ -365,6 +365,56 @@ def boundary_hit(text, boundary):
 # A quarter of a flat is not a flat. "Unidade fracionada (Valor referente a 1/4
 # da fracao)" means the price buys a share and a fortnight a year, and published
 # beside whole homes it is the cheapest thing in the country and a lie.
+# An advert that states its own price per square metre is checkable against the
+# price the portal holds, and when the two disagree by a factor there is no
+# price to publish. "OFERTA 78 mp 1200 euro/mp" is 93,600 euro; the portal's
+# field on the same advert said 20,634. One of the two is wrong and the seller
+# is the only one who knows which.
+PER_METRE = re.compile(
+    r"(?:(€|\$|zł|лв\.?)\s*)?"
+    r"(\d[\d .,]{1,9}?)\s*"
+    r"(€|eur\b|euro\b|\$|usd\b|zł|pln\b|lei\b|ron\b|лв\.?|bgn\b)?"
+    r"\s*/\s*(?:mp\b|m2\b|m²|sqm\b|m\.?p\.?\b|кв\.?\s*м)", re.I)
+
+# Rough enough to compare two numbers that should be the same number. This is
+# not the conversion the index publishes: that one lives in
+# scripts/build_additions.py, is dated, and says where it came from.
+ROUGH_EUR = {"EUR": 1.0, "€": 1.0, "EURO": 1.0, "USD": 0.92, "$": 0.92,
+             "PLN": 0.235, "ZŁ": 0.235, "RON": 0.2, "LEI": 0.2,
+             "BGN": 0.511, "ЛВ": 0.511, "ЛВ.": 0.511, "GBP": 1.17}
+
+
+def stated_per_metre(text):
+    """What the advert says a square metre costs, and in which currency.
+
+    Returns (value, currency) or None. The currency matters: an advert that
+    says 1200 euro a square metre on a portal whose price field holds 110,000
+    lei is not agreeing with itself, and comparing the two numbers without
+    converting them says it is."""
+    m = PER_METRE.search(text or "")
+    if not m:
+        return None
+    raw = m.group(2).replace(" ", "").replace(chr(160), "")
+    # 1.200 and 1,200 are both twelve hundred here; a decimal point on a price
+    # per square metre is vanishingly rare and a thousands separator is not
+    raw = raw.replace(".", "").replace(",", "")
+    try:
+        v = float(raw)
+    except ValueError:
+        return None
+    if not (50 <= v <= 100000):
+        return None
+    cur = (m.group(3) or m.group(1) or "").strip().upper()
+    return v, cur
+
+
+def rough_eur(value, currency):
+    """The value in something close to euro, or None when the currency is not
+    one this comparison knows. Unknown means no comparison, not a free pass."""
+    rate = ROUGH_EUR.get((currency or "").strip().upper())
+    return None if rate is None else value * rate
+
+
 FRACTION = re.compile(
     r"(unidade fraci?onada|fra[cç][aã]o de 1/|\b1/\d+\s*da fra[cç]"
     r"|\b\d/\d+\s*(?:da|do)\s*(?:fra[cç][aã]o|im[óo]vel)"

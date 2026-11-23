@@ -31,7 +31,7 @@ import argparse, html, json, random, re, sys, time, urllib.parse
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from harvest_olx import (COUNTRIES, get, INLAND_WATER, SEA, NEGATED, FOR_RENT,
-                         PORTFOLIO, SALES_DESK, FRACTION, SUBJECT_CHARS, boundary_hit, clean_desc,
+                         PORTFOLIO, SALES_DESK, FRACTION, SUBJECT_CHARS, stated_per_metre, rough_eur, boundary_hit, clean_desc,
                          sentence_bounds, not_a_home_subject)
 
 PORTALS = {
@@ -283,6 +283,18 @@ def verify(P, cand, saved=None):
     fx = FRACTION.search(whole)
     if fx:
         return None, f"the price buys a share, not the home: {fx.group(0)[:30]}"
+    # The advert's own arithmetic against the portal's price field, both in
+    # roughly the same currency so that lei and euro are not read as the same
+    # number.
+    said = stated_per_metre(whole)
+    if said and cand.get("price") and cand.get("area"):
+        per, cur = said
+        theirs = rough_eur(per * float(cand["area"]), cur or P["currency"])
+        field = rough_eur(float(cand["price"]), cand.get("currency") or P["currency"])
+        if theirs and field and (theirs / field > 1.6 or field / theirs > 1.6):
+            return None, (f"the advert says {per:,.0f} {cur or P['currency']} a square "
+                          f"metre, which on {cand['area']} m2 is about {theirs:,.0f} euro, "
+                          f"and the portal's price field is about {field:,.0f}")
     # A price has to be a price. Anything under this per square metre is a
     # deposit, a monthly figure, a typo or a plot of farmland with a number
     # attached, and none of those belong next to a home.
