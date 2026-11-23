@@ -285,3 +285,26 @@ export function airportsNear(cc) {
   if (near) near.km = Math.round(near.km); if (hub) hub.km = Math.round(hub.km);
   return { near, hub: hub && near && hub.iata !== near.iata ? hub : null };
 }
+
+/* A small satellite picture centred on the listing's pin: a 3x3 block of Esri
+   World Imagery tiles (the same imagery the /map/ page uses, credited the same
+   way), cropped to the pin, with a marker. Plain <img>, lazy, no script. */
+export function satView(cc, label, credit = "Imagery © Esri, Maxar, Earthstar Geographics") {
+  if (!cc || typeof cc.lat !== "number" || typeof cc.lon !== "number") return "";
+  const z = 16, n = 2 ** z, lat = Math.max(-85, Math.min(85, cc.lat));
+  const xf = (cc.lon + 180) / 360 * n;
+  const yf = (1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * n;
+  const tx = Math.floor(xf), ty = Math.floor(yf), px = (xf - tx) * 256, py = (yf - ty) * 256;
+  const W = 360, Hh = 240, ox = W / 2 - (256 + px), oy = Hh / 2 - (256 + py);
+  let tiles = "";
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    const x = ((tx + dx) % n + n) % n, y = ty + dy;
+    tiles += `<img src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}" alt="" width="256" height="256" loading="lazy" decoding="async" style="position:absolute;left:calc(50% + ${Math.round(-(256 + px) + (dx + 1) * 256)}px);top:${Math.round(oy + (dy + 1) * 256)}px;max-width:none">`;
+  }
+  return `<figure class="satv" style="margin:12px 0"><div role="img" aria-label="${esc(label)}" style="position:relative;width:100%;max-width:${W}px;height:${Hh}px;overflow:hidden;border-radius:var(--r);background:var(--sunk2)">${tiles}<span aria-hidden="true" style="position:absolute;left:calc(50% - 9px);top:${Hh / 2 - 9}px;width:18px;height:18px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #e4572e"></span></div><figcaption class="note">${esc(credit)}</figcaption></figure>`;
+}
+
+/* Pin-to-coast distance per listing, written by scripts/coastline.py index
+   (Natural Earth 1:10m coastline, so a sanity check, not a survey). */
+const COAST_KM = (() => { try { return JSON.parse(fs.readFileSync(new URL("../data/coast_km.json", import.meta.url), "utf8")); } catch { return {}; } })();
+export const coastKm = id => (id in COAST_KM ? COAST_KM[id] : undefined);

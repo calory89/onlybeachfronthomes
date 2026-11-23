@@ -7,7 +7,7 @@ import path from "node:path";
 import {
   esc, slug, money, OWN, TYPES, BANDS, bandOf, typeOf,
   listingPath, countryPath, regionPath, bandPath, typePath,
-  SITE, BRAND, CSS, airportsNear,
+  SITE, BRAND, CSS, airportsNear ,
 } from "./lib.mjs";
 import { esCountryPath, esRegionPath, esBandPath, esTypePath, esListingPath } from "./i18n.mjs";
 
@@ -478,7 +478,8 @@ ${(() => {
 <p><a class="btn ghost" href="/map/">Open the map</a>
 <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(geoQ)}" rel="nofollow noopener" target="_blank">Satellite view of ${esc(p.loc.split(",")[0])}</a>
 ${cc ? `<a class="btn ghost" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${encodeURIComponent(geoQ)}" rel="nofollow noopener" target="_blank">Street view, where it exists</a>
-<a class="btn ghost" href="https://www.openstreetmap.org/?mlat=${cc.lat}&mlon=${cc.lon}#map=16/${cc.lat}/${cc.lon}" rel="nofollow noopener" target="_blank">OpenStreetMap</a>` : ""}</p>
+<a class="btn ghost" href="https://www.openstreetmap.org/?mlat=${cc.lat}&mlon=${cc.lon}#map=16/${cc.lat}/${cc.lon}" rel="nofollow noopener" target="_blank">OpenStreetMap</a>
+<a class="btn ghost" href="https://coastal.climatecentral.org/map/14/${cc.lon}/${cc.lat}/?theme=sea_level_rise&map_type=year&basemap=roadmap&contiguous=true&elevation_model=best_available&forecast_year=2050&pathway=ssp3rcp70&percentile=p50&refresh=true&return_level=return_level_1&rl_model=gtsr&slr_model=ipcc_2021_med" rel="nofollow noopener" target="_blank">Coastal flood risk in 2050 (Climate Central)</a>` : ""}</p>
 ${cc ? `<p class="note">The pin is at ${cc.lat.toFixed(4)}, ${cc.lon.toFixed(4)}. Where the portal only gives an area, the pin is the area and not the plot.</p>` : ""}
 
 <h2 id="next">Where to look next</h2>

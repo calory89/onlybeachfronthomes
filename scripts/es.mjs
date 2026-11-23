@@ -340,7 +340,7 @@ ${(() => {
 <p>Antes de contactar con nadie, mire la imagen de satélite. Si hay una carretera pública, un dique o una reserva de dunas entre la parcela y el agua se ve en segundos, y es lo que con más probabilidad le hará cambiar de opinión.</p>
 <p><a class="btn ghost" href="/es/mapa/">Abrir el mapa</a>
 <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coordEs(p) ? coordEs(p).lat + "," + coordEs(p).lon : p.loc + ", " + p.country)}" rel="nofollow noopener" target="_blank">Vista satélite de ${esc(p.loc.split(",")[0])}</a>
-${coordEs(p) ? `<a class="btn ghost" href="https://www.openstreetmap.org/?mlat=${coordEs(p).lat}&mlon=${coordEs(p).lon}#map=16/${coordEs(p).lat}/${coordEs(p).lon}" rel="nofollow noopener" target="_blank">OpenStreetMap</a>` : ""}</p>
+${coordEs(p) ? `<a class="btn ghost" href="https://www.openstreetmap.org/?mlat=${coordEs(p).lat}&mlon=${coordEs(p).lon}#map=16/${coordEs(p).lat}/${coordEs(p).lon}" rel="nofollow noopener" target="_blank">OpenStreetMap</a> <a class="btn ghost" href="https://coastal.climatecentral.org/map/14/${coordEs(p).lon}/${coordEs(p).lat}/?theme=sea_level_rise&map_type=year&basemap=roadmap&contiguous=true&elevation_model=best_available&forecast_year=2050&pathway=ssp3rcp70&percentile=p50&refresh=true&return_level=return_level_1&rl_model=gtsr&slr_model=ipcc_2021_med" rel="nofollow noopener" target="_blank">Riesgo de inundación costera en 2050 (Climate Central)</a>` : ""}</p>
 <div class="actionbar" aria-label="Acciones rápidas"><span class="ab-price">${usd(p.usd)}</span><a class="btn" href="${esc(p.url)}" rel="nofollow noopener" target="_blank">Ver anuncio</a><a class="btn ghost" href="/contact/?ref=${p.id}">Preguntar</a></div>
 
 <h2 id="seguir">Dónde seguir mirando</h2>

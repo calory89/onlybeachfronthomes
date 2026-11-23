@@ -18,7 +18,8 @@ the number is a sanity check and not a survey, and the threshold is set wide
 enough to say so.
 
   coastline.py check data/additions-w2.json      # one additions file
-  coastline.py index                             # every listing the site has
+  coastline.py index                             # every listing the site has;
+                                                 # also writes data/coast_km.json
 """
 import json, math, os, sys, urllib.request
 
@@ -113,10 +114,17 @@ def main():
     sys.stderr.write(f"{len(segs):,} coastline segments\n")
     rows = rows_from_index() if what == "index" else rows_from(sys.argv[2])
     far = []
+    measured = {}
     for id_, name, where, lat, lon in rows:
         d = km_to_coast(lat, lon, segs)
+        measured[str(id_)] = None if d > 1e6 else round(d, 2)
         if d > FAR_KM:
             far.append((d, id_, name, where))
+    if what == "index":
+        # read by the build: the listing page only shows the satellite picture
+        # when the pin is near the coast, so a misplaced pin is not put on show
+        with open(os.path.join(ROOT, "data", "coast_km.json"), "w") as f:
+            json.dump(measured, f, indent=0, sort_keys=True)
     print(f"{len(rows)} pins measured, {len(far)} further than {FAR_KM} km from the coast")
     for d, id_, name, where in sorted(far, reverse=True):
         d = "no coast within reach" if d > 1e6 else f"{d:7.2f} km"
