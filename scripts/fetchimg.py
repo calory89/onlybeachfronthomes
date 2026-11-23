@@ -187,7 +187,17 @@ def main():
     print(f"photos: {wrote} written, {skipped} already here, {len(failed)} refused")
     for f in failed:
         print("  refused " + f)
-    return 1 if failed else 0
+    # A refusal is not a failure of this run. The build holds a photoless
+    # addition back and names it on every build, and scripts/check.mjs refuses
+    # the build outright if a published page points at an image that is not
+    # there, so the signal already exists in two places. Exiting non-zero here
+    # only turned the workflow red on every run and buried the one case worth
+    # looking at: nothing fetched at all when something was waiting.
+    if failed and not wrote:
+        print(f"nothing could be fetched for {len(failed)} listing(s); "
+              f"the portal may have changed or the addresses may all have expired")
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
