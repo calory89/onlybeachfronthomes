@@ -399,3 +399,37 @@ export function satView(cc, label, credit = "Imagery © Esri, Maxar, Earthstar G
    (Natural Earth 1:10m coastline, so a sanity check, not a survey). */
 const COAST_KM = (() => { try { return JSON.parse(fs.readFileSync(new URL("../data/coast_km.json", import.meta.url), "utf8")); } catch { return {}; } })();
 export const coastKm = id => (id in COAST_KM ? COAST_KM[id] : undefined);
+
+/* The big photograph at the top of a listing page is the page's largest
+   paint, and it was always the full file (up to 1,200 px) even on a phone
+   that draws it 340 px wide. Every listing also has the @480 variant the
+   cards use, so the page now offers both and lets the browser pick. The
+   sizes follow the layout: the column is the full width up to 799 px and
+   at most 478 px beside the facts from 800 px up. The
+   width of the full file is read from its own WebP header, because the
+   photographs range from 525 to 1,200 px and a srcset that lies about a
+   width makes the browser pick the wrong one. Files narrower than 600 px
+   gain nothing from the small variant and keep a plain src. */
+const PUB = new URL("../public/", import.meta.url);
+const WIDTHS = new Map();
+export function webpWidth(rel) {
+  if (WIDTHS.has(rel)) return WIDTHS.get(rel);
+  let w = null;
+  try {
+    const fd = fs.openSync(new URL(rel, PUB), "r"), b = Buffer.alloc(30);
+    fs.readSync(fd, b, 0, 30, 0); fs.closeSync(fd);
+    if (b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP") {
+      const k = b.toString("ascii", 12, 16);
+      if (k === "VP8 ") w = b.readUInt16LE(26) & 0x3fff;
+      else if (k === "VP8L") w = 1 + (((b[22] & 0x3f) << 8) | b[21]);
+      else if (k === "VP8X") w = 1 + b.readUIntLE(24, 3);
+    }
+  } catch (e) { w = null; }
+  WIDTHS.set(rel, w);
+  return w;
+}
+export function heroSrcset(rel) {
+  const w = webpWidth(rel), small = String(rel).replace(/\.webp$/, "@480.webp");
+  if (!w || w < 600 || small === rel || !fs.existsSync(new URL(small, PUB))) return "";
+  return ` srcset="/${small} 480w, /${rel} ${w}w" sizes="(max-width: 599px) calc(100vw - 32px), (max-width: 799px) 100vw, 480px"`;
+}

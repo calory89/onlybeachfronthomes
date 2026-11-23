@@ -10,7 +10,7 @@ import { esListingPath, esCountryPath, esCountry } from "./i18n.mjs";
 import { NAV_ES, FOOTER_ES } from "./es.mjs";
 
 const median = v => { const s = v.slice().sort((a, b) => a - b); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : Math.round((s[n / 2 - 1] + s[n / 2]) / 2)) : null; };
-const usdEs = n => n.toLocaleString("es-ES") + " $";
+const usdEs = n => n.toLocaleString("es-ES",{useGrouping:"always"}) + " $";
 const small = img => img.replace(/\.webp$/, "@480");
 
 
@@ -169,7 +169,7 @@ ${tblEs}
     const CNES = {};
     for (const p of inv) CNES[p.country] = esCountry(p.country);
     const js = (es) => `<script>(function(){var D=${JSON.stringify(rows(es)).replace(/</g, "\\u003c")},CN=${es ? JSON.stringify(CNES).replace(/</g, "\\u003c") : 0},ES=${es},f=document.getElementById("bf"),o=document.getElementById("bo"),c=document.getElementById("bc");
-function m(n){return ES?Math.round(n).toLocaleString("es-ES")+" $":"$"+Math.round(n).toLocaleString("en-US")}
+function m(n){return ES?Math.round(n).toLocaleString("es-ES",{useGrouping:"always"})+" $":"$"+Math.round(n).toLocaleString("en-US")}
 function e(s){return String(s).replace(/[&<>"]/g,function(x){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[x]})}
 function run(){var b=+document.getElementById("bb").value||0,cur=document.getElementById("bcur").value,r={USD:1,EUR:1.0992,GBP:1.31}[cur]||1,B=b*r,cty=document.getElementById("bcty").value;
 var L=D.filter(function(d){return (!cty||d[1]===cty)&&d[3]*(1+d[5]/100)<=B}).sort(function(a,b){return b[3]-a[3]});

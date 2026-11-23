@@ -15,8 +15,8 @@ import { COASTS, coastPath, COAST_ES } from "./pages.mjs";
 const BUDGET = 100000;
 const MIN_ROW = 3, SMALL = 5, HEADLINE = 10;
 const median = v => { const s = v.slice().sort((a, b) => a - b); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
-const usdEs = n => Math.round(n).toLocaleString("es-ES") + " $";
-const intEs = n => Math.round(n).toLocaleString("es-ES");
+const usdEs = n => Math.round(n).toLocaleString("es-ES",{useGrouping:"always"}) + " $";
+const intEs = n => Math.round(n).toLocaleString("es-ES",{useGrouping:"always"});
 const hasArea = p => p.built > 0 && p.usd > 0;
 
 export const SPACE_EN = "/what-100k-buys-on-the-beach/";

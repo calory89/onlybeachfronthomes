@@ -1315,6 +1315,34 @@
   "Two-bedroom garden flat, Baria 2, Vera Playa, Spain": {
    "p": "Piso de dos dormitorios con jardín, Baria 2, Vera Playa, España",
    "why": "El vendedor sí dice primera línea de playa, y luego que el mar está “a solo unos pasos”. Con nuestra regla, unos pasos declarados mandan sobre un adjetivo, la misma regla que descartó anuncios portugueses que decían “a poucos passos”; otro piso de la misma urbanización sí está en el índice porque su vendedor dice que no hay carretera que cruzar y no habla de pasos"
+  },
+  "Five-bedroom villa on the Paseo del Mediterráneo, Mojácar, Spain": {
+   "p": "Villa de cinco dormitorios en el Paseo del Mediterráneo, Mojácar, España",
+   "why": "El vendedor escribe \"situada en primera línea de playa\" y, más abajo, que la villa está \"a pocos pasos de la arena dorada de Mojácar Playa\". Con nuestra regla, unos pasos declarados mandan sobre el adjetivo, la misma regla que descartó un piso con jardín en Vera Playa"
+  },
+  "Three-storey townhouse, Urbanización Sunshine, Mojácar, Spain": {
+   "p": "Tríplex en la Urbanización Sunshine, Mojácar, España",
+   "why": "El titular dice \"tríplex en primera línea de playa\" y el mismo anuncio dice \"a solo 50 metros de la playa\". Una distancia declarada manda sobre cualquier adjetivo de la página"
+  },
+  "Two-bedroom flat, Cantal Homes, Mojácar, Spain": {
+   "p": "Piso de dos dormitorios en Cantal Homes, Mojácar, España",
+   "why": "El vendedor llama a la urbanización \"la primera línea de playa de Mojácar\" y luego dice que \"la vivienda se encuentra a 150m de la arena de la playa\". El piso está a 150 metros de la arena, según la cifra del propio vendedor"
+  },
+  "Two-bedroom ground-floor flat, Oasis del Mar I, Mojácar, Spain": {
+   "p": "Piso de dos dormitorios en planta baja, Oasis del Mar I, Mojácar, España",
+   "why": "El titular dice \"apartamento en primera línea de playa\" y el vendedor lo explica después: \"basta con cruzar la calle para llegar a la playa y al paseo marítimo\". Una calle entre el edificio y la arena es lo mismo que una distancia. Por este anuncio el filtro lee ahora si hay una calle que cruzar"
+  },
+  "Four-bedroom duplex on the Paseo del Mediterráneo, Mojácar, Spain": {
+   "p": "Dúplex de cuatro dormitorios en el Paseo del Mediterráneo, Mojácar, España",
+   "why": "El texto dice \"situado en primera linea de playa\", pero la única foto del anuncio, hecha desde la casa, enseña su jardín, después una calle con coches aparcados, después el paseo y la playa. La propia foto del vendedor pone una calle entre el edificio y la arena"
+  },
+  "Two-bedroom flat, Residencial Los Patios, Mojácar, Spain": {
+   "p": "Piso de dos dormitorios en el Residencial Los Patios, Mojácar, España",
+   "why": "El titular dice \"apartamento de lujo en primera línea de playa\" y el vendedor dice que se llega al paseo \"sin necesidad de cruzar ninguna carretera\". Las fotos hechas desde la terraza y los dormitorios enseñan el mar por encima de los tejados de otros edificios y una ladera, que no es lo que se ve desde un piso en primera línea. No pudimos cuadrar las palabras con las fotos, así que se queda fuera hasta que un plano o un mapa diga otra cosa"
+  },
+  "Studio flat, Calle Extremadura, El Palmeral, Mojácar, Spain (two adverts)": {
+   "p": "Estudio en la calle Extremadura, El Palmeral, Mojácar, España (dos anuncios)",
+   "why": "Dos agencias anuncian un estudio de 50 metros cuadrados en segunda planta, sin ascensor, en la calle Extremadura y al mismo precio. Los dos dicen \"en primera línea de playa\" y uno añade que a la playa se llega \"en apenas unos pasos\". Si es el mismo piso, los pasos valen para los dos; si no lo es, la frase del primero habla de las vistas al mar. Ninguno pasa"
   }
  }
 }

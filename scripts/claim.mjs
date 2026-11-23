@@ -41,6 +41,7 @@ page("/claim-check/", "Check a listing",
 <div class="ok-row"><b>Positional</b><span>The seller says where the building stands: on the front row, directly on the beach, direct access to the sand. If this is wrong, the seller is wrong about a fact, and that is worth something when you ask them to repeat it in writing.</span></div>
 <div class="ok-row"><b>Atmosphere</b><span>By the sea, sea views, a seaside setting. True of half the town. We do not list on this, because it cannot be checked and it cannot be defended.</span></div>
 <div class="ok-row"><b>A stated distance</b><span>Any number with a unit near a water word: 300 metres from the beach, five minutes on foot. This beats every adjective on the page, including the word beachfront above it. The seller has already answered the question.</span></div>
+<div class="ok-row"><b>Steps or a street</b><span>"A few steps from the sand", "just cross the road to the beach". Distances without a number, read the same way. "Without crossing any road" is the opposite and does not count against a listing.</span></div>
 </div>
 
 <h2>Why the original language matters</h2>
@@ -162,6 +163,25 @@ function quote(hay, hit){
   return (from > 0 ? "..." : "") + escapeHtml(before) + "<mark>" + escapeHtml(hay.slice(hit.at, hit.at + hit.phrase.length)) + "</mark>" + escapeHtml(after) + (to < hay.length ? "..." : "");
 }
 
+/* Steps and streets, added 23 November 2026. "A few steps from the sand"
+   and "just cross the road" are distances without a number, and the index
+   rejects on them exactly as on "50 m". The best adverts say the opposite
+   ("sin cruzar carreteras", "no road to cross"), so a phrase with a
+   negation in the twenty characters before it does not count. */
+var WALK = ["steps from the beach","steps from the sea","steps from the sand","steps away","a few steps","just steps","cross the road","cross the street","across the road","across the street","unos pasos","pocos pasos","escasos pasos","a dos pasos","cruzar la calle","cruzar la carretera","al otro lado de la calle","poucos passos","dois passos","atravessar a rua","pochi passi","due passi","attraversare la strada","dall'altra parte della strada","câțiva pași","cativa pasi","câteva pași"];
+var NEG = [" sin "," no "," without "," sem "," senza "," fara "," fără "," not "];
+function findWalk(hay){
+  for (var i = 0; i < WALK.length; i++){
+    var at = hay.indexOf(WALK[i]);
+    while (at > -1){
+      var before = " " + hay.slice(Math.max(0, at - 20), at), negated = false;
+      for (var n = 0; n < NEG.length; n++) if (before.indexOf(NEG[n]) > -1) negated = true;
+      if (!negated) return { phrase: WALK[i], at: at };
+      at = hay.indexOf(WALK[i], at + 1);
+    }
+  }
+  return null;
+}
 function read(text){
   var hay = fold(text);
   if (hay.replace(/ /g, "").length < 25) {
@@ -177,6 +197,12 @@ function read(text){
     return { kind: "dist", title: "The seller states a distance, which settles it",
       hit: dist, hay: hay,
       body: "A number with a unit near a water word beats every adjective on the page. " + (pos ? "This listing also makes a positional claim (" + escapeHtml(pos.phrase) + "), and the two contradict each other. We reject on the number: it is the part a seller is willing to be specific about. " : "") + "If the number is the one you are happy with, fine. If the page also said beachfront, now you know which half to trust." };
+  }
+  var walk = findWalk(hay);
+  if (walk) {
+    return { kind: "dist", title: "The seller counts steps or a street to cross, which settles it",
+      hit: walk, hay: hay,
+      body: "Steps from the sand and a road to cross are distances without a number, and they beat every adjective on the page just as a number does. " + (pos ? "This listing also makes a positional claim (" + escapeHtml(pos.phrase) + "), and the two contradict each other. We reject on the steps or the street: it is the part that describes the walk. " : "") + "If a short walk is fine for you, fine. It is not what this index lists." };
   }
   if (pos) {
     return { kind: "pos", title: "A positional claim, which is the kind worth having",
@@ -251,6 +277,7 @@ page("/es/comprobar-anuncio/", {
 <div class="ok-row"><b>De posición</b><span>El vendedor dice dónde está el edificio: primera línea, directamente en la playa, acceso directo a la arena. Si eso es falso, el vendedor se equivoca en un hecho, y eso vale algo cuando le pide que lo repita por escrito.</span></div>
 <div class="ok-row"><b>De ambiente</b><span>Junto al mar, vistas al mar, entorno costero. Cierto para medio pueblo. No publicamos una ficha por esto, porque no se puede comprobar ni defender.</span></div>
 <div class="ok-row"><b>Una distancia dicha</b><span>Cualquier número con unidad cerca de una palabra de agua: a 300 metros de la playa, a cinco minutos andando. Esto gana a cualquier adjetivo de la página, incluida la palabra primera línea que haya encima. El vendedor ya ha contestado.</span></div>
+<div class="ok-row"><b>Pasos o una calle</b><span>"A unos pasos de la arena", "basta con cruzar la calle para llegar a la playa". Distancias sin número, que se leen igual. "Sin cruzar ninguna carretera" es lo contrario y no cuenta en contra.</span></div>
 </div>
 
 <h2>Por qué importa el idioma original</h2>
@@ -353,6 +380,25 @@ function quote(hay, hit){
   var from = Math.max(0, hit.at - 110), to = Math.min(hay.length, hit.at + hit.phrase.length + 110);
   return (from > 0 ? "..." : "") + escapeHtml(hay.slice(from, hit.at)) + "<mark>" + escapeHtml(hay.slice(hit.at, hit.at + hit.phrase.length)) + "</mark>" + escapeHtml(hay.slice(hit.at + hit.phrase.length, to)) + (to < hay.length ? "..." : "");
 }
+/* Steps and streets, added 23 November 2026. "A few steps from the sand"
+   and "just cross the road" are distances without a number, and the index
+   rejects on them exactly as on "50 m". The best adverts say the opposite
+   ("sin cruzar carreteras", "no road to cross"), so a phrase with a
+   negation in the twenty characters before it does not count. */
+var WALK = ["steps from the beach","steps from the sea","steps from the sand","steps away","a few steps","just steps","cross the road","cross the street","across the road","across the street","unos pasos","pocos pasos","escasos pasos","a dos pasos","cruzar la calle","cruzar la carretera","al otro lado de la calle","poucos passos","dois passos","atravessar a rua","pochi passi","due passi","attraversare la strada","dall'altra parte della strada","câțiva pași","cativa pasi","câteva pași"];
+var NEG = [" sin "," no "," without "," sem "," senza "," fara "," fără "," not "];
+function findWalk(hay){
+  for (var i = 0; i < WALK.length; i++){
+    var at = hay.indexOf(WALK[i]);
+    while (at > -1){
+      var before = " " + hay.slice(Math.max(0, at - 20), at), negated = false;
+      for (var n = 0; n < NEG.length; n++) if (before.indexOf(NEG[n]) > -1) negated = true;
+      if (!negated) return { phrase: WALK[i], at: at };
+      at = hay.indexOf(WALK[i], at + 1);
+    }
+  }
+  return null;
+}
 function read(text){
   var hay = fold(text);
   if (hay.replace(/ /g, "").length < 25) return { kind: "short", title: "No hay texto suficiente para leer", body: "Pegue la descripción entera, no el titular. El titular es donde suele estar la palabra fuerte; la descripción es donde suele estar la verdad." };
@@ -362,6 +408,9 @@ function read(text){
   var pos = findAny(hay, flat) || findPolishRow(hay), atm = findAny(hay, ATM);
   if (dist) return { kind: "dist", title: "El vendedor da una distancia, y eso zanja el asunto", hit: dist, hay: hay,
     body: "Un número con unidad cerca de una palabra de agua gana a cualquier adjetivo de la página. " + (pos ? "Este anuncio además hace una afirmación de posición (" + escapeHtml(pos.phrase) + "), y las dos se contradicen. Nosotros descartamos por el número: es la parte en la que el vendedor acepta ser concreto. " : "") + "Si el número le vale, perfecto. Si la página además decía primera línea, ya sabe de qué mitad fiarse." };
+  var walk = findWalk(hay);
+  if (walk) return { kind: "dist", title: "El vendedor cuenta pasos o una calle que cruzar, y eso zanja el asunto", hit: walk, hay: hay,
+    body: "Unos pasos hasta la arena y una calle que cruzar son distancias sin número, y ganan a cualquier adjetivo de la página igual que un número. " + (pos ? "Este anuncio además hace una afirmación de posición (" + escapeHtml(pos.phrase) + "), y las dos se contradicen. Nosotros descartamos por los pasos o la calle: es la parte que describe el camino. " : "") + "Si un paseo corto le vale, perfecto. No es lo que publica este índice." };
   if (pos) return { kind: "pos", title: "Afirmación de posición, que es la que vale", hit: pos, hay: hay,
     body: "El vendedor dice dónde está el edificio, no qué se siente. Tres cosas que hacer ahora: pedirle que repita esa frase por escrito, pedir el plano, y mirar la costa en vista satélite buscando una carretera, un paseo o una vía de tren paralela al agua. " + (atm ? "Fíjese en que la misma descripción también usa lenguaje más blando (" + escapeHtml(atm.phrase) + "), lo cual es normal: un anuncio suele llevar las dos cosas." : "") };
   if (atm) return { kind: "atm", title: "Solo ambiente, así que aquí no hay nada que comprobar", hit: atm, hay: hay,

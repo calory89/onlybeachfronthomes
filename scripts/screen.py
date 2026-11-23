@@ -35,7 +35,7 @@ STRONG = re.compile(
     r"|acesso direct?o [àa] praia|acesso direct?o ao mar"
     # English, Spanish, Italian
     r"|beach ?front|sea ?front|ocean ?front|on the beach|direct access to the (?:beach|sea)"
-    r"|pie de playa|primera línea|acceso directo a la playa|acceso directo al mar"
+    r"|pie de playa|primera l[íi]nea|acceso directo a la playa|acceso directo al mar"
     r"|fronte mare|sulla spiaggia|in prima fila|prima linea|direttamente sul mare"
     r"|direttamente sulla spiaggia|accesso diretto al mare|accesso diretto alla spiaggia"
     # Greek
@@ -58,6 +58,17 @@ DISTANCE = re.compile(
     r"|c[âa]țiva pași|(?:just |only |a few )steps (?:from|away)"
     r"|second line|linia a doua|segunda linha|втора линия"
     r"|walking distance|aproape de plaj|perto da praia|junto [àa] praia"
+    # A road to cross, added 23 Nov after a Mojácar advert said "basta con
+    # cruzar la calle para llegar a la playa". A street between the building
+    # and the sand is the same fact as a distance, whatever the title says.
+    # Negated forms ("sin cruzar carreteras", "no road to cross", "without
+    # crossing the road") are what the best adverts say, so the verb has to
+    # come first and nothing negating may sit right before it.
+    r"|(?<!sin )(?<!without )(?<!sem )(?<!senza )(?:basta con |solo hay que |just )?(?:cruzar|cross|atravessar|attraversare)(?:e|ing)? (?:la |the |a |una )?(?:calle|carretera|road|street|rua|estrada|strada)\b"
+    r"|across the (?:road|street) from the (?:beach|sea|sand)|al otro lado de la (?:calle|carretera)"
+    r"|dall'altra parte della strada|peste drum de plaj"
+    # "en apenas unos pasos", the one walk phrasing the Vera rule missed
+    r"|apenas unos pasos"
     # "proximity" counts only when it is proximity to the water: a flat near
     # restaurants is still allowed to be on the beach.
     r"|proximi(?:tate|dade)[^.]{0,40}?(?:plaj|praia|mare|mării|marii|mar\b|sea|beach)"

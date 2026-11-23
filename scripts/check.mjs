@@ -471,6 +471,27 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
     console.log(`walks: ${hits.length} published listing(s) give a walk to the water in their quote`);
   }
 
+  /* 8g — a road to cross: "basta con cruzar la calle para llegar a la
+     playa", "just cross the road to the beach". A street between the
+     building and the sand is a distance by another name. The best adverts
+     say the opposite ("sin cruzar carreteras", "no road to cross", "without
+     crossing the road"), so a match with a negation in the twenty characters
+     before it does not count. Added 23 November 2026 after a Mojácar advert
+     titled first line said the beach was across the street. */
+  {
+    const ROAD_OK = new Set([]);
+    const rx = /(?:cruzar|cross(?:ing)?|atravessar|attraversare)\s+(?:la |the |a |una )?(?:calle|carretera|road|street|rua|estrada|strada)\b|across the (?:road|street)|al otro lado de la (?:calle|carretera)|dall'altra parte della strada/i;
+    const neg = /\b(?:sin|no|without|sem|senza|nici|без)\b[^.]{0,20}$/i;
+    const hits = INV.filter(p => {
+      if (ROAD_OK.has(p.id)) return false;
+      const t = String(p.evid || "");
+      const m = rx.exec(t);
+      return m && !neg.test(t.slice(Math.max(0, m.index - 24), m.index));
+    });
+    if (hits.length) warn.push(`${hits.length} listing(s) whose own quote puts a road between the building and the beach: ${hits.slice(0, 6).map(p => p.id).join(", ")}`);
+    console.log(`roads: ${hits.length} published listing(s) put a road to cross between the building and the beach in their quote`);
+  }
+
   /* 9 — every listing must have its own page, or it is invisible to search */
   {
     const inv2 = INV;

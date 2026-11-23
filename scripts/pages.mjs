@@ -7,7 +7,7 @@ import path from "node:path";
 import {
   esc, slug, money, OWN, TYPES, BANDS, bandOf, typeOf,
   listingPath, countryPath, regionPath, bandPath, typePath,
-  SITE, BRAND, CSS, airportsNear , median, spreadHtml, placesHtml,
+  SITE, BRAND, CSS, airportsNear , median, spreadHtml, placesHtml, heroSrcset,
 } from "./lib.mjs";
 import { esCountryPath, esRegionPath, esBandPath, esTypePath, esListingPath } from "./i18n.mjs";
 import { countryAlts } from "./defr.mjs";
@@ -568,7 +568,7 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
 <div class="sharebar" data-share="${esc(p.name)}"><button type="button" data-act="save" data-id="${p.id}" aria-pressed="false">☆ Save</button><button type="button" data-act="share">Share</button><button type="button" data-act="copy">Copy link</button><button type="button" data-act="cmp" data-id="${p.id}" aria-pressed="false">Compare</button><a class="cmpgo" hidden href="/">Compare</a><details class="shmore"><summary>More</summary><div><a href="https://wa.me/?text=${encodeURIComponent(p.name + " " + SITE + url)}" rel="nofollow noopener" target="_blank">WhatsApp</a><!--email_off--><a href="mailto:?subject=${encodeURIComponent(p.name)}&body=${encodeURIComponent(SITE + url)}">Email</a><!--/email_off--><button type="button" data-act="print">Print</button></div></details></div>
 ${lc0 && lc0.last_live ? `<p class="lastchk">Seller's page last confirmed live on ${esc(lc0.last_live)}.</p>` : ""}
 </div>
-<div><img class="lphoto" src="/${p.img}" alt="${esc(p.type + " on the beach at " + p.loc + ", " + p.country)}" width="760" height="507" fetchpriority="high" decoding="async">
+<div><img class="lphoto" src="/${p.img}"${heroSrcset(p.img)} alt="${esc(p.type + " on the beach at " + p.loc + ", " + p.country)}" width="760" height="507" fetchpriority="high" decoding="async">
 ${(p.gal || []).length ? `<ul class="lgal" aria-label="More photos">${p.gal.map((g, i) => `<li><a href="/${g}" target="_blank" rel="noopener"><img src="/${g.replace(/\.webp$/, "@480.webp")}" alt="Photo ${i + 2} of ${p.gal.length + 1}: ${esc(p.type)} at ${esc(p.loc.split(",")[0])}" width="160" height="107" loading="lazy" decoding="async"></a></li>`).join("")}</ul>` : ""}
 <p class="note" style="margin-top:8px">Photo published by ${esc(p.src)}${p.note ? "" : "."}</p></div>
 </div>

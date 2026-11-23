@@ -223,5 +223,40 @@
   "p": "Two-bedroom garden flat, Baria 2, Vera Playa, Spain",
   "price": "EUR 349,900",
   "why": "The seller does say first line of the beach, and then that the sea is \"a solo unos pasos\", only a few steps away. A stated walk beats an adjective under our rule, the same rule that turned down Portuguese adverts saying \"a poucos passos\"; another flat in the same development is listed because its seller says no road has to be crossed and gives no walk"
+ },
+ {
+  "p": "Five-bedroom villa on the Paseo del Mediterráneo, Mojácar, Spain",
+  "price": "EUR 1,750,000",
+  "why": "The seller writes \"situada en primera línea de playa\" and, further down, that the villa is \"a pocos pasos de la arena dorada de Mojácar Playa\", a few steps from the sand. A stated walk governs over the adjective under our rule, the same rule that turned down a garden flat in Vera Playa"
+ },
+ {
+  "p": "Three-storey townhouse, Urbanización Sunshine, Mojácar, Spain",
+  "price": "EUR 435,000",
+  "why": "Titled \"tríplex en primera línea de playa\", and the same advert says \"a solo 50 metros de la playa\". A stated distance governs over every adjective on the page"
+ },
+ {
+  "p": "Two-bedroom flat, Cantal Homes, Mojácar, Spain",
+  "price": "EUR 410,000",
+  "why": "The seller calls the development \"la primera línea de playa de Mojácar\" and then says \"la vivienda se encuentra a 150m de la arena de la playa\". The flat itself is 150 metres from the sand, by the seller's own figure"
+ },
+ {
+  "p": "Two-bedroom ground-floor flat, Oasis del Mar I, Mojácar, Spain",
+  "price": "EUR 349,950",
+  "why": "Titled \"apartamento en primera línea de playa\", and the seller then explains: \"basta con cruzar la calle para llegar a la playa y al paseo marítimo\", you only have to cross the street. A street between the building and the sand is the same fact as a distance. This advert is why the screen now reads for a road to cross"
+ },
+ {
+  "p": "Four-bedroom duplex on the Paseo del Mediterráneo, Mojácar, Spain",
+  "price": "EUR 435,000",
+  "why": "The text says \"situado en primera linea de playa\", but the only photograph in the advert, taken from the house, shows its garden, then a road with parked cars, then the promenade and the beach. The seller's own picture puts a road between the building and the sand"
+ },
+ {
+  "p": "Two-bedroom flat, Residencial Los Patios, Mojácar, Spain",
+  "price": "EUR 325,000",
+  "why": "Titled \"apartamento de lujo en primera línea de playa\", and the seller says the promenade is reached \"sin necesidad de cruzar ninguna carretera\". The photographs taken from the terrace and the bedrooms show the sea beyond the roofs of other buildings and a hillside, which is not what a first-line flat looks out on. We could not reconcile the words with the pictures, so it stays out until a plan or a map says otherwise"
+ },
+ {
+  "p": "Studio flat, Calle Extremadura, El Palmeral, Mojácar, Spain (two adverts)",
+  "price": "EUR 150,000",
+  "why": "Two agencies advertise a 50 square metre studio on the second floor, without a lift, in Calle Extremadura at the same price. Both say \"en primera línea de playa\" and one adds that the beach is reached \"en apenas unos pasos\", in just a few steps. If it is the same flat, the walk applies to both; if it is not, the first advert's line also says the views are what face the sea. Neither passes"
  }
 ]

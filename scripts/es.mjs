@@ -3,14 +3,14 @@
    porque es la prueba, y todo lo demás está escrito en español. */
 import fs from "node:fs";
 import path from "node:path";
-import { esc, slug, OWN, TYPES, BANDS, bandOf, typeOf, countryPath, listingPath, regionPath, bandPath, typePath, SITE, BRAND, airportsNear, median, spreadHtml, placesHtml } from "./lib.mjs";
+import { esc, slug, OWN, TYPES, BANDS, bandOf, typeOf, countryPath, listingPath, regionPath, bandPath, typePath, SITE, BRAND, airportsNear, median, spreadHtml, placesHtml, heroSrcset } from "./lib.mjs";
 import { layout, breadcrumbLD, COASTS, coastPath, COAST_ES, ppmOf } from "./pages.mjs";
 import { countryAlts, homeAlts } from "./defr.mjs";
 import { esType } from "./es-types.mjs";
 import { subsetsOf, subStats, enSubPath, esSubPath, TYPE_ES as SUB_TYPE_ES, BAND_ES, BAND_SHORT_ES, fitTitle, TYPE_CHECK as SUB_CHECK } from "./subpages.mjs";
 import { ES, esCountry, esRegion, esCountryPath, esRegionPath, esBandPath, esTypePath, esListingPath, WRITTEN } from "./i18n.mjs";
 
-const eur = n => Number(n).toLocaleString("es-ES");
+const eur = n => Number(n).toLocaleString("es-ES",{useGrouping:"always"});
 const usd = n => eur(n) + " USD";
 /* A listing title Google can show whole: name, price and country when that
    fits in about 65 characters, then name and price, and only when the name
@@ -243,7 +243,7 @@ ${specEs(p)}
   if(!q||!window.fetch)return;
   var D=null,loading=null,shown=24,t=null,last="";
   var norm=function(s){return String(s||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase()};
-  var fmt=function(v){return Number(v).toLocaleString("es-ES")+" USD"};
+  var fmt=function(v){return Number(v).toLocaleString("es-ES",{useGrouping:"always"})+" USD"};
   var e=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
   function load(){if(D)return Promise.resolve(D);if(loading)return loading;
     n.textContent="Cargando las fichas…";
@@ -253,7 +253,7 @@ ${specEs(p)}
     return loading}
   function card(p){
     var s=[];if(p.bd===0)s.push("Estudio");else if(p.bd>0)s.push(p.bd+(p.bd===1?" dormitorio":" dormitorios"));if(p.m)s.push(p.m+" m²");
-    var ov=[];if(p.m)ov.push('<span class="ov">'+Math.round(p.u/p.m).toLocaleString("es-ES")+' USD/m²</span>');if(p.np)ov.push('<span class="ov ovw">Sobre plano u obra nueva</span>');
+    var ov=[];if(p.m)ov.push('<span class="ov">'+Math.round(p.u/p.m).toLocaleString("es-ES",{useGrouping:"always"})+' USD/m²</span>');if(p.np)ov.push('<span class="ov ovw">Sobre plano u obra nueva</span>');
     return '<article class="tile"><a href="'+e(p.h)+'" tabindex="-1" aria-hidden="true">'+(p.g?'<img src="/'+e(p.g)+'" alt="" width="380" height="253" loading="lazy" decoding="async">':"")+(ov.length?'<span class="ovs">'+ov.join("")+"</span>":"")+'</a><div class="tb"><h3 class="tn"><a href="'+e(p.h)+'">'+e(p.n)+'</a></h3><p class="tl">'+e(p.f)+" "+e(p.l)+", "+e(p.c)+'</p>'+(s.length?'<p class="ts">'+s.join(" · ")+"</p>":"")+'<p class="tp">'+fmt(p.u)+"</p></div></article>"}
   function run(push){
     var words=norm(q.value).split(/\\s+/).filter(Boolean),max=+mx.value||0,o=od.value,ready=rd.checked;
@@ -610,7 +610,7 @@ ${gridEs(list)}`,
 <a class="btn ghost" href="/contact/?ref=${p.id}">Pregúntenos por ella</a></p>
 <div class="sharebar"><button type="button" data-act="save" data-id="${p.id}" aria-pressed="false">☆ Guardar</button><button type="button" data-act="share">Compartir</button><button type="button" data-act="copy">Copiar enlace</button><button type="button" data-act="cmp" data-id="${p.id}" aria-pressed="false">Comparar</button><a class="cmpgo" hidden href="/">Comparar</a><details class="shmore"><summary>Más</summary><div><a href="https://wa.me/?text=${encodeURIComponent((p.name_es || p.name) + " https://onlybeachfronthomes.com" + url)}" rel="nofollow noopener" target="_blank">WhatsApp</a><!--email_off--><a href="mailto:?subject=${encodeURIComponent(p.name_es || p.name)}&body=${encodeURIComponent("https://onlybeachfronthomes.com" + url)}">Email</a><!--/email_off--><button type="button" data-act="print">Imprimir</button></div></details></div>
 </div>
-<div><img class="lphoto" src="/${p.img}" alt="${esc(esType(p.type))} sobre la playa en ${esc(p.loc)}, ${esc(esCountry(p.country))}" width="760" height="507" fetchpriority="high" decoding="async">
+<div><img class="lphoto" src="/${p.img}"${heroSrcset(p.img)} alt="${esc(esType(p.type))} sobre la playa en ${esc(p.loc)}, ${esc(esCountry(p.country))}" width="760" height="507" fetchpriority="high" decoding="async">
 ${(p.gal || []).length ? `<ul class="lgal" aria-label="Más fotos">${p.gal.map((g, i) => `<li><a href="/${g}" target="_blank" rel="noopener"><img src="/${g.replace(/\.webp$/, "@480.webp")}" alt="Foto ${i + 2} de ${p.gal.length + 1}: ${esc(esType(p.type))} en ${esc(p.loc.split(",")[0])}" width="160" height="107" loading="lazy" decoding="async"></a></li>`).join("")}</ul>` : ""}
 <p class="note" style="margin-top:8px">Foto publicada por ${esc(p.src)}.</p></div>
 </div>
@@ -877,7 +877,7 @@ ${qa.map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join("")}
     var c=L.markerClusterGroup({maxClusterRadius:38});
     d.forEach(function(p){
       var m=L.marker([p.y,p.x],{title:p.n});
-      m.bindPopup('<div style="min-width:190px"><img src="/'+p.g+'" alt="" style="width:100%;border-radius:8px;display:block;margin-bottom:6px" loading="lazy"><strong>'+p.f+" "+p.n.replace(/</g,"")+'</strong><br><span style="color:#777">'+p.l.replace(/</g,"")+'</span><br><strong>'+p.u.toLocaleString("es-ES")+' USD</strong><br><a href="'+p.h+'">Abrir la ficha</a></div>');
+      m.bindPopup('<div style="min-width:190px"><img src="/'+p.g+'" alt="" style="width:100%;border-radius:8px;display:block;margin-bottom:6px" loading="lazy"><strong>'+p.f+" "+p.n.replace(/</g,"")+'</strong><br><span style="color:#777">'+p.l.replace(/</g,"")+'</span><br><strong>'+p.u.toLocaleString("es-ES",{useGrouping:"always"})+' USD</strong><br><a href="'+p.h+'">Abrir la ficha</a></div>');
       c.addLayer(m);
     });
     map.addLayer(c);
@@ -892,6 +892,7 @@ ${qa.map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join("")}
     const AC = [
       ["Español", "a pie de playa", "Al pie de la playa. Más fuerte que primera línea, porque habla del límite y no de la posición."],
       ["Español", "pie en la arena", "Raro y sin ambigüedad."],
+      ["Español", "sin cruzar carreteras", "Sin cruzar ninguna carretera. Lo mejor que un anuncio español puede añadir a primera línea, porque responde a la pregunta que el adjetivo deja abierta."],
       ["Inglés", "absolute beachfront", "La parcela llega a la arena."],
       ["Inglés", "oceanfront", "En costa rocosa es la palabra correcta y la aceptamos: el agua es el límite."],
       ["Portugués", "pé na areia", "Pie en la arena. Los anuncios brasileños que la usan la cumplen."],
@@ -914,6 +915,8 @@ ${qa.map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join("")}
       ["Español", "vistas al mar", "Una vista no es un frente. Es el descarte más frecuente que hacemos."],
       ["Español", "primera línea", "Sola, muchas veces se refiere a la promoción y no a la vivienda. Pregunte a cuál."],
       ["Español", "segunda línea", "El vendedor le está diciendo que no es primera línea. Créale."],
+      ["Español", "basta con cruzar la calle", "Entonces hay una calle entre la puerta y la arena, diga lo que diga el titular. Lo vimos bajo un titular de primera línea en Mojácar."],
+      ["Español", "a solo unos pasos", "Unos pasos son una distancia, y una distancia declarada manda."],
       ["Inglés", "beach access", "Acceso desde dónde. Toda casa del pueblo tiene acceso a la playa."],
       ["Inglés", "steps from the beach", "Pasos contados por el vendedor, nunca por usted."],
       ["Portugués", "a poucos passos da praia", "A pocos pasos de la playa."],
