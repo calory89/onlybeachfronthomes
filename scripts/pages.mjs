@@ -10,6 +10,7 @@ import {
   SITE, BRAND, CSS, airportsNear ,
 } from "./lib.mjs";
 import { esCountryPath, esRegionPath, esBandPath, esTypePath, esListingPath } from "./i18n.mjs";
+import { countryAlts } from "./defr.mjs";
 
 /* ─────────── page shell ─────────── */
 /* exported at the bottom of the file for the Spanish generator */
@@ -120,7 +121,7 @@ ${footer || `<footer class="ft"><div class="wrap">
 <div><h2 class="fh">${BRAND}</h2><p class="note">A marketplace for beachfront property only. Every listing quotes the seller's own words proving the sea is in front of it.</p></div>
 <div><h2 class="fh">Browse</h2><div><a href="/countries/">All countries</a></div><div><a href="/coast/">By stretch of coast</a></div><div><a href="/map/">The map</a></div><div><a href="/recently-added/">Recently added</a></div><div><a href="/budget/">What fits my budget</a></div><div><a href="/price-watch/">Price watch</a></div><div><a href="/beachfront-index/">Beachfront index</a></div><div><a href="/price/under-100k/">Under $100,000</a></div><div><a href="/type/villas/">Villas</a></div><div><a href="/type/land/">Land</a></div><div><a href="/sitemap/">Every page</a></div></div>
 <div><h2 class="fh">Know before you buy</h2><div><a href="/how-to-check-a-beachfront-claim/">Check a claim in ten minutes</a></div><div><a href="/glossary/">The vocabulary, 14 languages</a></div><div><a href="/questions-to-ask-an-agent/">What to ask the agent</a></div><div><a href="/costs/">Buying costs by country</a></div><div><a href="/ownership/">Who can own what</a></div><div><a href="/rock-shore-or-sand/">Rock shore or sand</a></div><div><a href="/rejected/">What we turned down</a></div><div><a href="/faq/">Questions</a></div></div>
-<div><h2 class="fh">En español</h2><div><a href="/es/" hreflang="es">El índice en español</a></div><div><a href="/es/costes/" hreflang="es">Costes de compra por país</a></div><div><a href="/es/propiedad-extranjera/" hreflang="es">Qué puede tener un extranjero</a></div><div><a href="/es/que-es-primera-linea/" hreflang="es">Nuestro criterio</a></div></div>
+<div><h2 class="fh">En español</h2><div><a href="/es/" hreflang="es">El índice en español</a></div><div><a href="/de/" hreflang="de">Deutsch</a> · <a href="/fr/" hreflang="fr">Français</a></div><div><a href="/es/costes/" hreflang="es">Costes de compra por país</a></div><div><a href="/es/propiedad-extranjera/" hreflang="es">Qué puede tener un extranjero</a></div><div><a href="/es/que-es-primera-linea/" hreflang="es">Nuestro criterio</a></div></div>
 <div><h2 class="fh">About</h2><div><a href="/about/">Who runs this</a></div><div><a href="/methodology/">How we check</a></div><div><a href="/how-we-make-money/">How we make money</a></div><div><a href="/for-agencies/">For agencies</a></div><div><a href="/submit/">Submit a property</a></div><div><a href="/contact/">Contact</a></div></div>
 </div>
 ${STAMP ? `<p class="note" style="margin-top:22px">${STAMP}</p>` : ""}
@@ -614,7 +615,7 @@ ${countryFaq.qs.map(([q, a]) => `<details><summary>${esc(q)}</summary><div><p>${
       title: `Beachfront property for sale in ${c} (${list.length} listings) | ${BRAND}`,
       desc: `${list.length} beachfront ${list.length === 1 ? "property" : "properties"} in ${c}, ${money(lo)} to ${money(hi)}. What a foreigner can own, what closing costs are, and the seller's own proof the sea is in front.`,
       canonical: url, crumbs, image: "/" + heroP.img, body,
-      alt: [{ lang: "en", href: url }, { lang: "es", href: esCountryPath(c) }],
+      alt: countryAlts(c),
       jsonld: [breadcrumbLD(crumbs), countryFaq.ld, {
         "@context": "https://schema.org", "@type": "ItemList", name: `Beachfront property in ${c}`,
         numberOfItems: list.length,

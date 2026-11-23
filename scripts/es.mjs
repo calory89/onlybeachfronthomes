@@ -3,6 +3,7 @@
    porque es la prueba, y todo lo demás está escrito en español. */
 import { esc, slug, OWN, TYPES, BANDS, bandOf, typeOf, countryPath, listingPath, regionPath, bandPath, typePath, SITE, BRAND, airportsNear } from "./lib.mjs";
 import { layout, breadcrumbLD, COASTS, coastPath, COAST_ES } from "./pages.mjs";
+import { countryAlts, homeAlts } from "./defr.mjs";
 import { ES, esCountry, esRegion, esCountryPath, esRegionPath, esBandPath, esTypePath, esListingPath, WRITTEN } from "./i18n.mjs";
 
 const eur = n => Number(n).toLocaleString("es-ES");
@@ -76,7 +77,7 @@ ${p.down ? `<p><span class="chip">Anuncio del vendedor no encontrado desde el ${
   page("/es/", {
     title: `Casas en primera línea de playa en venta: ${inv.length} fichas en ${countries.length} países`,
     desc: `Un índice de inmuebles en primera línea de playa y solo eso. ${inv.length} fichas en ${countries.length} países desde ${usd(cheapest)}, cada una con la frase del vendedor que prueba que el mar está delante.`,
-    crumbs: [], alt: [{ lang: "en", href: "/" }, { lang: "es", href: "/es/" }, { lang: "x-default", href: "/" }],
+    crumbs: [], alt: homeAlts,
     body: `<h1>Primera línea de playa, y solo eso</h1>
 <p class="lead">${inv.length} inmuebles en ${countries.length} países, desde ${usd(cheapest)}. De cada uno publicamos la frase del propio vendedor que dice que el inmueble está sobre la playa, qué puede tener legalmente un extranjero y cuánto cuesta cerrar la compra. Lo que no publicamos es nada que esté "a cinco minutos de la playa".</p>
 <p><a class="btn" href="/es/paises/">Ver los ${countries.length} países</a> <a class="btn ghost" href="/es/mapa/">Abrir el mapa</a> <a class="btn ghost" href="/">Use the full search in English</a></p>
@@ -134,7 +135,7 @@ ${regions.map(r => {
       title: `Casas en primera línea de playa en ${esCountry(c)}: ${list.length} en venta`,
       desc: `${list.length} ${list.length === 1 ? "inmueble" : "inmuebles"} en primera línea en ${esCountry(c)}, de ${usd(lo)} a ${usd(hi)}. Qué puede tener un extranjero, qué cuesta cerrar y la prueba del propio vendedor.`,
       crumbs: [H, [esRegionPath(region), esRegion(region)], [url, esCountry(c)]],
-      alt: [{ lang: "en", href: countryPath(c) }, { lang: "es", href: url }],
+      alt: countryAlts(c),
       image: "/" + list[0].img,
       body: `<h1>Primera línea de playa en ${esc(esCountry(c))}</h1>
 <p class="lead">${flag} ${list.length} ${list.length === 1 ? "inmueble" : "inmuebles"} sobre la orilla en ${esc(esCountry(c))}, de ${usd(lo)} a ${usd(hi)}. De cada uno citamos las palabras del vendedor que prueban que el mar está delante.</p>

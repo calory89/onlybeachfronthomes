@@ -17,6 +17,7 @@ import { generateExtraPages } from "./extra-pages.mjs";
 /* price watch, beachfront index, budget tool (EN + ES). Keep this import and
    the call below: the footer links to these pages, so dropping them refuses the build. */
 import { generateExtras2 } from "./extras2.mjs";
+import { generateDeFr } from "./defr.mjs";
 import { listingPath, SITE, BRAND } from "./lib.mjs";
 import { applyNoDash } from "./nodash.mjs";
 
@@ -233,6 +234,8 @@ let app = tmpl.replace("/*__DATA__*/", () => dataOut);
     app = app.replace(canon, canon +
       '\n<link rel="alternate" hreflang="en" href="https://onlybeachfronthomes.com/">' +
       '\n<link rel="alternate" hreflang="es" href="https://onlybeachfronthomes.com/es/">' +
+      '\n<link rel="alternate" hreflang="de" href="https://onlybeachfronthomes.com/de/">' +
+      '\n<link rel="alternate" hreflang="fr" href="https://onlybeachfronthomes.com/fr/">' +
       '\n<link rel="alternate" hreflang="x-default" href="https://onlybeachfronthomes.com/">');
   }
   const mapBtn = (app.match(/<a class="btno sm" href="\/map\/" style="text-decoration:none">[\s\S]*?Map<\/a>/) || [null])[0];
@@ -335,7 +338,7 @@ console.log(`head: ${n} listings · ${c} countries · from ${price}`);
    The generated tree is wiped first. A listing that comes out of the inventory
    has to stop having a page, and a stale page left behind from an earlier build
    is exactly how an index starts lying. public/img is the source and stays. */
-for (const d of ["home", "country", "region", "price", "type", "compare", "es", "admin", "countries", "costs", "ownership", "faq", "beachfront-criteria", "rejected", "press", "about", "methodology", "changelog", "for-agencies", "submit", "contact", "how-we-make-money", "map", "coverage", "reports", "glossary", "how-to-check-a-beachfront-claim", "claim-check", "questions-to-ask-an-agent", "price-per-metre-of-beach", "rock-shore-or-sand", "recently-added", "data", "sitemap", "cheapest-beachfront-by-country", "price-watch", "beachfront-index", "budget", ".well-known"]) {
+for (const d of ["home", "country", "region", "price", "type", "compare", "es", "admin", "countries", "costs", "ownership", "faq", "beachfront-criteria", "rejected", "press", "about", "methodology", "changelog", "for-agencies", "submit", "contact", "how-we-make-money", "map", "coverage", "reports", "glossary", "how-to-check-a-beachfront-claim", "claim-check", "questions-to-ask-an-agent", "price-per-metre-of-beach", "rock-shore-or-sand", "recently-added", "data", "sitemap", "cheapest-beachfront-by-country", "price-watch", "beachfront-index", "budget", "de", "fr", ".well-known"]) {
   fs.rmSync(path.join(root, "public", d), { recursive: true, force: true });
 }
 
@@ -347,6 +350,7 @@ generateEs(ctx);
    Spanish section, because the Spanish ones read their menu back from it. */
 generateExtraPages(ctx);
 generateExtras2(ctx);
+generateDeFr(ctx);
 const sm = generateExtras(ctx);
 
 const esPages = ctx.out.filter(o => o.loc.startsWith("/es/")).length;
