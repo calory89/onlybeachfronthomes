@@ -1,0 +1,675 @@
+{
+ "note": "Spanish text for the pages under /es/. Written here rather than in the big data files so one small file holds every translation of ours and can be read on its own. The seller's own sentence is never translated away: it stays in its language and our translation is labelled as ours.",
+ "listings": {
+  "451": {
+   "name": "Apartamento en primera línea, Strada D17, Navodari",
+   "evid": "“Building Stefan Noble Beach - 2 cam in prima linie pe plaja.” Traducción nuestra de las palabras del vendedor: “Edificio Stefan Noble Beach, dos habitaciones en primera línea, en la playa.”"
+  },
+  "452": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Strada D16, Navodari",
+   "evid": "“Apartament 2 camere Mamaia Nord Prima Linie la Mare.” Traducción nuestra de las palabras del vendedor: “Apartamento de dos habitaciones, Mamaia Nord, primera línea al mar.”"
+  },
+  "453": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Alezzi Resort, Navodari",
+   "evid": "“Apartament cu 2 camere de vanzare in Mamaia Nord, in Alezzi Resort, un complex in prima linie la MARE, cu piscina, sala de fitness si spa Proprietatea se vinde mobilata si utilata complet, conform fotografiilor.” Traducción nuestra de las palabras del vendedor: “Apartamento de dos habitaciones en venta en Mamaia Nord, en Alezzi Resort, un complejo en primera línea frente al MAR, con piscina, gimnasio y spa. El inmueble se vende amueblado y equipado por completo, tal como en las fotografías.”"
+  },
+  "454": {
+   "name": "Ático de 2 dormitorios en primera línea, Promenada, Navodari",
+   "evid": "“Îți dorești un penthouse cu vedere spectaculoasă frontală la mare ? Imaginează-ți momentele de relaxare privind apusurile îmbietoare și răsăritul soarelui din mare !! Penthousul din prima linie la mare , face conexiunea de zi la cele mai cool plaje , cat și viața de noapte la cele mai hot locuri din Mamaia Nord .” Traducción nuestra de las palabras del vendedor: “¿Quiere un ático con una vista frontal espectacular al mar? Imagine los momentos de calma viendo las puestas de sol y el amanecer saliendo del mar. El ático en primera línea al mar conecta el día con las mejores playas y la noche con los sitios más animados de Mamaia Nord.”"
+  },
+  "455": {
+   "name": "Estudio en primera línea, Bulevardul Mamaia Nord, Navodari",
+   "evid": "“Studio Modern cu Vedere la Mare | Etaj 7/8 | Prima Linie – Zona Prom.” Traducción nuestra de las palabras del vendedor: “Estudio moderno con vistas al mar, planta 7 de 8, primera línea, zona del paseo.”"
+  },
+  "456": {
+   "name": "Casa de 1 dormitorio en la playa, Aleea Salamina, Navodari",
+   "evid": "“Vă propunem spre vânzare un apartament deosebit, situat în cadrul complexului rezidențial Casa del Mar din Mamaia, un ansamblu amplasat direct pe plajă, care oferă un cadru privilegiat pentru relaxare.” Traducción nuestra de las palabras del vendedor: “Le proponemos en venta un apartamento singular, situado en el complejo residencial Casa del Mar de Mamaia, un conjunto emplazado directamente en la playa, que ofrece un marco privilegiado para el descanso.”"
+  },
+  "457": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Strada D5, Navodari",
+   "evid": "“COMISION 0% PENTRU CUMPĂRĂTOR Vedere panoramică spre mare și piscină, confortul unui resort premium și o oportunitate excelentă de investiție! Vă propunem spre vânzare un apartament deosebit, situat în complexul Alezzi Beach Resort, în Mamaia Nord, chiar pe prima linie de la mare, în zona blocurilor cu restaurante.” Traducción nuestra de las palabras del vendedor: “Comisión del 0% para el comprador. Vista panorámica al mar y a la piscina, la comodidad de un resort premium y una excelente oportunidad de inversión. Le proponemos en venta un apartamento singular, situado en el complejo Alezzi Beach Resort, en Mamaia Nord, justo en la primera línea desde el mar, en la zona de los bloques con restaurantes.”"
+  },
+  "458": {
+   "name": "Apartamento en primera línea, Strada D5, Navodari",
+   "evid": "“2 Apartamente | Prima Linie la Mare | Resort Tomis Villa Mamaia Nord.” Traducción nuestra de las palabras del vendedor: “Dos apartamentos, primera línea al mar, resort Tomis Villa, Mamaia Nord.”"
+  },
+  "459": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Bulevardul Mamaia Nord, Navodari",
+   "evid": "“Apartament 2 camere, Mamaia Nord, prima linie la mare.” Traducción nuestra de las palabras del vendedor: “Apartamento de dos habitaciones, Mamaia Nord, primera línea al mar.”"
+  },
+  "460": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Strada D5, Navodari (47 m²)",
+   "evid": "“APARTAMENT 2 CAMERE DE VÂNZARE | ALEZZI BEACH RESORT – MAMAIA NORD Confort, eleganță și relaxare la câțiva pași de mare! Onix Home vă propune spre vânzare un apartament de 2 camere, situat în unul dintre cele mai apreciate resorturi de pe litoral – Alezzi Beach Resort, Mamaia Nord, chiar în prima linie la mare.” Traducción nuestra de las palabras del vendedor: “Apartamento de dos habitaciones en venta, Alezzi Beach Resort, Mamaia Nord. Comodidad, elegancia y descanso a unos pasos del mar. Onix Home le propone en venta un apartamento de dos habitaciones, situado en uno de los resorts más apreciados del litoral, Alezzi Beach Resort, Mamaia Nord, justo en primera línea al mar.”"
+  },
+  "461": {
+   "name": "Estudio en primera línea, Navodari",
+   "evid": "“Studio 34 mp, vedere la mare – Tomis Villa Promenada, prima linie Se oferă spre vânzare studio situat în Mamaia Nord, în complexul Tomis Villa Promenada, în prima linie la mare, în imediata apropiere a Plajei Azimuth.” Traducción nuestra de las palabras del vendedor: “Estudio de 34 m² con vistas al mar, Tomis Villa Promenada, primera línea. Se ofrece en venta un estudio situado en Mamaia Nord, en el complejo Tomis Villa Promenada, en primera línea al mar, pegado a la playa Azimuth.”"
+  },
+  "462": {
+   "name": "Apartamento en primera línea, Varna",
+   "evid": "“Апартамент на първа линия с гледка море!.” Traducción nuestra de las palabras del vendedor: “Apartamento en primera línea con vistas al mar.”"
+  },
+  "463": {
+   "name": "Apartamento de 2 dormitorios en primera línea, Ravda",
+   "evid": "“Продава – тристаен апартамент на първа линия в комплекс Оазис, Равда.” Traducción nuestra de las palabras del vendedor: “Se vende apartamento de tres habitaciones en primera línea en el complejo Oazis, Ravda.”"
+  },
+  "464": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Pomorie",
+   "evid": "“м на първа линия в Стария град на Поморие.” Traducción nuestra de las palabras del vendedor: “metros cuadrados en primera línea en el casco antiguo de Pomorie.”"
+  },
+  "465": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Pomorie (61 m²)",
+   "evid": "“Продава се двустаен апартамент от 61 квадратни метра на първа линия море в комплекс Blue Bay Palace в Поморие.” Traducción nuestra de las palabras del vendedor: “Se vende un apartamento de dos habitaciones de 61 metros cuadrados en primera línea de mar, en el complejo Blue Bay Palace de Pomorie.”"
+  },
+  "466": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Pomorie (53 m²)",
+   "evid": "“2 стаен апартамент в Поморие - на първа линия море!.” Traducción nuestra de las palabras del vendedor: “Apartamento de dos habitaciones en Pomorie, en primera línea de mar.”"
+  },
+  "467": {
+   "name": "Apartamento de 2 dormitorios en primera línea, Pomorie",
+   "evid": "“3-стаен апартамент 132м² на първа линия в Поморие + Паркомясто.” Traducción nuestra de las palabras del vendedor: “Apartamento de tres habitaciones de 132 m² en primera línea en Pomorie, con plaza de aparcamiento.”"
+  },
+  "468": {
+   "name": "Apartamento en primera línea, Pomorie",
+   "evid": "“Многостаен апартамент на първа линия в гр. Поморие!.” Traducción nuestra de las palabras del vendedor: “Apartamento de varias habitaciones en primera línea en la ciudad de Pomorie.”"
+  },
+  "469": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Balchik",
+   "evid": "“Комплексът се намира на първа линия на морския бряг, в непосредствена близост до яхтеното пристанище и кея, на една от най-предпочитаните локации в Балчик.” Traducción nuestra de las palabras del vendedor: “El complejo se encuentra en la primera línea de la orilla del mar, pegado al puerto deportivo y al muelle, en una de las ubicaciones más buscadas de Balchik.”"
+  },
+  "470": {
+   "name": "Apartamento de 2 dormitorios en primera línea, Марина Сити, Balchik",
+   "evid": "“Тристаен Апартамент на Първа линия в Балчик – Комплекс „Марина Сити“.” Traducción nuestra de las palabras del vendedor: “Apartamento de tres habitaciones en primera línea en Balchik, complejo Marina City.”"
+  },
+  "471": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Balchik (157 m²)",
+   "evid": "“Продавам двустаен апартамент с прекрасна фронтална панорама, на първа линия море, в гр. Балчик.” Traducción nuestra de las palabras del vendedor: “Vendo apartamento de dos habitaciones con una magnífica panorámica frontal, en primera línea de mar, en la ciudad de Balchik.”"
+  },
+  "472": {
+   "name": "Casa en la playa, Balchik",
+   "evid": "“Забележителен имот в тоскански стил на брега на морето! Спираща дъха.” Traducción nuestra de las palabras del vendedor: “Inmueble notable de estilo toscano en la orilla del mar. Impresionante.”"
+  },
+  "473": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Primorsko",
+   "evid": "“СТРОИТЕЛСТВО: Апартаментът е разположен на втори етаж в тухлена жилищна сграда, която е на първа линия море.” Traducción nuestra de las palabras del vendedor: “Construcción: el apartamento está en la segunda planta de un edificio residencial de ladrillo que se encuentra en primera línea de mar.”"
+  },
+  "474": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Sveti Vlas",
+   "evid": "“Двустаен апартамент в Свети Влас на първа линия.” Traducción nuestra de las palabras del vendedor: “Apartamento de dos habitaciones en Sveti Vlas en primera línea.”"
+  },
+  "475": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Sveti Vlas (62 m²)",
+   "evid": "“Двустаен апартамент на първа линия гр. Свети Влас.” Traducción nuestra de las palabras del vendedor: “Apartamento de dos habitaciones en primera línea, ciudad de Sveti Vlas.”"
+  },
+  "476": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Етъра 2, Sveti Vlas",
+   "evid": "“Просторен двустаен апартамент в комплекс „ Етъра 2 “, Първа линия, Морска гледка.” Traducción nuestra de las palabras del vendedor: “Amplio apartamento de dos habitaciones en el complejo Etara 2, primera línea, vistas al mar.”"
+  },
+  "477": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Райска градина, Sveti Vlas",
+   "evid": "“Двустаен апартамент в к-с „Райска градина“, Първа линия.” Traducción nuestra de las palabras del vendedor: “Apartamento de dos habitaciones en el complejo Rayska Gradina, primera línea.”"
+  },
+  "478": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Sveti Vlas (77 m²)",
+   "evid": "“Предлагаме луксозен двустаен апартамент на първа линия в гр. Свети влас.” Traducción nuestra de las palabras del vendedor: “Ofrecemos un apartamento de lujo de dos habitaciones en primera línea en la ciudad de Sveti Vlas.”"
+  },
+  "479": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Райска градина, Sveti Vlas (60 m²)",
+   "evid": "“Двустаен апартамент в к-с „Райска градина“, Първа линия.” Traducción nuestra de las palabras del vendedor: “Apartamento de dos habitaciones en el complejo Rayska Gradina, primera línea.”"
+  },
+  "480": {
+   "name": "Apartamento de 2 dormitorios en primera línea, Obzor",
+   "evid": "“Тристаен апартамент на първа линия в гр.Обзор.” Traducción nuestra de las palabras del vendedor: “Apartamento de tres habitaciones en primera línea en la ciudad de Obzor.”"
+  },
+  "481": {
+   "name": "Apartamento de 2 dormitorios en primera línea, Obzor (83 m²)",
+   "evid": "“Тристаен апартамент на първа линия в гр.Обзор с пряк достъп до плажа.” Traducción nuestra de las palabras del vendedor: “Apartamento de tres habitaciones en primera línea en la ciudad de Obzor, con acceso directo a la playa.”"
+  },
+  "482": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Obzor",
+   "evid": "“Просторен двустаен апартмент с размери на тристаен на първа линия в гр.Обзор.” Traducción nuestra de las palabras del vendedor: “Amplio apartamento de dos habitaciones con las medidas de uno de tres, en primera línea en la ciudad de Obzor.”"
+  },
+  "483": {
+   "name": "Estudio en primera línea, Obzor",
+   "evid": "“Едностаен апартамент с морска гледка на първа линия в гр.Обзор.” Traducción nuestra de las palabras del vendedor: “Apartamento de una habitación con vistas al mar en primera línea en la ciudad de Obzor.”"
+  },
+  "484": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Obzor (69 m²)",
+   "evid": "“Предлагаме за продажба добре поддържан двустаен апартамент с площ 68,90 м², разположен на 4-ти етаж в Obzor Beach Resort, на първа линия до плажа.” Traducción nuestra de las palabras del vendedor: “Ofrecemos en venta un apartamento de dos habitaciones bien conservado, de 68,90 m², situado en la cuarta planta de Obzor Beach Resort, en primera línea junto a la playa.”"
+  },
+  "485": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Obzor (60 m²)",
+   "evid": "“Двустаен апартамент на първа линия с гледка към града на изгодна цена.” Traducción nuestra de las palabras del vendedor: “Apartamento de dos habitaciones en primera línea con vistas a la ciudad, a buen precio.”"
+  },
+  "486": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Obzor (95 m²)",
+   "evid": "“Продава се напълно обзаведен двустаен апартамент на първа линия в YOO Bulgaria, гр. Обзор.” Traducción nuestra de las palabras del vendedor: “Se vende un apartamento de dos habitaciones completamente amueblado en primera línea en YOO Bulgaria, ciudad de Obzor.”"
+  },
+  "487": {
+   "name": "Apartamento de 2 dormitorios en primera línea, Obzor (110 m²)",
+   "evid": "“Тристаен апартамент на първа линия в гр.Обзор.” Traducción nuestra de las palabras del vendedor: “Apartamento de tres habitaciones en primera línea en la ciudad de Obzor.”"
+  },
+  "488": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Obzor (66 m²)",
+   "evid": "“Двустаен апартамент на първа линия с морска панорама в гр.Обзор.” Traducción nuestra de las palabras del vendedor: “Apartamento de dos habitaciones en primera línea con panorámica del mar en la ciudad de Obzor.”"
+  },
+  "489": {
+   "name": "Dúplex en primera línea, Obzor",
+   "evid": "“Проджаба на мезонет на първа линия в гр.Обзор.” Traducción nuestra de las palabras del vendedor: “Venta de un dúplex en primera línea en la ciudad de Obzor.”"
+  },
+  "490": {
+   "name": "Estudio en primera línea, Obzor (64 m²)",
+   "evid": "“Просторен едностаен апартамент на първа линия с морска панорама в гр.Обзор.” Traducción nuestra de las palabras del vendedor: “Amplio apartamento de una habitación en primera línea con panorámica del mar en la ciudad de Obzor.”"
+  },
+  "491": {
+   "name": "Apartamento de 2 dormitorios en primera línea, Obzor (126 m²)",
+   "evid": "“Тристаен апартамент на първа линия в гр.Обзор с морска гледка.” Traducción nuestra de las palabras del vendedor: “Apartamento de tres habitaciones en primera línea en la ciudad de Obzor con vistas al mar.”"
+  },
+  "492": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Obzor (100 m²)",
+   "evid": "“Двустаен апартамент с директна морска гледка с просторна тераса на първа линия.” Traducción nuestra de las palabras del vendedor: “Apartamento de dos habitaciones con vistas directas al mar y una amplia terraza en primera línea.”"
+  },
+  "493": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Obzor (81 m²)",
+   "evid": "“Двустаен апартамент в на първа линия в гр.Обзор.” Traducción nuestra de las palabras del vendedor: “Apartamento de dos habitaciones en primera línea en la ciudad de Obzor.”"
+  },
+  "494": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Obzor (91 m²)",
+   "evid": "“Двустаен апартамент със собствен двор в комплекс на първа линия в Обзор.” Traducción nuestra de las palabras del vendedor: “Apartamento de dos habitaciones con patio propio en un complejo en primera línea en Obzor.”"
+  },
+  "495": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Byala",
+   "evid": "“Двустаен апартамент в к-с Silver Beach-град Бяла! Първа линия море!.” Traducción nuestra de las palabras del vendedor: “Apartamento de dos habitaciones en el complejo Silver Beach, ciudad de Byala. ¡Primera línea de mar!”"
+  },
+  "496": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Byala (199 m²)",
+   "evid": "“Двустаен апартамент,веранда,първа линия море, Бяла ТЕ.” Traducción nuestra de las palabras del vendedor: “Apartamento de dos habitaciones con galería, primera línea de mar, Byala.”"
+  },
+  "497": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Byala (65 m²)",
+   "evid": "“ЕРА Варна Тренд предлага за продажба двустаен, обзаведен, южен апартамент с големи стаи и морска панорама, в к-с Бяла Виста, на първа линия от морето.” Traducción nuestra de las palabras del vendedor: “ERA Varna Trend ofrece en venta un apartamento de dos habitaciones, amueblado, orientado al sur, con habitaciones grandes y panorámica del mar, en el complejo Byala Vista, en primera línea desde el mar.”"
+  },
+  "498": {
+   "name": "Estudio en primera línea, Nesebar",
+   "evid": "“Обзаведено студио от собственик Несебър - първа линия , до Стария град.” Traducción nuestra de las palabras del vendedor: “Estudio amueblado, de su propietario, Nesebar, primera línea, junto al casco antiguo.”"
+  },
+  "499": {
+   "name": "Apartamento en primera línea, Nesebar",
+   "evid": "“Предлагаме за продажба апартамент на първа линия в курорта Елените.” Traducción nuestra de las palabras del vendedor: “Ofrecemos en venta un apartamento en primera línea en el complejo turístico de Elenite.”"
+  },
+  "500": {
+   "name": "Apartamento de 2 dormitorios en primera línea, Рич 1, Nesebar",
+   "evid": "“Стилен тристаен апартамент в к-с „Рич 1“, Първа линия.” Traducción nuestra de las palabras del vendedor: “Apartamento de tres habitaciones con estilo en el complejo Rich 1, primera línea.”"
+  },
+  "501": {
+   "name": "Apartamento en primera línea, Nesebar (195 m²)",
+   "evid": "“Отлична цена на първа линия с гледка море, басейн, паркомясто, до Дюни.” Traducción nuestra de las palabras del vendedor: “Excelente precio en primera línea con vistas al mar, piscina, plaza de aparcamiento, junto a Dyuni.”"
+  },
+  "502": {
+   "name": "Dúplex en primera línea, Sozopol",
+   "evid": "“Предлагаме ви уникален, просторен апартамент на две нива, разположен на първа линия море в Созопол.” Traducción nuestra de las palabras del vendedor: “Le ofrecemos un apartamento único y amplio, de dos niveles, situado en primera línea de mar en Sozopol.”"
+  },
+  "503": {
+   "name": "Estudio en primera línea, Sozopol",
+   "evid": "“Предлага се за продажба обзаведено студио в затворен комплекс на първа линия в Созопол.” Traducción nuestra de las palabras del vendedor: “Se ofrece en venta un estudio amueblado en un complejo cerrado en primera línea en Sozopol.”"
+  },
+  "504": {
+   "name": "Apartamento de 1 dormitorio en primera línea, Sozopol",
+   "evid": "“2-стаен на първа линия море_Laguna Beach.” Traducción nuestra de las palabras del vendedor: “Dos habitaciones en primera línea de mar, Laguna Beach.”"
+  },
+  "505": {
+   "name": "Apartamento de 3 dormitorios en primera línea, Sozopol",
+   "evid": "“Созопол_първа линия море.” Traducción nuestra de las palabras del vendedor: “Sozopol, primera línea de mar.”"
+  },
+  "506": {
+   "name": "Ático en primera línea, Rua Senhor dos Aflitos, Esmoriz",
+   "evid": "“Penthouse na Primeira linha da Praia Esmoriz.” Traducción nuestra de las palabras del vendedor: “Ático en la primera línea de la playa de Esmoriz.”"
+  },
+  "507": {
+   "name": "Casa de 3 dormitorios frente al mar, Avenida Marginal, Cascais e Estoril",
+   "evid": "“O Condomínio The Frame, composto por apenas quatro moradias de luxo, localizado numa posição privilegiada em frente à praia, no centro do Estoril.” Traducción nuestra de las palabras del vendedor: “El condominio The Frame, compuesto por solo cuatro viviendas de lujo, situado en una posición privilegiada frente a la playa, en el centro de Estoril.”"
+  },
+  "508": {
+   "name": "Apartamento de 2 dormitorios frente al mar, Rua do Senhor do Socorro - Monserrate, Areosa",
+   "evid": "“T2 - FRENTE MAR - MIRAMAR LIGHT LIVING.” Traducción nuestra de las palabras del vendedor: “T2, frente al mar, Miramar Light Living.”"
+  },
+  "509": {
+   "name": "Villa en primera línea, Vila Praia de Âncora",
+   "evid": "“Moradia na 1ª linha do mar para venda, Vila Praia de Âncora, Caminha.” Traducción nuestra de las palabras del vendedor: “Vivienda en la primera línea del mar en venta, Vila Praia de Âncora, Caminha.”"
+  },
+  "510": {
+   "name": "Dúplex de 4 dormitorios en primera línea, Rua Simplicio dos Passos Gouveia, São Martinho",
+   "evid": "“Apartamento T4 duplex exclusivo, localizado na primeira linha do mar, no Edifício Monumental Madeira, em São Martinho, Funchal.” Traducción nuestra de las palabras del vendedor: “Apartamento T4 dúplex exclusivo, situado en la primera línea del mar, en el Edificio Monumental Madeira, en São Martinho, Funchal.”"
+  },
+  "511": {
+   "name": "Casa de 7 dormitorios en primera línea, Rua Lazareto, Funchal (Santa Maria Maior)",
+   "evid": "“MORADIA T7 NA PRIMEIRA LINHA DE MAR - LAZARETO -.” Traducción nuestra de las palabras del vendedor: “Vivienda T7 en la primera línea del mar, Lazareto.”"
+  },
+  "512": {
+   "name": "Apartamento de 2 dormitorios en primera línea, Rua da Pranchinha, Ponta Delgada (São Pedro)",
+   "evid": "“UMA PROPRIEDADE RARA SOBRE O ATLÂNTICO Ponta Delgada · São Miguel · Açores Em localização privilegiada e em primeira linha de mar , apresenta-se este extraordinário apartamento de aproximadamente 148 m² , concebido para quem procura uma relação verdadeiramente privilegiada com o Oceano.” Traducción nuestra de las palabras del vendedor: “Un inmueble poco común sobre el Atlántico. Ponta Delgada, São Miguel, Azores. En una ubicación privilegiada y en primera línea de mar, se presenta este apartamento extraordinario de unos 148 m², concebido para quien busca una relación verdaderamente privilegiada con el océano.”"
+  },
+  "513": {
+   "name": "Apartamento de 2 dormitorios en la orilla, Rua do Pico das Canas, Rosto do Cão (São Roque)",
+   "evid": "“Apartamento T2 em bom estado de conservação, localizado em frente à Praia das Milícias, em São Roque.” Traducción nuestra de las palabras del vendedor: “Apartamento T2 en buen estado de conservación, situado frente a la Praia das Milícias, en São Roque.”"
+  }
+ },
+ "tenure": {
+  "Not stated on the listing, confirm with the agent": "El anuncio no lo dice, confírmelo con el agente",
+  "Freehold": "Pleno dominio",
+  "Freehold, confirm the title with the notary": "Pleno dominio, confirme el título con el notario",
+  "Freehold, confirm the title and any perpetual usufruct with the notary": "Pleno dominio, confirme el título y cualquier usufructo perpetuo con el notario",
+  "Titled property (propiedad horizontal for a condo), confirm the title at the Public Registry": "Propiedad titulada (propiedad horizontal si es condominio), confirme el título en el Registro Público",
+  "Freehold (piena proprietà)": "Pleno dominio (piena proprietà)",
+  "Freehold (Turkish tapu)": "Pleno dominio (tapu turco)",
+  "Freehold condominium, Foreign Quota or Thai Quota": "Condominio en pleno dominio, cuota extranjera o cuota tailandesa",
+  "Freehold; the advert says intera proprieta, confirm the title with the notary": "Pleno dominio; el anuncio dice intera proprietà, confirme el título con el notario",
+  "Not stated on listing": "El anuncio no lo dice",
+  "Not stated on the listing": "El anuncio no lo dice",
+  "Freehold, held in personal name": "Pleno dominio, a nombre de una persona física",
+  "Freehold (drept de proprietate)": "Pleno dominio (drept de proprietate)",
+  "Freehold (título de propiedad)": "Pleno dominio (título de propiedad)",
+  "Freehold (propriedade plena)": "Pleno dominio (propriedade plena)",
+  "Freehold (titled)": "Pleno dominio (titulado)",
+  "Freehold (titled property)": "Pleno dominio (propiedad titulada)",
+  "Freehold (fee-simple condominium)": "Pleno dominio (condominio en fee simple)",
+  "Freehold sale (venda definitiva)": "Venta en pleno dominio (venda definitiva)",
+  "Fully registered ownership with green contract and land share": "Propiedad plenamente registrada, con contrato verde y cuota de suelo",
+  "Titled fee simple": "Pleno dominio titulado",
+  "Titled property": "Propiedad titulada",
+  "Fee simple": "Pleno dominio",
+  "Freehold condominium unit": "Unidad de condominio en pleno dominio",
+  "Freehold in a gated condominium": "Pleno dominio en un condominio cerrado",
+  "Freehold, per the listing": "Pleno dominio, según el anuncio",
+  "Freehold, clean title": "Pleno dominio, título limpio",
+  "Freehold, clean title, no mortgage": "Pleno dominio, título limpio y sin hipoteca",
+  "Freehold, titled lot, clean title with updated tax declaration": "Pleno dominio, parcela titulada, título limpio y declaración fiscal al día",
+  "Leasehold, remaining term not stated": "Derecho de arrendamiento, el anuncio no dice el plazo que queda",
+  "Freehold, fully furnished and equipped": "Pleno dominio, completamente amueblado y equipado",
+  "Freehold condominium, Foreign Quota available": "Condominio en pleno dominio, con cuota extranjera disponible",
+  "Freehold condominium, Foreign Quota or Thai Quota available": "Condominio en pleno dominio, con cuota extranjera o cuota tailandesa disponible",
+  "Freehold, listing states “Clear Deed”": "Pleno dominio; el anuncio dice “Clear Deed”, escritura limpia",
+  "Freehold, “Green Contract” available to foreign nationals": "Pleno dominio, con “Green Contract” disponible para extranjeros",
+  "Freehold; listing status “For Sale”": "Pleno dominio; estado del anuncio “For Sale”"
+ },
+ "fac": {
+  "balcony": "Balcón",
+  "beachfront": "Primera línea de playa",
+  "beach front": "Primera línea de playa",
+  "furnished": "Amueblado",
+  "fully furnished": "Completamente amueblado",
+  "fully furnished and move-in ready": "Completamente amueblado y listo para entrar",
+  "sold furnished": "Se vende amueblado",
+  "unfurnished": "Sin amueblar",
+  "furnished: fully furnished": "Mobiliario: completamente amueblado",
+  "swimming pool": "Piscina",
+  "pool": "Piscina",
+  "private pool": "Piscina privada",
+  "private swimming pool": "Piscina privada",
+  "outdoor pool": "Piscina exterior",
+  "communal pool": "Piscina comunitaria",
+  "pool: communal": "Piscina: comunitaria",
+  "pool: private": "Piscina: privada",
+  "swimming pool - private": "Piscina privada",
+  "lift": "Ascensor",
+  "elevator": "Ascensor",
+  "parking": "Aparcamiento",
+  "private parking": "Aparcamiento privado",
+  "parking: parking space": "Aparcamiento: plaza",
+  "parking - 1 covered": "Aparcamiento: 1 plaza cubierta",
+  "3 parking spaces": "Tres plazas de aparcamiento",
+  "garage": "Garaje",
+  "sea-view terrace": "Terraza con vistas al mar",
+  "terrace": "Terraza",
+  "private terrace": "Terraza privada",
+  "air conditioning": "Aire acondicionado",
+  "air conditioner": "Aire acondicionado",
+  "hot air conditioning": "Aire acondicionado con bomba de calor",
+  "cold air conditioning": "Aire acondicionado solo frío",
+  "sea views": "Vistas al mar",
+  "sea view": "Vistas al mar",
+  "seaview": "Vistas al mar",
+  "waterview": "Vistas al agua",
+  "waterfront": "A pie de agua",
+  "beachside": "Junto a la playa",
+  "close to sea": "Cerca del mar",
+  "private beach access": "Acceso privado a la playa",
+  "direct access to the beach": "Acceso directo a la playa",
+  "direct access to the sea/lake": "Acceso directo al mar o al lago",
+  "first line to the beach": "Primera línea de playa",
+  "front line beach complex": "Complejo en primera línea de playa",
+  "fireplace": "Chimenea",
+  "garden": "Jardín",
+  "private garden": "Jardín privado",
+  "communal garden": "Jardín comunitario",
+  "gym": "Gimnasio",
+  "jacuzzi": "Jacuzzi",
+  "hammam": "Hamam",
+  "bbq": "Barbacoa",
+  "bbq/grill": "Barbacoa",
+  "washing machine": "Lavadora",
+  "dishwasher": "Lavavajillas",
+  "fridge": "Nevera",
+  "oven": "Horno",
+  "hob": "Placa de cocina",
+  "television": "Televisión",
+  "internet": "Internet",
+  "generator": "Generador",
+  "fully fitted kitchen": "Cocina totalmente equipada",
+  "built-in kitchen": "Cocina integrada",
+  "built-in wardrobe": "Armarios empotrados",
+  "built in closets": "Armarios empotrados",
+  "ensuite bathroom": "Baño en suite",
+  "en suite bathrooms": "Baños en suite",
+  "underfloor heating": "Suelo radiante",
+  "smart home automation": "Domótica",
+  "outdoor dining area": "Comedor exterior",
+  "guest house": "Casa de invitados",
+  "tennis court": "Pista de tenis",
+  "24-hour security": "Seguridad 24 horas",
+  "24 hour response": "Respuesta 24 horas",
+  "alarm system": "Alarma",
+  "controlled access": "Acceso controlado",
+  "gated community: yes": "Urbanización cerrada: sí",
+  "auto cleaning equipment": "Equipo de limpieza automática",
+  "close to schools": "Cerca de colegios",
+  "close to shops": "Cerca de tiendas",
+  "close to golf": "Cerca de campos de golf",
+  "shops": "Tiendas",
+  "bars / rests": "Bares y restaurantes",
+  "easy access to main roads": "Buen acceso a carreteras principales",
+  "urbanisation": "Urbanización",
+  "luxury": "De lujo",
+  "resale": "Segunda mano",
+  "condition: new": "Estado: nuevo",
+  "excellent": "Excelente",
+  "yes": "Sí",
+  "south": "Orientación sur"
+ },
+ "rejections": {
+  "Shirahama oceanfront house, Minamiboso, Japan": {
+   "p": "Casa frente al océano en Shirahama, Minamiboso, Japón",
+   "why": "El propio texto del vendedor admite que por delante pasa una carretera costera pública"
+  },
+  "Minami-Chikura beachfront plot, Japan": {
+   "p": "Parcela en primera línea en Minami-Chikura, Japón",
+   "why": "La carretera costera separa la parcela de la arena"
+  },
+  "Melville, Port Shepstone, South Africa": {
+   "p": "Melville, Port Shepstone, Sudáfrica",
+   "why": "“a leisurely stroll across a feeder road to the beach”: un paseo tranquilo cruzando una vía de servicio hasta la playa"
+  },
+  "Kommetjie, Western Cape, South Africa": {
+   "p": "Kommetjie, Cabo Occidental, Sudáfrica",
+   "why": "El titular del propio vendedor dice “almost on the beach”, casi en la playa"
+  },
+  "Villa Flora, Tofinho, Mozambique": {
+   "p": "Villa Flora, Tofinho, Mozambique",
+   "why": "“just a pleasant 2-minute walk away”: a dos minutos a pie"
+  },
+  "Zanzibar beach townhouse, Zaneda": {
+   "p": "Adosado de playa en Zanzíbar, Zaneda",
+   "why": "Todas las imágenes publicadas son renders, no existe ninguna fotografía"
+  },
+  "One&Only Belle Mare private home, Mauritius": {
+   "p": "Casa privada One&Only Belle Mare, Mauricio",
+   "why": "Se vende con renders; la única foto real es del resort, no de la villa"
+  },
+  "Residences at Melia, Eden Island, Seychelles": {
+   "p": "Residences at Melia, Eden Island, Seychelles",
+   "why": "Apartamentos de puerto deportivo; a las playas se llega “through regular scheduled boat rides”, en barco y con horario"
+  },
+  "Sacarat Beachfront 3, Koh Samui, Thailand": {
+   "p": "Sacarat Beachfront 3, Koh Samui, Tailandia",
+   "why": "Sobre plano, sin fotografía y sin vendedor con nombre"
+  },
+  "Labuan beachfront bungalow, Malaysia": {
+   "p": "Bungaló en primera línea en Labuan, Malasia",
+   "why": "El precio queda por debajo del mínimo de 1 millón de ringgit que un extranjero tiene que superar en Labuan"
+  },
+  "Dongane Eco Resort, Mozambique": {
+   "p": "Dongane Eco Resort, Mozambique",
+   "why": "El portal lo etiquetó como primera línea; el vendedor lo sitúa a orillas de una laguna"
+  },
+  "Vlora “Old Beach” apartment, Albania": {
+   "p": "Apartamento “Old Beach” en Vlora, Albania",
+   "why": "Vendido"
+  },
+  "Vlorë ALVS008, Albania": {
+   "p": "Vlorë ALVS008, Albania",
+   "why": "Vendido"
+  },
+  "Elenite / Sveti Vlas, Bulgaria": {
+   "p": "Elenite / Sveti Vlas, Bulgaria",
+   "why": "Reservado: decía “right on the seafront” y ya no está"
+  },
+  "“Asteras”, Thessaloniki, Greece": {
+   "p": "“Asteras”, Tesalónica, Grecia",
+   "why": "Vendido"
+  },
+  "Mamaia Nord, Romania": {
+   "p": "Mamaia Nord, Rumanía",
+   "why": "Anuncio caducado (decía “prima linie la plaja”)"
+  },
+  "Cebu house, Philippines": {
+   "p": "Casa en Cebú, Filipinas",
+   "why": "El portal la etiquetó como primera línea; la propia página no lo sostenía"
+  },
+  "Rayong condo, Thailand": {
+   "p": "Apartamento en Rayong, Tailandia",
+   "why": "Etiqueta de “beachfront” del portal; el mar está a 4,8 km"
+  },
+  "Matahari Villas, Uluwatu, Indonesia": {
+   "p": "Matahari Villas, Uluwatu, Indonesia",
+   "why": "“Walk to Surf”, se va andando a surfear: eso no es primera línea"
+  },
+  "BF-7933 Marinduque · BF-1089 Calatagan, Philippines": {
+   "p": "BF-7933 Marinduque · BF-1089 Calatagan, Filipinas",
+   "why": "Solo vistas al mar, o a 70 m de la orilla"
+  },
+  "Villa Santai Mandiri · Nalu Mentawai, Indonesia": {
+   "p": "Villa Santai Mandiri · Nalu Mentawai, Indonesia",
+   "why": "Marcada como vendida"
+  },
+  "Boutique Beach Bungalows, Mentawai, Indonesia": {
+   "p": "Boutique Beach Bungalows, Mentawai, Indonesia",
+   "why": "En espera"
+  },
+  "Playa Huehuete, Nicaragua": {
+   "p": "Playa Huehuete, Nicaragua",
+   "why": "“75 metros de playa”: retirada de la arena"
+  },
+  "Playa Caracol, Panama": {
+   "p": "Playa Caracol, Panamá",
+   "why": "“250 meters from the sea”, a 250 metros del mar"
+  },
+  "PH Las Islas, Punta Barco, Panama": {
+   "p": "PH Las Islas, Punta Barco, Panamá",
+   "why": "“5 minutes from Playa Teta”, a cinco minutos de la playa"
+  },
+  "Coral Park, Playa Blanca, Panama": {
+   "p": "Coral Park, Playa Blanca, Panamá",
+   "why": "“steps from the beach”, a unos pasos de la playa, que no es estar en ella"
+  },
+  "Casa Sukha, Playa Bandera, Costa Rica": {
+   "p": "Casa Sukha, Playa Bandera, Costa Rica",
+   "why": "“5 minutes from Playa Bandera”, a cinco minutos de la playa"
+  },
+  "Piriápolis apartment, Uruguay": {
+   "p": "Apartamento en Piriápolis, Uruguay",
+   "why": "Unidad contrafrente, no da al mar"
+  },
+  "Redinha Nova · Peixe Gordo, Brazil": {
+   "p": "Redinha Nova · Peixe Gordo, Brasil",
+   "why": "Solo dice “proximidade com a praia”, cercanía a la playa"
+  },
+  "Mackenzie, Larnaca, Cyprus": {
+   "p": "Mackenzie, Lárnaca, Chipre",
+   "why": "La primera línea verdadera más barata de la República, por encima del presupuesto"
+  },
+  "Ohrid lakefront, North Macedonia": {
+   "p": "Primera línea del lago Ohrid, Macedonia del Norte",
+   "why": "El único edificio verificable a pie de lago, muy por encima del presupuesto"
+  },
+  "greenleafrealestatenow.com inventory, Philippines": {
+   "p": "Inventario de greenleafrealestatenow.com, Filipinas",
+   "why": "El sitio entero es un archivo congelado: todas las páginas se modificaron por última vez en noviembre de 2022"
+  },
+  "Brand new semi-detached villa, Vera Playa, Almería, Spain": {
+   "p": "Villa adosada a estrenar, Vera Playa, Almería, España",
+   "why": "Se anuncia como “beachfront complex”, complejo en primera línea, pero las características del propio anuncio dan la distancia al mar en 10 m, y la página añade que el inmueble tiene clasificación legal de uso turístico y no residencial"
+  },
+  "Ground-floor apartments, Pulpí, Costa de Almería, Spain": {
+   "p": "Apartamentos en planta baja, Pulpí, Costa de Almería, España",
+   "why": "La descripción dice “These apartments are located at first line to the beach” y, en el mismo texto, “located very close to the beach”. Dos afirmaciones que no pueden ser las dos el límite"
+  },
+  "First-floor seafront apartment, Glyfada, Athens, Greece": {
+   "p": "Apartamento en primera planta frente al mar, Glifada, Atenas, Grecia",
+   "why": "Etiquetado como frente al mar, pero la descripción solo afirma “an unobstructed and permanent view of the sea”, una vista despejada y permanente del mar. Una vista no es un frente"
+  },
+  "One and two-bedroom apartments with “private beach”, Vera Playa, Spain": {
+   "p": "Apartamentos de uno y dos dormitorios con “playa privada”, Vera Playa, España",
+   "why": "El titular promete playa privada; la descripción da la distancia en unos 0,05 km desde la playa"
+  },
+  "First-line manor villa, Arenella, Syracuse, Sicily": {
+   "p": "Villa señorial en primera línea, Arenella, Siracusa, Sicilia",
+   "why": "Se anuncia como villa señorial de primera línea de los primeros años setenta, pero la misma descripción dice que “fronts 3 streets”, que da a tres calles, y ninguna de las tres fotografías publicadas muestra el mar"
+  },
+  "Beachfront condominium C402, La Paz, Baja California Sur, Mexico": {
+   "p": "Condominio C402 en primera línea, La Paz, Baja California Sur, México",
+   "why": "Lo único que la sitúa sobre la arena es el encabezado, “Beachfront Condominium C402”. Nada en la descripción pone el edificio en el agua, y un encabezado no es una descripción"
+  },
+  "Apartment, Kavouri, Athens Riviera, Greece": {
+   "p": "Apartamento en Kavouri, Riviera de Atenas, Grecia",
+   "why": "“with the beach only one minute away” y “Just a 2-minute walk to the beach”: la playa a uno o dos minutos"
+  },
+  "Detached house, Legrena, Sounio, Attica, Greece": {
+   "p": "Casa independiente, Legrena, Sunion, Ática, Grecia",
+   "why": "“Only 150 meters from the beach”, a 150 metros de la playa"
+  },
+  "House at Praia das Furnas, Vila do Bispo, Algarve, Portugal": {
+   "p": "Casa en la Praia das Furnas, Vila do Bispo, Algarve, Portugal",
+   "why": "Se vende como inmueble en primera línea, pero la descripción dice “just a few steps from the beach”, a unos pasos de la playa"
+  },
+  "Studio apartment, Monte Gordo, Algarve, Portugal": {
+   "p": "Estudio en Monte Gordo, Algarve, Portugal",
+   "why": "“the sea is just 100 meters away”, el mar a 100 metros, con un paseo peatonal en medio"
+  },
+  "Villa, Zadar region, Croatia": {
+   "p": "Villa en la región de Zadar, Croacia",
+   "why": "El titular dice primera línea; la propia ficha da “Sea: 5 m”. Una distancia dicha manda sobre un titular"
+  },
+  "Condominium, Tortuga Bay Ph-II, San Jose del Cabo, Mexico": {
+   "p": "Condominio, Tortuga Bay Ph-II, San José del Cabo, México",
+   "why": "“ideally located directly on the Malecón”, directamente en el malecón, que es un paseo marítimo entre el edificio y el agua"
+  },
+  "Villa, Bay of Matanchen, Nayarit, Mexico": {
+   "p": "Villa en la bahía de Matanchén, Nayarit, México",
+   "why": "La página ofrece “337.06 m² of federal zone frontage”, frente de zona federal, pero nunca dice que el agua sea el límite de lo que se vende"
+  },
+  "Mansion “Carpe Diem”, Natai Beach, Phang Nga, Thailand": {
+   "p": "Mansión “Carpe Diem”, Natai Beach, Phang Nga, Tailandia",
+   "why": "“Nestled away from the main Natai Beach Road”, apartada de la carretera, y nada en el texto pone la casa sobre la arena"
+  },
+  "Land plot, Khlong Khong Beach, Ko Lanta, Krabi, Thailand": {
+   "p": "Parcela, Khlong Khong Beach, Ko Lanta, Krabi, Tailandia",
+   "why": "“An intimate private access road connects you directly to the main coastal route”: describe el acceso por carretera, no un límite con la orilla"
+  },
+  "Seafront apartment, Lygia, Corinthia, Greece": {
+   "p": "Apartamento frente al mar, Lygia, Corintia, Grecia",
+   "why": "El anuncio lo llama apartamento frente al mar y después dice que está “located directly on the beachfront road”, en la carretera de la playa. La carretera queda entre el piso y la arena"
+  },
+  "Frontline heritage house, Rethymno, Crete, Greece": {
+   "p": "Casa histórica en primera línea, Réthymno, Creta, Grecia",
+   "why": "Se vende como “Frontline” en el “Beach Promenade”, con el nombre de la calle en el mismo titular. Un paseo marítimo pasa entre la casa y la playa"
+  },
+  "First-line apartment in Muo, Bay of Kotor, Montenegro": {
+   "p": "Apartamento en primera línea en Muo, bahía de Kotor, Montenegro",
+   "why": "Honesto al decirlo, y por eso está aquí: “building, terrace, the road, then the water”, el edificio, la terraza, la carretera y luego el agua. Esa es la definición de lo que este índice deja fuera"
+  },
+  "Beachfront apartment, İskele, North Cyprus": {
+   "p": "Apartamento en primera línea, İskele, Chipre del Norte",
+   "why": "Se anuncia como apartamento en primera línea y dice que “is located on the İskele-Karpaz main road”, en la carretera principal"
+  },
+  "Ground-floor apartment, Boğaz, North Cyprus": {
+   "p": "Apartamento en planta baja, Boğaz, Chipre del Norte",
+   "why": "El texto dice que el piso está “zero to the sea”, a cero del mar, y dos frases después “only 50 metres from the water's edge”, a 50 metros de la orilla. Las dos no pueden ser el límite"
+  },
+  "New-build villa, Ayia Triada, Cyprus": {
+   "p": "Villa de nueva construcción, Ayia Triada, Chipre",
+   "why": "Se vende por sus vistas al mar, pero el propio anuncio la sitúa “less than 200m from the waters edge”, a menos de 200 m de la orilla"
+  },
+  "Beach villa listed on Paros, Greece": {
+   "p": "Villa de playa anunciada en Paros, Grecia",
+   "why": "El anuncio está archivado en Paros y la descripción es de la Villa 03 de Maleme Beach Villas, que está en Creta. No podemos verificar un inmueble cuya propia página no sabe decir en qué isla está"
+  },
+  "Riverside cottage, Blue Ridge, Georgia, United States": {
+   "p": "Casa junto al río, Blue Ridge, Georgia, Estados Unidos",
+   "why": "Salió en una búsqueda de primera línea porque está “approximately 30 feet from the water's edge”, a unos nueve metros de la orilla. El agua es el lago Blue Ridge y el río Toccoa, no el mar"
+  },
+  "Scandinavian-style villa, Fehmarn, Germany": {
+   "p": "Villa de estilo escandinavo, Fehmarn, Alemania",
+   "why": "La llaman villa en primera línea en la misma frase que la pone “directly behind the dunes and only a few steps from Fehmarnsund Beach”, justo detrás de las dunas y a unos pasos de la playa"
+  },
+  "Water's-edge apartment share, Vilamoura, Portugal": {
+   "p": "Participación en un apartamento a pie de agua, Vilamoura, Portugal",
+   "why": "La posición es real, pero lo que se vende es una participación en copropiedad del apartamento, no el apartamento. Este índice solo lista inmuebles enteros"
+  },
+  "Seaside studio on the Pelješac Peninsula, South Dalmatia, Croatia (we listed this one ourselves until 22 November 2026)": {
+   "p": "Estudio junto al mar en la península de Pelješac, Dalmacia del Sur, Croacia (lo publicamos nosotros mismos hasta el 22 de noviembre de 2026)",
+   "why": "El vendedor dice que está “just a few meters from the shore”, a unos metros de la orilla, y la tabla de características da unos 10 m. Una distancia dicha manda. Lo publicamos por error y lo retiramos cuando lo encontró una comprobación automática"
+  },
+  "Two studios on one title, Mamaia, Constanta, Romania": {
+   "p": "Dos estudios con un solo título, Mamaia, Constanza, Rumanía",
+   "why": "El anuncio la sitúa en el agua y el pin coincide, pero se vende como negocio en marcha: recepción sin interrupción, conserje y la propia frase del vendedor de que el inmueble está en Booking desde 2015 con una cartera grande. Dos estudios en un título son un negocio de alojamiento, y este índice publica viviendas"
+  },
+  "Greek Bungalows, Costinesti, Constanta, Romania": {
+   "p": "Greek Bungalows, Costinesti, Constanza, Rumanía",
+   "why": "Se ofrece como “afacere la cheie”, un negocio llave en mano, con el alquiler para eventos como parte del retorno. Un complejo de bungalós en primera línea sigue siendo un negocio y no un sitio donde vivir"
+  },
+  "Six premium flats, Mamaia Nord, Navodari, Romania": {
+   "p": "Seis pisos premium, Mamaia Nord, Navodari, Rumanía",
+   "why": "Seis pisos que se venden juntos, directamente en la playa según el propio vendedor. Una cartera no es una vivienda, y el índice lista una vivienda a la vez"
+  },
+  "Apartment in Mamaia Sat, Navodari, Romania": {
+   "p": "Apartamento en Mamaia Sat, Navodari, Rumanía",
+   "why": "Lo único que lo pone en el agua es la frase pelada “prima linie la mare”, sin nada más en el anuncio que la sostenga, y su pin queda a 1,6 km de la costa abierta, el más lejano de la ronda. Una afirmación de cuatro palabras no es una prueba que estemos dispuestos a republicar"
+  },
+  "Apartment of 78 m2, Constanta, Romania": {
+   "p": "Apartamento de 78 m², Constanza, Rumanía",
+   "why": "El campo de precio del portal dice 110.000 lei, unos 22.600 dólares, mientras el titular del propio anuncio dice 1.200 euros por metro cuadrado, que sobre 78 m² son 93.600 euros. Los dos se diferencian en más de cuatro veces y no podemos decir cuál quiere decir el vendedor, así que no hay precio que publicar"
+  },
+  "Apartment with two bedrooms, Vera Cruz, Aveiro, Portugal": {
+   "p": "Apartamento de dos dormitorios, Vera Cruz, Aveiro, Portugal",
+   "why": "El anuncio empieza con “Arrenda-se”: es un alquiler, publicado entre las viviendas en venta. Novecientos euros son un mes de renta, y publicados como precio habrían sido lo más barato del índice por un factor de cuarenta"
+  },
+  "Apartment with two bedrooms and a study, Pestana Porto Covo, Sines, Portugal": {
+   "p": "Apartamento de dos dormitorios y despacho, Pestana Porto Covo, Sines, Portugal",
+   "why": "El anuncio dice “Unidade fracionada (Valor referente a 1/4 da fracao)”. El precio compra una cuarta parte y unas semanas al año, no el piso, y al lado de viviendas enteras parece un chollo que no existe"
+  },
+  "Four-bedroom duplex with a garden and a private pool, Oeiras, Lisbon, Portugal": {
+   "p": "Dúplex de cuatro dormitorios con jardín y piscina privada, Oeiras, Lisboa, Portugal",
+   "why": "La descripción acaba con “Outros Apartamentos de diferentes Tipologias ainda disponiveis”: el anuncio es un mostrador de venta de lo que quede en el edificio. El precio y la superficie no son de ninguna vivienda concreta, así que no hay ficha que publicar"
+  },
+  "Building at Carreco, Viana do Castelo, Portugal": {
+   "p": "Edificio en Carreço, Viana do Castelo, Portugal",
+   "why": "Un “prédio” es el edificio entero. Está en la primera línea de la costa y el vendedor lo dice, pero este índice lista viviendas que alguien puede comprar y habitar, y 692 metros cuadrados de edificio no lo son"
+  },
+  "Three-room mobile home, Meco, Setubal, Portugal": {
+   "p": "Casa móvil de tres habitaciones, Meco, Setúbal, Portugal",
+   "why": "Una casa móvil en un parque residencial. Se puede vivir en ella y está cerca del mar, pero no trae título sobre el suelo donde se asienta, y todos los demás precios de este índice compran suelo o una parte de un edificio"
+  },
+  "Two-bedroom house, Relva, Sao Miguel, Azores, Portugal": {
+   "p": "Casa de dos dormitorios, Relva, São Miguel, Azores, Portugal",
+   "why": "El anuncio dice que hay “todos los servicios y comercio para una primera línea de necesidades”. La frase habla de las tiendas, no del mar. Nuestra primera lectura aceptó la casa y la segunda cazó la metáfora"
+  },
+  "Two-bedroom duplex, Marrocha, Algarve, Portugal": {
+   "p": "Dúplex de dos dormitorios, Marrocha, Algarve, Portugal",
+   "why": "Lo único que está en el agua es la promoción: “cuatro piscinas, pista de pádel, tenis, baloncesto, minigolf y restaurante, con acceso directo a la playa”. La frase del propio piso habla de vista frontal al mar, y una vista no es una posición"
+  },
+  "Two-bedroom apartment, Cerro da Piedade, Albufeira, Portugal": {
+   "p": "Apartamento de dos dormitorios, Cerro da Piedade, Albufeira, Portugal",
+   "why": "“Vista Mar sobre a Praia dos Pescadores” es una vista del mar sobre una playa. Cuatro anuncios pasaron nuestra primera lectura portuguesa con frases de este tipo y los cuatro están fuera; una vista desde la ventana y una casa sobre la arena son cosas distintas y el índice solo lista la segunda"
+  }
+ }
+}
