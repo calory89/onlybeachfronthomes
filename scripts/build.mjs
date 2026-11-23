@@ -99,6 +99,7 @@ if (NEW_REJECTIONS.length) {
   const have = new Set(INVENTORY.map(p => p.id));
   const floor = Math.min(...INVENTORY.map(p => p.usd));
   const held = [];
+  let retiredAdds = 0;
   for (const a of ADDITIONS) {
     const say = `addition ${a.id} (${a.name || "unnamed"})`;
     if (!a.id || have.has(a.id)) { console.error(`${say}: id is missing or already in the inventory`); process.exit(1) }
@@ -107,13 +108,18 @@ if (NEW_REJECTIONS.length) {
     }
     if (!/^https?:\/\//.test(a.url)) { console.error(`${say}: url is not a real external link`); process.exit(1) }
     if (a.usd < floor) { console.error(`${say}: $${a.usd} is below the floor of $${floor}`); process.exit(1) }
+    /* data/retired.json withholds additions too, not only src/data.js. This
+       was in place on 23 November at 03:02 and a later copy of this file put
+       the old version back, which re-published two retired duplicates. */
+    if (retiredIds.has(a.id)) { retiredAdds++; continue }
     if (!fs.existsSync(path.join(root, "public", a.img))) { held.push(a.id); continue }
     const { photo_url, lat, lon, ...listing } = a;
     if (lat != null && lon != null) COORDS.byId[a.id] = { lat, lon };
     INVENTORY.push(listing);
     have.add(a.id);
   }
-  const live = ADDITIONS.length - held.length;
+  const live = ADDITIONS.length - held.length - retiredAdds;
+  if (retiredAdds) console.log(`retired: ${retiredAdds} addition(s) withheld by data/retired.json`);
   if (live) console.log(`additions: ${live} listing(s) joined from data/additions.json`);
   if (held.length) console.log(`additions: ${held.length} waiting for a photograph (ids ${held.join(", ")}), run scripts/fetchimg.py`);
 }
