@@ -1158,10 +1158,13 @@ function renderResults(){
   if(S.page>pages)S.page=1;
   const slice=all.slice((S.page-1)*S.per,S.page*S.per);
   document.getElementById("results").innerHTML=slice.map(card).join("")||
-    `<div class="empty" style="grid-column:1/-1"><h3>No beachfront homes match that</h3>
+    (typeof META==="object"&&META&&INVENTORY.length<META.n
+      ? `<div class="empty" style="grid-column:1/-1"><h3>Still loading the other ${META.n-INVENTORY.length} homes</h3>
+      <p>The page opens with a screenful and fetches the rest. A second, at most, and this search runs over all ${META.n} of them.</p></div>`
+      : `<div class="empty" style="grid-column:1/-1"><h3>No beachfront homes match that</h3>
       <p>Widen the price band or clear a filter. If you know of one that fits, add it: the marketplace only grows from contributions.</p>
       ${(()=>{const c={};INVENTORY.filter(p=>(!S.f.max||p.usd<=+S.f.max)&&(!S.f.min||p.usd>=+S.f.min)).forEach(p=>c[p.country]=(c[p.country]||0)+1);const top=Object.entries(c).sort((x,y)=>y[1]-x[1]).slice(0,5);return top.length&&(S.f.country||S.f.q||S.f.type||S.f.region)?`<p>At this price there are homes in ${top.map(([k,n])=>`<a href="#" onclick="event.preventDefault();S.f.country=${esc(JSON.stringify(k))};S.f.q='';S.f.type='';S.f.region='';document.getElementById('q').value='';document.getElementById('fCountry').value=S.f.country;document.getElementById('fType').value='';document.getElementById('fRegion').value='';renderResults()">${esc(k)} (${n})</a>`).join(", ")}.</p>`:"";})()}
-      <button class="btnp" onclick="openSubmit()">＋ Add a listing</button></div>`;
+      <button class="btnp" onclick="openSubmit()">＋ Add a listing</button></div>`);
   document.getElementById("tbody").innerHTML=slice.map(trow).join("");
   const nc=new Set(all.map(p=>p.country)).size;
   document.getElementById("resCount").innerHTML=`<b>${tot}</b> beachfront home${tot===1?"":"s"} <span>· ${S.f.country||S.f.region||nc+" countries"} · from ${tot?money(Math.min(...all.map(p=>p.usd))):"—"} · every link checked</span>`;
@@ -1710,8 +1713,12 @@ document.getElementById("rail").addEventListener("change",e=>{
 document.getElementById("fDist").onchange=e=>{S.dist=e.target.value;S.page=1;renderResults()};
 document.getElementById("fVer").onchange=e=>{S.verOnly=e.target.checked;S.page=1;renderResults()};
 document.getElementById("fReady").onchange=e=>{S.readyOnly=e.target.checked;S.page=1;renderResults()};
-document.getElementById("verN").textContent=INVENTORY.filter(p=>p.verified).length;
-document.getElementById("readyN").textContent=INVENTORY.filter(p=>!p.np).length;
+/* The seed in the page is a screenful; these two counts are the whole
+   inventory's, so they come from the build and are recounted once the rest
+   of the inventory has arrived. */
+const META=typeof INVENTORY_META==="object"&&INVENTORY_META?INVENTORY_META:null;
+document.getElementById("verN").textContent=META?META.ver:INVENTORY.filter(p=>p.verified).length;
+document.getElementById("readyN").textContent=META?META.ready:INVENTORY.filter(p=>!p.np).length;
 document.getElementById("q").oninput=e=>{S.f.q=e.target.value.trim();S.page=1;renderResults()};
 document.getElementById("sort").onchange=e=>{S.sort=e.target.value;S.page=1;renderResults()};
 document.getElementById("clearF").onclick=()=>{
@@ -1989,17 +1996,22 @@ addEventListener("error",e=>{
   },{passive:true});
   top.addEventListener("focusin",show);
 })();
-(function(){
-  const w=document.querySelector("#v-browse .hero .wrap");if(!w)return;
+window.__heroCol=(function(){
+  return function(){
+  const w=document.querySelector("#v-browse .hero .wrap");if(!w)return false;
+  if(w.classList.contains("hasCol"))return true;
   /* three homes picked for the photograph, looked up live so the price,
      the currency and a retirement are always the inventory's own */
   const ps=[401,207,402].map(id=>INVENTORY.find(p=>p.id===id)).filter(p=>p&&p.img&&!p.down);
-  if(ps.length<3)return;
+  if(ps.length<3)return false;
   const d=document.createElement("div");d.className="hcol";
-  const draw=()=>{d.innerHTML=ps.map((p,i)=>`<a class="hc hc${i}" href="${pagePath(p)}"><img src="${esc(p.img.replace(/\.webp$/,"@480.webp"))}" alt="${esc(p.type)} on the beach at ${esc(p.loc)}, ${esc(p.country)}" width="480" height="320" loading="lazy" decoding="async"><span><b>${money(p.usd)}</b>${esc(p.loc)}, ${esc(p.country)}</span></a>`).join("")};
+  const draw=()=>{d.innerHTML=ps.map((p,i)=>`<a class="hc hc${i}" href="${pagePath(p)}"><img src="${esc(p.img.replace(/\.webp$/,"@480.webp"))}" alt="${esc(p.type)} on the beach at ${esc(p.loc)}, ${esc(p.country)}" width="480" height="320" ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async"><span><b>${money(p.usd)}</b>${esc(p.loc)}, ${esc(p.country)}</span></a>`).join("")};
   draw();w.appendChild(d);w.classList.add("hasCol");
   const c=$("cur");if(c)c.addEventListener("change",()=>setTimeout(draw,0));
+  return true;
+  };
 })();
+window.__heroCol();
 /* ─── 29 · price presets ────────────────────────────────────────── */
 (function(){
   const hint=$("priceHint");if(!hint)return;
@@ -2069,7 +2081,7 @@ function priceSanity(){
 (function(){
   const q=$("q");if(!q)return;
   const box=q.closest(".gsearch");
-  box.insertAdjacentHTML("beforeend",'<button class="qx" id="qx" type="button" aria-label="Clear search">✕</button><div class="sugg" id="sugg" role="listbox"></div>');
+  box.insertAdjacentHTML("beforeend",'<button class="qx" id="qx" type="button" aria-label="Clear search">✕</button><div class="sugg" id="sugg" role="listbox" aria-label="Search suggestions"></div>');
   const sugg=$("sugg"),qx=$("qx");
 
   /* The suggestion index used to be built at boot, and built by filtering the
@@ -2081,6 +2093,7 @@ function priceSanity(){
      line, so a town whose name begins another town's name was credited with
      that town's listings too. */
   let idx=null;
+  window.__suggReset=()=>{idx=null};
   function index(){
     if(idx)return idx;
     const c=new Map(),t=new Map(),f=new Map();
@@ -2452,7 +2465,7 @@ addEventListener("popstate",()=>{
 
 /* ─── 89 · keep the counters honest ─────────────────────────────── */
 (function(){
-  const n=INVENTORY.length, c=new Set(INVENTORY.map(p=>p.country)).size;
+  const n=META?META.n:INVENTORY.length, c=META?META.c:new Set(INVENTORY.map(p=>p.country)).size;
   const hn=$("heroN"),hc=$("heroC");
   if(hn)hn.textContent=n;
   if(hc)hc.textContent=c;
@@ -2467,6 +2480,11 @@ addEventListener("popstate",()=>{
   const m=(location.hash||"").match(/^#\/home\/(\d+)/);
   if(m){
     if(INVENTORY.some(x=>x.id===+m[1]))setTimeout(()=>openDetail(+m[1],true),0);
+    /* The page opens with a screenful of the inventory and fetches the rest.
+       Until that has landed, an id we cannot find is an id we do not have
+       yet, not a listing that has gone: the hydrate below opens it, or says
+       so then. */
+    else if(META&&INVENTORY.length<META.n)window.__wantHome=+m[1];
     else{history.replaceState({},"",location.pathname+location.search);
       setTimeout(()=>toast("That listing is no longer on the marketplace"),400)}
   }
@@ -2475,6 +2493,89 @@ addEventListener("popstate",()=>{
 /* ─── restore filters from the URL, then paint ──────────────────── */
 if(urlToFilters()){suppressURL=true;renderResults();suppressURL=false}
 else renderResults();
+
+/* ─── 97 · the rest of the inventory ───────────────────────────────
+   The page is painted. INVENTORY holds the screenful the build inlined; the
+   other few hundred records are one fetch away, and they go into the same
+   array, not a new one, so pool(), match(), results(), openDetail(), the
+   selects and every closure above keep pointing at the thing they already
+   point at. What has to be redone by hand is the work that was done once at
+   boot over the whole inventory: the two derived fields on a record, the
+   search haystack, the option lists and the counts.
+
+   If the fetch fails the page is still a working search over what is in it,
+   and it says so once rather than looking complete and being short. */
+(function(){
+  if(!META||!META.url||INVENTORY.length>=META.n)return;
+  const prep=p=>{
+    if(p.facN==null)p.facN=(p.fac||[]).length;
+    if(!p.tenure&&typeof TENURE_DEFAULT!=="undefined")p.tenure=TENURE_DEFAULT;
+    if(!p._hay)p._hay=fold([p.country,p.loc,p.name,p.type,p.tenure,p.src,p.seller,p.region,p.evid,(p.fac||[]).join(" ")].join(" "));
+  };
+  const refill=(id,key)=>{
+    const sel=$(id);if(!sel)return;
+    const cur=sel.value,first=sel.options[0];
+    sel.innerHTML="";if(first)sel.appendChild(first);
+    [...new Set(INVENTORY.map(p=>p[key]))].sort().forEach(v=>sel.add(new Option(v,v)));
+    sel.value=cur;
+  };
+  const countries=()=>{
+    const sel=$("fCountry");if(!sel)return;
+    const byRegion={};
+    INVENTORY.forEach(p=>{(byRegion[p.region]=byRegion[p.region]||{})[p.country]=(byRegion[p.region][p.country]||0)+1});
+    const cur=sel.value;
+    sel.innerHTML='<option value="">Any country</option>';
+    Object.keys(byRegion).sort().forEach(r=>{
+      const og=document.createElement("optgroup");og.label=r;
+      Object.keys(byRegion[r]).sort().forEach(c=>og.appendChild(new Option(c+" ("+byRegion[r][c]+")",c)));
+      sel.appendChild(og);
+    });
+    sel.value=cur;
+  };
+  const done=()=>{
+    INVENTORY.forEach(prep);
+    if(typeof window.__suggReset==="function")window.__suggReset();
+    refill("fRegion","region");refill("fType","type");countries();
+    const vn=$("verN"),rn=$("readyN");
+    if(vn)vn.textContent=INVENTORY.filter(p=>p.verified).length;
+    if(rn)rn.textContent=INVENTORY.filter(p=>!p.np).length;
+    try{syncChecks()}catch(e){}
+    try{renderResults()}catch(e){}
+    if(typeof window.__heroCol==="function")try{window.__heroCol()}catch(e){}
+    if(typeof window.renderRecent==="function")try{window.renderRecent()}catch(e){}
+    /* a deep link, and a comparison link, that named listings the seed did
+       not carry */
+    const want=window.__wantHome;
+    if(want){
+      window.__wantHome=null;
+      if(INVENTORY.some(x=>x.id===want))try{openDetail(want,true)}catch(e){}
+      else{history.replaceState({},"",location.pathname+location.search);
+        toast("That listing is no longer on the marketplace")}
+    }
+    if(!S.cmp.size){
+      const q=new URLSearchParams(window.BOOT_SEARCH||location.search).get("cmp");
+      if(q){q.split(",").map(Number).filter(i=>INVENTORY.some(x=>x.id===i)).slice(0,4).forEach(i=>S.cmp.add(i));
+        if(S.cmp.size>1)try{renderCmp();showCompare()}catch(e){}}
+    }
+    document.documentElement.dataset.inv="full";
+  };
+  const go=()=>fetch(META.url,{credentials:"omit"})
+    .then(r=>r.ok?r.json():Promise.reject(new Error("HTTP "+r.status)))
+    .then(rows=>{
+      if(!Array.isArray(rows)||!rows.length)throw new Error("empty inventory");
+      const seen=new Set(INVENTORY.map(p=>p.id));
+      let added=0;
+      for(const p of rows){if(!p||seen.has(p.id))continue;INVENTORY.push(p);seen.add(p.id);added++}
+      if(added)done();
+    })
+    .catch(()=>{
+      document.documentElement.dataset.inv="partial";
+      toast("Only "+INVENTORY.length+" of "+META.n+" homes could be loaded. Reload, or browse every one at /countries/.");
+    });
+  /* After the first paint, and not in the way of it */
+  if("requestIdleCallback" in window)requestIdleCallback(go,{timeout:1200});
+  else setTimeout(go,0);
+})();
 
 /* ─── persist on unload too ─────────────────────────────────────── */
 addEventListener("beforeunload",persist);
@@ -2550,6 +2651,8 @@ function syncFavBadge(){
 syncFavBadge();
 
 /* ── 94 · recently viewed strip ────────────────────────────────── */
+/* on window too: the inventory hydrate at the end of the first block repaints
+   this once the rest of the records are in */
 function renderRecent(){
   const host=$("v-browse");if(!host)return;
   let box=$("recentStrip");
@@ -2572,6 +2675,7 @@ function renderRecent(){
           <span style="display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.loc)}, ${esc(p.country)}</span>
         </span></button>`}).join("")+'</div>';
 }
+window.renderRecent=renderRecent;
 
 /* ── 96 · "Just added" sort ────────────────────────────────────── */
 (function(){

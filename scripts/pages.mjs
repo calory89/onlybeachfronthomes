@@ -409,6 +409,8 @@ export function generate({ root, INVENTORY, COSTS, OWN_RULES, REJECTED, LINK = {
   Cache-Control: public, max-age=2592000
 /site.css
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/inventory.json
+  Cache-Control: public, max-age=31536000, immutable
 /listings.json
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=900

@@ -33,11 +33,44 @@ scripts.forEach((s, i) => {
   try { new vm.Script(s) } catch (e) { fail.push(`inline script ${i} does not parse: ${e.message}`) }
 });
 
-/* 4 — the inventory still has to obey the marketplace's own rules */
+/* 4 — the inventory still has to obey the marketplace's own rules.
+
+      From 23 November 2026 the page does not carry the inventory: it carries
+      the screenful the first paint needs and fetches public/inventory.json
+      for the rest. So "the inventory" here is that file, and the literal left
+      in the page is only the seed. Every rule below is about the whole
+      inventory and reads INV; the page-weight budget further down is the one
+      thing that cares how much of it is inline. */
 const invMatch = html.match(/const INVENTORY = (\[[\s\S]*?\]);\n/);
+const metaMatch = html.match(/const INVENTORY_META = (\{[^\n]*?\});\n/);
+const SEED = invMatch ? JSON.parse(invMatch[1]) : [];
+const invFile = path.join(root, "public/inventory.json");
+let INV = SEED;
 if (!invMatch) fail.push("INVENTORY not found in the build");
+else if (!metaMatch) fail.push("INVENTORY_META not found in the build, so the page cannot fetch the rest of the inventory");
+else if (!fs.existsSync(invFile)) fail.push("public/inventory.json was not written, so the page would load a seed and nothing else");
 else {
-  const inv = JSON.parse(invMatch[1]);
+  const meta = JSON.parse(metaMatch[1]);
+  const raw = fs.readFileSync(invFile, "utf8");
+  try { INV = JSON.parse(raw) } catch (e) { fail.push("public/inventory.json is not valid JSON: " + e.message); INV = SEED }
+  if (INV.length !== meta.n) fail.push(`INVENTORY_META says ${meta.n} listings, inventory.json holds ${INV.length}`);
+  /* The address carries the file's own hash, so a reader can never be served
+     an index.html and an inventory that do not belong together. */
+  const want = crypto.createHash("sha256").update(raw).digest("hex").slice(0, 10);
+  if (!String(meta.url || "").endsWith("v=" + want)) fail.push(`the page asks for ${meta.url}, which is not this inventory.json (v=${want})`);
+  const have = new Set(INV.map(p => p.id));
+  const orphan = SEED.filter(p => !have.has(p.id));
+  if (orphan.length) fail.push(`${orphan.length} seeded listing(s) are not in inventory.json: ${orphan.slice(0, 3).map(p => p.id).join(", ")}`);
+  if (!SEED.length) fail.push("no listing is inline, so the page paints nothing before the fetch returns");
+  /* Check 2 below reads the page's own text, which used to name every photo
+     in the inventory and now names a screenful. The rest are in the file, so
+     they are checked here instead. */
+  const noImgFile = INV.filter(p => p.img && !fs.existsSync(path.join(root, "public", p.img)));
+  if (noImgFile.length) fail.push(`${noImgFile.length} inventory photo(s) are not in public/: ${noImgFile.slice(0, 3).map(p => p.img).join(", ")}`);
+  if (SEED.length > 60) warn.push(`${SEED.length} listings inline, which is more than a screenful`);
+}
+{
+  const inv = INV;
   const cheapest = Math.min(...inv.map(p => p.usd));
   const lbr = inv.find(p => /Luxury Beach Residence/i.test(p.name));
   if (!lbr) fail.push("Luxury Beach Residence is not in the inventory");
@@ -146,9 +179,8 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
       they were stale for three months without anyone noticing. */
 {
   const head = html.slice(0, html.indexOf("</head>"));
-  const invM = html.match(/const INVENTORY = (\[[\s\S]*?\]);\n/);
-  if (invM) {
-    const inv = JSON.parse(invM[1]);
+  {
+    const inv = INV;
     const n = inv.length, c = new Set(inv.map(p => p.country)).size;
     const badN = [...new Set(head.match(/\b\d{1,4} (?:listings|beachfront homes|homes|properties)\b/g) || [])]
       .filter(s => parseInt(s, 10) !== n);
@@ -376,9 +408,8 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
   }
 
   /* 9 — every listing must have its own page, or it is invisible to search */
-  const invM2 = fs.readFileSync(path.join(pub, "index.html"), "utf8").match(/const INVENTORY = (\[[\s\S]*?\]);\n/);
-  if (invM2) {
-    const inv2 = JSON.parse(invM2[1]);
+  {
+    const inv2 = INV;
     /* the one the pages were written with, not a copy of it: a checker with
        its own idea of what an address looks like reports pages missing that
        are sitting right there */
@@ -393,9 +424,9 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
       genuine neighbours in one small development do happen. */
   {
     const cf = path.join(root, "src/coords.json");
-    if (fs.existsSync(cf) && invM2) {
+    if (fs.existsSync(cf)) {
       const byId = (JSON.parse(fs.readFileSync(cf, "utf8")).byId) || {};
-      const inv3 = JSON.parse(invM2[1]);
+      const inv3 = INV;
       /* Pairs already opened and read side by side are not reported again.
          data/not-duplicates.json carries the finding for each one. That file
          is the other half of this check: a person reads a pair once and
@@ -463,10 +494,15 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
      field that doubles in size shows up immediately. The absolute cap is there
      because at some point the answer stops being a smaller record and starts
      being fetching the inventory instead of inlining it. */
-  const PER_LISTING = 1900;
-  const HARD_CAP = 900 * 1024;
-  const inlined = JSON.parse(invM2[1]);
-  const appBudget = Math.min(HARD_CAP, Math.max(600 * 1024, inlined.length * PER_LISTING));
+  /* 1599 bytes a listing while the whole inventory was inline. It is served
+     as a file now, so what is left in the page is the application itself plus
+     a screenful, and the rate per listing drops with it: 561 bytes measured
+     on 23 November 2026, budgeted at 650. The floor came down with it, or a
+     600 KB floor would have made the budget unreachable and the check idle. */
+  const PER_LISTING = 650;
+  const HARD_CAP = 420 * 1024;
+  const inlined = INV;
+  const appBudget = Math.min(HARD_CAP, Math.max(220 * 1024, inlined.length * PER_LISTING));
   /* The budget calculator inlines the inventory too, in a shorter form: it
      needs a price, two paths and a thumbnail for every listing to answer
      "what can I buy for this much" without a round trip. So it gets the same
@@ -484,7 +520,12 @@ console.log(`checks passed — ${refs.length} images, ${(html.length / 1024).toF
       : CALCS.has(f) ? s > calcBudget : s > 160 * 1024);
   if (over.length) fail2.push(`page budget exceeded: ${over.map(([f, s]) => `${f} ${(s / 1024).toFixed(0)}KB`).join(", ")} (app budget ${(appBudget / 1024).toFixed(0)}KB for ${inlined.length} listings)`);
   const perListing = Math.round(fs.statSync(path.join(pub, "index.html")).size / Math.max(1, inlined.length));
-  console.log(`app page: ${perListing} bytes a listing against a ${PER_LISTING} byte budget, ${inlined.length} listings inline`);
+  console.log(`app page: ${perListing} bytes a listing against a ${PER_LISTING} byte budget, ${SEED.length} of ${inlined.length} listings inline`);
+  {
+    const invKB = fs.statSync(invFile).size / 1024;
+    if (invKB > 900) fail2.push(`inventory.json is ${invKB.toFixed(0)}KB, over its 900KB budget`);
+    console.log(`inventory file: ${invKB.toFixed(0)}KB fetched after the first paint`);
+  }
 
   /* 12 — the open dataset and the feed have to be valid */
   try { JSON.parse(fs.readFileSync(path.join(pub, "listings.json"), "utf8")) }

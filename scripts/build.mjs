@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import crypto from "node:crypto";
 import { generate } from "./pages.mjs";
 import { generateContent } from "./content.mjs";
 import { generateExtras } from "./extras.mjs";
@@ -235,8 +236,53 @@ let dataOut;
      never once the page is open. */
   const UNREAD = ["photo_alts", "photo_url", "name_es", "lat", "lon", "stage"];
   const slim = p => { const q = { ...p }; if (q.ownNote && q.ownNote === OWNNOTES[q.country]) delete q.ownNote; if (q.by === "Editorial research") delete q.by; if (q.tenure === TD) delete q.tenure; for (const k of UNREAD) delete q[k]; return q; };
+  /* The inventory used to ship whole inside the page: 520 records, 795 KB of
+     HTML, and every one of them parsed before the browser could paint the
+     first card. Only the cards that fit on a screen are inline now. The rest
+     is public/inventory.json, fetched as soon as the page is interactive and
+     pushed into the same array every closure above already holds, so nothing
+     downstream has to know the difference.
+
+     The ones inline are the ones the default view shows: cheapest first, with
+     a seller advert our daily check found gone last, which is the order
+     results() produces with no filter set. Two rows more than a page of
+     results, so the "load more" button is never the thing that waits.
+
+     Without JavaScript the home page shows those; the 520 static listing
+     pages, the country pages and /map/ are how every listing is reached, and
+     they carry their own content as they always did. */
+  const SEED = 26;
+  /* the three homes the hero photograph column looks up by id. They are in
+     the seed so the hero is whole on the first paint, not a column that
+     appears a moment later. */
+  const HERO = [401, 207, 402];
+  const slimmed = INVENTORY.map(slim);
+  const live = slimmed.filter(p => !p.pending);
+  const seed = live
+    .sort((a, b) => (a.down ? 1 : 0) - (b.down ? 1 : 0) || a.usd - b.usd)
+    .slice(0, SEED)
+    .concat(HERO.map(id => live.find(p => p.id === id)).filter(Boolean));
+  {
+    const seen = new Set();
+    for (let i = seed.length - 1; i >= 0; i--) { if (seen.has(seed[i].id)) seed.splice(i, 1); else seen.add(seed[i].id) }
+  }
+  const invJSON = "[\n" + slimmed.map(p => JSON.stringify(p)).join(",\n") + "\n]\n";
+  /* The file is immutable at its address, so it can be cached hard and can
+     never answer an index.html it does not match. */
+  const invHash = crypto.createHash("sha256").update(invJSON).digest("hex").slice(0, 10);
+  fs.mkdirSync(path.join(root, "public"), { recursive: true });
+  fs.writeFileSync(path.join(root, "public/inventory.json"), invJSON);
+  const META = {
+    n: slimmed.length,
+    c: new Set(slimmed.map(p => p.country)).size,
+    ver: slimmed.filter(p => p.verified).length,
+    ready: slimmed.filter(p => !p.np).length,
+    seed: seed.length,
+    url: "/inventory.json?v=" + invHash
+  };
+  console.log(`inventory: ${(invJSON.length / 1024).toFixed(0)} KB in public/inventory.json, ${seed.length} of ${slimmed.length} listings inline`);
   dataOut = data.slice(0, i0 + head0.length) + "[\n" +
-    INVENTORY.map(p => JSON.stringify(slim(p))).join(",\n") + "\n];\nconst TENURE_DEFAULT = " + JSON.stringify(TD) + ";\nconst OWNNOTES = " + JSON.stringify(OWNNOTES) + data.slice(close0 + 1);
+    seed.map(p => JSON.stringify(p)).join(",\n") + "\n];\nconst INVENTORY_META = " + JSON.stringify(META) + ";\nconst TENURE_DEFAULT = " + JSON.stringify(TD) + ";\nconst OWNNOTES = " + JSON.stringify(OWNNOTES) + data.slice(close0 + 1);
 }
 
 const n = INVENTORY.length;
@@ -255,6 +301,20 @@ let app = tmpl.replace("/*__DATA__*/", () => dataOut);
     .replace(/from \$[\d,]+/g, "from " + price);
   app = head + app.slice(headEnd);
 }
+/* The hero's first photograph is the largest thing a visitor sees, and it is
+   drawn by the application from the seeded inventory, so the browser cannot
+   find it while it is still reading the page. One preload, for the exact
+   480-wide file the hero asks for, and the fetch starts with the HTML. */
+{
+  const hero = INVENTORY.find(p => p.id === 401) || INVENTORY.find(p => p.img);
+  if (hero && hero.img) {
+    const href = "/" + hero.img.replace(/\.webp$/, "@480.webp");
+    if (!app.includes('rel="preload" as="image"')) {
+      app = app.replace("</head>", `<link rel="preload" as="image" href="${href}" fetchpriority="high">\n</head>`);
+    }
+  }
+}
+
 /* The head of the application, and its two links into the Spanish section,
    are injected here rather than typed into the template. One place owns them,
    and a page's hreflang can never disagree with what the generator produced. */
