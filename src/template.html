@@ -82,7 +82,7 @@ h1,h2,h3,h4{letter-spacing:-.03em;font-weight:760;line-height:1.1;margin:0}
   cursor:pointer;font-weight:600;white-space:nowrap}
 .tabs button:hover{background:var(--sunk)}
 .tabs button.on{background:var(--sunk2);color:var(--ink)}
-@media(max-width:1400px){.tabs{display:none}}
+.tabs{display:none}
 .ctl{background:var(--surface);border:1px solid var(--line2);color:var(--ink2);border-radius:9px;height:36px;
   padding:0 9px;font-size:12.5px;cursor:pointer}
 .ctl:hover{border-color:var(--muted);color:var(--ink)}
@@ -98,7 +98,7 @@ h1,h2,h3,h4{letter-spacing:-.03em;font-weight:760;line-height:1.1;margin:0}
   border:none;cursor:pointer;font-weight:750;font-size:13px;display:grid;place-items:center}
 .mobtabs{display:none;gap:4px;overflow-x:auto;padding:8px 0;border-top:1px solid var(--line);max-width:100%;scrollbar-width:none}
 .mobtabs::-webkit-scrollbar{display:none}
-@media(max-width:1400px){.mobtabs{display:flex}}
+.mobtabs{display:flex;flex:1 1 100%}
 .mobtabs button{flex:none;background:var(--sunk);border:none;border-radius:8px;padding:7px 12px;font-size:13px;
   color:var(--ink2);font-weight:600;cursor:pointer}
 .mobtabs button.on{background:var(--ink);color:var(--page)}
@@ -649,6 +649,104 @@ html[data-theme="dark"] .t-new{color:#68d268}
 .taxinc{color:#b2461a}[data-theme="dark"] .taxinc{color:#f39a6e}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .taxinc{color:#f39a6e}}
 .lcq{font-size:12px;line-height:1.4;color:var(--muted);font-style:italic;margin:4px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .lcq::before{content:"“"}.lcq::after{content:"”"}
+
+/* ── round 2, 23 Nov: homepage and cards. The empty second header row is gone
+   on wide screens, sticky bars follow the real header height (they hid under
+   it between 981 and 1680 px), the phone header steps aside while you scroll
+   down, the flag leaves the photo for the location line, and cards get one
+   hover and one keyboard-focus state that read the same in both themes. ── */
+.top .wrap:has(>.mobtabs){height:auto}
+/* the section tabs live on their own row at every width: inline, they squeezed the search box to 170 px */
+/* the toolbar is the sticky thing; a second sticky button inside it slid over the sort menu */
+.mobfilt{position:static!important}
+.top .btno.sm{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.top{transition:transform .25s ease,box-shadow .2s}
+.top.away{transform:translateY(-100%)}
+.tbar{top:var(--hdr,64px)!important;transition:top .25s ease}
+@media(min-width:981px){.rail{top:calc(var(--hdr,64px) + 16px);max-height:calc(100vh - var(--hdr,64px) - 32px)}}
+.brand .mk{width:28px;height:28px;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 2px 6px rgba(13,54,107,.28)}
+@media(max-width:380px){
+  .top .wrap{gap:5px!important}
+  .top .btno.sm{padding:0 9px}
+  #submitBtn{padding:0 9px}
+  #authBtn{padding:0 8px!important;font-size:12px}
+  #cur{max-width:56px}
+  .brand .mk{width:26px;height:26px}
+}
+@media(max-width:420px){
+  .top .wrap{gap:6px}
+  .top a[href="/map/"]{font-size:0;padding:0 10px;gap:0}
+  .top a[href="/map/"] svg{font-size:16px;vertical-align:-.2em!important}
+  #authBtn{padding:0 10px;font-size:12px}
+  #cur{max-width:62px}
+}
+/* hero */
+.hero{position:relative;overflow:hidden;padding:34px 0 28px}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(143,208,255,.45),transparent)}
+.hero h1{font-size:clamp(25px,3.4vw,40px);line-height:1.06}
+.herolinks{gap:6px 18px!important;margin-bottom:16px!important}
+.herolinks a{text-decoration-color:rgba(214,233,255,.4);text-underline-offset:3px}
+.herolinks a:hover{text-decoration-color:#fff}
+.chip{transition:background .15s,border-color .15s,transform .15s}
+.chip:hover{border-color:rgba(255,255,255,.5);transform:translateY(-1px)}
+.chip:focus-visible{outline-color:#fff}
+.hcol{display:none}
+@media(min-width:1100px){
+  .hero .wrap.hasCol{display:grid;grid-template-columns:minmax(0,1fr) 420px;column-gap:44px;align-items:center}
+  .hero .wrap.hasCol>*:not(.hcol){grid-column:1;min-width:0}
+  .hcol{grid-column:2;grid-row:1/span 4;display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:1fr 1fr;gap:10px;height:262px}
+  .hc{position:relative;display:block;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.08);
+    box-shadow:0 12px 32px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.1);color:#fff;text-decoration:none}
+  .hc0{grid-row:1/span 2}
+  .hc img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.7,.3,1)}
+  .hc:hover img,.hc:focus-visible img{transform:scale(1.05)}
+  .hc:focus-visible{outline:2.5px solid #fff;outline-offset:3px}
+  .hc span{position:absolute;left:0;right:0;bottom:0;padding:26px 11px 9px;font-size:11.5px;line-height:1.3;
+    background:linear-gradient(transparent,rgba(0,0,0,.75));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hc span b{display:block;font-size:16px;font-weight:780;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+}
+.pillrow:empty{display:none}
+.showing{margin:0 0 12px}
+/* cards */
+.grid{gap:20px}
+.lc{border-radius:16px;transition:transform .2s cubic-bezier(.2,.7,.3,1),box-shadow .2s,border-color .2s}
+.lc:focus-within{outline:none}
+.lc:has(:focus-visible),.lc:focus-visible{outline:2.5px solid var(--focus);outline-offset:3px}
+.lc:hover,.lc:focus-visible{transform:translateY(-4px);box-shadow:var(--sh3);border-color:var(--line2)}
+.lc:active{transform:translateY(-1px)}
+.tile img.tp{transition:transform .6s cubic-bezier(.2,.7,.3,1),opacity .35s ease}
+.lc:hover .tile img.tp,.lc:focus-visible .tile img.tp{transform:scale(1.06)}
+.lc .tile::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 30%,transparent 62%,rgba(0,0,0,.32))}
+.tile.haspic .ph{padding-left:11px}
+.vchip{background:rgba(255,255,255,.92);color:#0d4f0d;border-radius:999px;padding:3px 9px 3px 7px;font-size:10.5px;
+  font-weight:720;letter-spacing:0;text-transform:none;box-shadow:0 2px 8px rgba(0,0,0,.18);backdrop-filter:blur(6px)}
+.vchip i{font-style:normal;display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;
+  background:#0ca30c;color:#fff;font-size:9px;margin-right:3px;vertical-align:-2px}
+.fav{width:34px;height:34px;font-size:16px;background:rgba(0,0,0,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);
+  transition:transform .15s,background .15s}
+.fav:hover{background:rgba(0,0,0,.6);transform:scale(1.08)}
+.fav:active{transform:scale(.94)}
+.fav.on{background:rgba(255,255,255,.95);color:#c98a00}
+.lc .tile .pz{background:rgba(255,255,255,.92);color:#111;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.lcb{padding:15px 16px 14px;gap:7px}
+.lcp .p{font-size:25px;font-variant-numeric:tabular-nums}
+.lct{font-size:15px;line-height:1.32}
+.lcl{display:flex;align-items:baseline;gap:6px;color:var(--ink2);min-width:0}
+.lcl span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lfl{flex:none;font-size:14px;line-height:1}
+.lcq{font-style:normal;border-left:2px solid var(--line2);padding-left:9px;margin:2px 0 4px}
+.tagrow{padding-top:6px}
+.cmpbox{font-size:11.5px;color:var(--muted);align-self:flex-start;border-top:1px solid var(--line);width:100%;margin-top:4px;padding-top:9px}
+.cmpbox:hover{color:var(--ink)}
+/* dark: shadows vanish on black, so hover and focus also lift the border */
+html[data-theme="dark"] .lc{background:#151514;border-color:rgba(255,255,255,.08)}
+html[data-theme="dark"] .lc:hover,html[data-theme="dark"] .lc:focus-visible{border-color:rgba(134,182,239,.45);box-shadow:0 0 0 1px rgba(134,182,239,.18),0 24px 60px rgba(0,0,0,.65)}
+html[data-theme="dark"] .vchip{background:rgba(10,30,10,.82);color:#9be59b;box-shadow:none}
+html[data-theme="dark"] .lc .tile .pz{background:rgba(0,0,0,.66);color:#fff}
+html[data-theme="dark"] .hero{background:radial-gradient(120% 190% at 82% -30%,#123f78,#0a2a54 46%,#050f1e)}
+html[data-theme="dark"] .top{background:rgba(22,22,21,.92);backdrop-filter:blur(12px)}
+@media(max-width:520px){.lcb{padding:14px 14px 12px}.lcp .p{font-size:24px}.grid{gap:16px}}
 </style>
 <script async defer src="https://www.googletagmanager.com/gtag/js?id=G-FJKJE77K4V"></script><script>window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config','G-FJKJE77K4V');</script><script type="application/ld+json">{"@context":"https://schema.org"}</script>
 </head>
@@ -657,7 +755,7 @@ html[data-theme="dark"] .t-new{color:#68d268}
 <a class="skip" href="#results">Skip to listings</a>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#" data-nav="browse"><span class="mk">◗</span><span>only<b>beachfront</b>homes<span class="tld">.com</span></span></a>
+    <a class="brand" href="#" data-nav="browse" aria-label="onlybeachfronthomes.com"><span class="mk"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="8.6" r="3.9" fill="#ffd27a"/><path d="M2.5 15c2.4 0 2.4-1.6 4.75-1.6S9.6 15 12 15s2.4-1.6 4.75-1.6S19.1 15 21.5 15M2.5 19.4c2.4 0 2.4-1.6 4.75-1.6s2.35 1.6 4.75 1.6 2.4-1.6 4.75-1.6 2.35 1.6 4.75 1.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg></span><span>only<b>beachfront</b>homes<span class="tld">.com</span></span></a>
     <div class="gsearch">
       <span class="ic"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-.15em"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span>
       <input id="q" type="search" placeholder="Country, beach, town or facility…" aria-label="Search listings">
@@ -694,7 +792,7 @@ html[data-theme="dark"] .t-new{color:#68d268}
   <div class="hero"><div class="wrap">
     <h1>Beachfront homes, <em id="heroFrom">from $34,500</em></h1>
     <p><b id="heroN">127</b> listings in <b id="heroC">27</b> countries. Every one proves the sea is in front of it, quoted from the seller's own page, and says whether a foreigner can legally own it.</p>
-    <p class="herolinks" style="margin-top:14px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px"><a href="/beachfront-criteria/">What counts as beachfront</a><span aria-hidden="true">·</span><a href="/how-to-check-a-beachfront-claim/">Check a claim in ten minutes</a><span aria-hidden="true">·</span><a href="/glossary/">The words, in 14 languages</a><span aria-hidden="true">·</span><a href="/costs/">Buying costs by country</a><span aria-hidden="true">·</span><a href="/ownership/">Who can own what</a><span aria-hidden="true">·</span><a href="/rejected/">What we turned down</a><span aria-hidden="true">·</span><a href="/coast/">By stretch of coast</a></p>
+    <p class="herolinks" style="margin-top:14px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px"><a href="/beachfront-criteria/">What counts as beachfront</a><a href="/how-to-check-a-beachfront-claim/">Check a claim in ten minutes</a><a href="/glossary/">The words, in 14 languages</a><a href="/costs/">Buying costs by country</a><a href="/ownership/">Who can own what</a><a href="/rejected/">What we turned down</a><a href="/coast/">By stretch of coast</a></p>
     <div class="chips" id="quickChips"></div>
   </div></div>
 
@@ -996,6 +1094,8 @@ function results(){
 }
 
 /* ══════════ cards ══════════ */
+/* "from USD 34,500" under "$34,500" says the same thing twice */
+function sameLocal(p){return S.cur==="USD"&&/USD/.test(p.local||"")&&String(p.local).replace(/\D/g,"")===String(p.usd)}
 function card(p){
   const [ic,lab,cls]=OWN[p.own];
   const bits=[p.bd!=null?(p.bd===0?"Studio":p.bd+" bed"):null,p.ba!=null?p.ba+" bath":null,
@@ -1003,8 +1103,8 @@ function card(p){
   return `<article class="lc" data-id="${p.id}">
     <div class="tile ${p.img?"haspic":""}" style="${tile(p)}">
       ${p.img?`<img class="tp" src="${esc(p.img.replace(/\.webp$/,"@480.webp"))}" srcset="${esc(p.img.replace(/\.webp$/,"@480.webp"))} 480w, ${esc(p.img)} 1200w" sizes="(max-width:760px) 100vw, 380px" alt="${esc(p.type)} on the beach at ${esc(p.loc)}, ${esc(p.country)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(this.src.indexOf('@480')>-1){this.removeAttribute('srcset');this.src=this.src.replace('@480','')}else{this.closest('.tile').classList.remove('haspic');this.remove()}">`:""}
-      <span class="fl">${p.flag}</span>
-      <div class="tileTop">${p.verified?'<span class="vchip">✓ VERIFIED</span>':""}</div>
+      ${p.img?"":`<span class="fl">${p.flag}</span>`}
+      <div class="tileTop">${p.verified?'<span class="vchip"><i aria-hidden="true">✓</i> Verified</span>':""}</div>
       <button class="fav ${S.fav.has(p.id)?"on":""}" data-fav="${p.id}" aria-label="Save to shortlist" title="Save to shortlist">${S.fav.has(p.id)?"★":"☆"}</button>
       <div class="tileBot">
         ${p.metres!=null?`<span class="dchip">◂ <b>${p.metres} m</b> to the water</span>`
@@ -1014,10 +1114,10 @@ function card(p){
       <span class="ph">Photo: ${esc(p.src)}</span>
     </div>
     <div class="lcb">
-      <div class="lcp"><span class="p">${money(p.usd)}</span><span class="pl">${esc(p.local)}</span></div>
+      <div class="lcp"><span class="p">${money(p.usd)}</span>${sameLocal(p)?"":`<span class="pl">${esc(p.local)}</span>`}</div>
       ${p.noCosts?`<div class="taxinc" style="font-size:11.5px;margin-top:-4px;font-weight:650">All taxes and fees included</div>`:COSTS[p.country]?`<div style="font-size:11.5px;color:var(--muted);margin-top:-4px">≈ ${money(Math.round(p.usd*(1+(COSTS[p.country].lo+COSTS[p.country].hi)/200)))} all-in, incl. ${COSTS[p.country].lo}–${COSTS[p.country].hi}% purchase costs</div>`:""}
       <div class="lct">${esc(p.name)}</div>
-      <div class="lcl">${esc(p.loc)}, ${esc(p.country)}</div>
+      <div class="lcl"><span class="lfl" aria-hidden="true">${p.flag}</span><span>${esc(p.loc)}, ${esc(p.country)}</span></div>
       ${p.evid?`<div class="lcq" title="The seller's own words">${esc(p.evid.replace(/^[“"]|[”"]$/g,"").slice(0,140))}</div>`:""}
       ${bits.length?`<div class="meta">${bits.map(b=>`<span>${b}</span>`).join('<i>·</i>')}</div>`:""}
       <div class="tagrow">
@@ -1854,13 +1954,45 @@ sysbar.className="sysbar";sysbar.id="sysbar";sysbar.setAttribute("role","status"
 document.body.appendChild(sysbar);
 function sys(msg,warn){sysbar.textContent=msg;sysbar.classList.toggle("warn",!!warn);sysbar.classList.add("on")}
 function sysoff(){sysbar.classList.remove("on")}
-addEventListener("offline",()=>sys("You are offline — photos and source links will not open until the connection is back.",true));
+addEventListener("offline",()=>sys("You are offline. Photos and source links will not open until the connection is back.",true));
 addEventListener("online",sysoff);
+/* Only our own script errors raise the bar. A blocked analytics tag (any ad
+   blocker) is a resource error with no filename, and a cross-origin script
+   reports "Script error." with nothing else; neither breaks the page. */
 addEventListener("error",e=>{
-  if(e&&e.target&&e.target.tagName==="IMG")return;
+  if(!(e instanceof ErrorEvent))return;
+  const f=e.filename||"";
+  if(!f||!f.startsWith(location.origin)||/^Script error\.?$/.test(e.message||""))return;
   sys("Something went wrong on this page. Reload to carry on.");
-},true);
+});
 
+
+/* ─── round 2, 23 Nov · header height, phone header on scroll, hero photos ── */
+(function(){
+  const top=document.querySelector("header.top"),R=document.documentElement;if(!top)return;
+  let away=false,lastY=scrollY;
+  const setH=()=>R.style.setProperty("--hdr",(away?0:top.offsetHeight)+"px");
+  if(window.ResizeObserver)new ResizeObserver(setH).observe(top);setH();
+  const show=()=>{if(away){away=false;top.classList.remove("away");setH()}};
+  addEventListener("scroll",()=>{
+    const y=scrollY,phone=innerWidth<=980;
+    if(!phone||y<320||y<lastY-8)show();
+    else if(y>lastY+8&&!top.contains(document.activeElement)&&!away){away=true;top.classList.add("away");setH()}
+    lastY=y;
+  },{passive:true});
+  top.addEventListener("focusin",show);
+})();
+(function(){
+  const w=document.querySelector("#v-browse .hero .wrap");if(!w)return;
+  /* three homes picked for the photograph, looked up live so the price,
+     the currency and a retirement are always the inventory's own */
+  const ps=[401,207,402].map(id=>INVENTORY.find(p=>p.id===id)).filter(p=>p&&p.img&&!p.down);
+  if(ps.length<3)return;
+  const d=document.createElement("div");d.className="hcol";
+  const draw=()=>{d.innerHTML=ps.map((p,i)=>`<a class="hc hc${i}" href="${pagePath(p)}"><img src="${esc(p.img.replace(/\.webp$/,"@480.webp"))}" alt="${esc(p.type)} on the beach at ${esc(p.loc)}, ${esc(p.country)}" width="480" height="320" loading="lazy" decoding="async"><span><b>${money(p.usd)}</b>${esc(p.loc)}, ${esc(p.country)}</span></a>`).join("")};
+  draw();w.appendChild(d);w.classList.add("hasCol");
+  const c=$("cur");if(c)c.addEventListener("change",()=>setTimeout(draw,0));
+})();
 /* ─── 29 · price presets ────────────────────────────────────────── */
 (function(){
   const hint=$("priceHint");if(!hint)return;

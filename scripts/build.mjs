@@ -111,6 +111,10 @@ if (NEW_REJECTIONS.length) {
     if (!fs.existsSync(path.join(root, "public", a.img))) { held.push(a.id); continue }
     const { photo_url, lat, lon, ...listing } = a;
     if (lat != null && lon != null) COORDS.byId[a.id] = { lat, lon };
+    /* "Sunny Beach, Bulgaria" plus the country made "Sunny Beach, Bulgaria,
+       Bulgaria" on every card and page; the country is always added after. */
+    if (listing.loc && listing.country && listing.loc.endsWith(", " + listing.country) && listing.loc !== listing.country)
+      listing.loc = listing.loc.slice(0, -(listing.country.length + 2));
     INVENTORY.push(listing);
     have.add(a.id);
   }
@@ -205,7 +209,7 @@ let app = tmpl.replace("/*__DATA__*/", () => dataOut);
   if (!mapBtn) throw new Error("build: the Map button in the template changed, so the ES link cannot be placed next to it");
   if (!app.includes('href="/es/" style')) {
     app = app.replace(mapBtn, mapBtn +
-      '\n    <a class="btno sm" href="/es/" style="text-decoration:none" hreflang="es" title="La version en espanol">ES</a>');
+      '\n    <a class="btno sm" href="/es/" style="text-decoration:none" hreflang="es" title="La versión en español">ES</a>');
   }
   const press = '<a href="/press/">Press and data</a></div>';
   if (app.includes(press)) {
@@ -259,7 +263,6 @@ const NO_DASH = [
   ["what is being sold — freehold, leasehold", "what is being sold: freehold, leasehold"],
   ["matching it appears — which, in the", "matching it appears, which, in the"],
   ["in the browser tab — no account is created", "in the browser tab. No account is created"],
-  ["You are offline — photos and source links", "You are offline. Photos and source links"],
   ["to non-residents at all — check before you count", "to non-residents at all. Check before you count"],
   ["OnlyBeachfrontHomes — the marketplace for beachfront property only", "OnlyBeachfrontHomes: the marketplace for beachfront property only"],
   ["from $34,500 — OnlyBeachfrontHomes", "from $34,500 | OnlyBeachfrontHomes"],
