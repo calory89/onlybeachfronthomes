@@ -126,7 +126,7 @@ ${alertForm(true, allCs, esCountry, esc)}
 ${chart(false)}
 <h2>Every country with two or more listings</h2>
 ${tblEn}
-<p><a class="btn ghost" href="/beachfront-index/${month}.csv" download>Download the CSV</a> <a class="btn ghost" href="/what-100k-buys-on-the-beach/">What $100,000 buys, by country</a></p>
+<p><a class="btn ghost" href="/beachfront-index/${month}.csv" download>Download the CSV</a> <a class="btn ghost" href="/what-100k-buys-on-the-beach/">What $100,000 buys, by country</a> <a class="btn ghost" href="/beachfront-living-index/">Beachfront Living Index</a></p>
 <h2>How to read it, and how to use it</h2>
 <p>"Cheapest" is the lowest asking price we have verified, not the cheapest home in the country. The median is across our listings in that country, so a small sample moves it. Per m² figures need at least three listings that state a built area. Free to quote and republish under CC BY 4.0, with a link to this page.</p>
 <p class="note">Rebuilt every day; the month in the title is the month of the data. Asking prices converted to US dollars at the reference rate on each listing.</p>`,
@@ -143,7 +143,7 @@ ${tblEn}
 ${chart(true)}
 <h2>Todos los países con dos fichas o más</h2>
 ${tblEs}
-<p><a class="btn ghost" href="/beachfront-index/${month}.csv" download>Descargar el CSV</a> <a class="btn ghost" href="/es/que-se-compra-con-100000-dolares/">Qué se compra con 100.000 $</a></p>
+<p><a class="btn ghost" href="/beachfront-index/${month}.csv" download>Descargar el CSV</a> <a class="btn ghost" href="/es/que-se-compra-con-100000-dolares/">Qué se compra con 100.000 $</a> <a class="btn ghost" href="/es/indice-de-vida-en-primera-linea/">Índice de vida en primera línea</a></p>
 <h2>Cómo leerlo y cómo usarlo</h2>
 <p>"La más barata" es el precio más bajo que hemos verificado, no la casa más barata del país. La mediana es la de nuestras fichas en ese país, así que una muestra pequeña la mueve. Las cifras por m² necesitan al menos tres fichas que indiquen superficie construida. Se puede citar y republicar libremente bajo CC BY 4.0, con un enlace a esta página.</p>
 <p class="note">Se reconstruye cada día; el mes del título es el de los datos. Precios pedidos convertidos a dólares al cambio de referencia de cada ficha.</p>`,
