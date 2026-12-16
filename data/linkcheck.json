@@ -1,10 +1,11 @@
 {
- "checked": "2026-12-16T02:37:25.605Z",
+ "checked": "2026-12-16T17:31:51.780Z",
  "count": 374,
  "tally": {
   "live": 118,
-  "blocked": 231,
-  "gone": 24,
+  "blocked": 238,
+  "gone": 16,
+  "unreachable": 1,
   "error": 1
  },
  "results": {
@@ -251,8 +252,8 @@
   "32": {
    "id": 32,
    "at": "2026-12-16",
-   "code": 410,
-   "state": "gone",
+   "code": 403,
+   "state": "blocked",
    "last_live": null,
    "first_seen": "2026-11-22"
   },
@@ -490,16 +491,16 @@
   "60": {
    "id": 60,
    "at": "2026-12-16",
-   "code": 410,
-   "state": "gone",
+   "code": 403,
+   "state": "blocked",
    "last_live": null,
    "first_seen": "2026-11-22"
   },
   "61": {
    "id": 61,
    "at": "2026-12-16",
-   "code": 410,
-   "state": "gone",
+   "code": 403,
+   "state": "blocked",
    "last_live": null,
    "first_seen": "2026-11-22"
   },
@@ -631,8 +632,8 @@
   "78": {
    "id": 78,
    "at": "2026-12-16",
-   "code": 410,
-   "state": "gone",
+   "code": 403,
+   "state": "blocked",
    "last_live": null,
    "first_seen": "2026-11-22"
   },
@@ -702,11 +703,8 @@
   "87": {
    "id": 87,
    "at": "2026-12-16",
-   "code": 200,
-   "state": "live",
-   "evidence_share": 1,
-   "evidence": true,
-   "price_on_page": true,
+   "state": "unreachable",
+   "note": "fetch failed",
    "last_live": "2026-12-16",
    "first_seen": "2026-11-22"
   },
@@ -756,8 +754,8 @@
   "93": {
    "id": 93,
    "at": "2026-12-16",
-   "code": 410,
-   "state": "gone",
+   "code": 403,
+   "state": "blocked",
    "last_live": null,
    "first_seen": "2026-11-22"
   },
@@ -788,16 +786,16 @@
   "98": {
    "id": 98,
    "at": "2026-12-16",
-   "code": 410,
-   "state": "gone",
+   "code": 403,
+   "state": "blocked",
    "last_live": null,
    "first_seen": "2026-11-22"
   },
   "99": {
    "id": 99,
    "at": "2026-12-16",
-   "code": 410,
-   "state": "gone",
+   "code": 403,
+   "state": "blocked",
    "last_live": null,
    "first_seen": "2026-11-22"
   },
@@ -850,7 +848,7 @@
   "105": {
    "id": 105,
    "at": "2026-12-16",
-   "code": 429,
+   "code": 403,
    "state": "blocked",
    "last_live": null,
    "first_seen": "2026-11-22"
@@ -897,7 +895,7 @@
   "112": {
    "id": 112,
    "at": "2026-12-16",
-   "code": 429,
+   "code": 403,
    "state": "blocked",
    "last_live": null,
    "first_seen": "2026-11-22"
@@ -935,8 +933,8 @@
   "117": {
    "id": 117,
    "at": "2026-12-16",
-   "code": 500,
-   "state": "error",
+   "code": 410,
+   "state": "gone",
    "last_live": null,
    "first_seen": "2026-11-22"
   },
@@ -1245,11 +1243,8 @@
   "150": {
    "id": 150,
    "at": "2026-12-16",
-   "code": 200,
-   "state": "live",
-   "evidence_share": 1,
-   "evidence": true,
-   "price_on_page": true,
+   "code": 401,
+   "state": "error",
    "last_live": "2026-12-16",
    "first_seen": "2026-11-22"
   },
@@ -2682,9 +2677,12 @@
   "455": {
    "id": 455,
    "at": "2026-12-16",
-   "code": 410,
-   "state": "gone",
-   "last_live": "2026-12-06",
+   "code": 200,
+   "state": "live",
+   "evidence_share": 0.91,
+   "evidence": true,
+   "price_on_page": true,
+   "last_live": "2026-12-16",
    "first_seen": "2026-11-22"
   },
   "456": {
@@ -2734,9 +2732,12 @@
   "461": {
    "id": 461,
    "at": "2026-12-16",
-   "code": 410,
-   "state": "gone",
-   "last_live": "2026-12-02",
+   "code": 200,
+   "state": "live",
+   "evidence_share": 1,
+   "evidence": true,
+   "price_on_page": true,
+   "last_live": "2026-12-16",
    "first_seen": "2026-11-22"
   },
   "462": {
