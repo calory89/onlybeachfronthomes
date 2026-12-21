@@ -280,6 +280,35 @@ Disallow: /api/
 
 Sitemap: ${SITE}/sitemap.xml
 `);
+    /* IndexNow key (the same shared key Carlos's other sites use) and llms.txt for AI assistants.
+       llms.txt is written from what this build just produced: the live listing count and the real
+       titles of the pages, so it cannot go stale or say anything the site does not. */
+    fs.writeFileSync(path.join(root, "public/fcdc92d250795ee289a08d2647acd7ae.txt"), "fcdc92d250795ee289a08d2647acd7ae");
+    {
+      const titleOf = loc => {
+        try {
+          const h = fs.readFileSync(path.join(root, "public", loc, loc.endsWith("/") ? "index.html" : ""), "utf8");
+          const m = h.match(/<title>([^<]*)<\/title>/i);
+          return m ? m[1].replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').trim() : "";
+        } catch { return ""; }
+      };
+      const home = titleOf("/");
+      const desc = (() => {
+        try {
+          const h = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
+          const m = h.match(/<meta name="description" content="([^"]*)"/i);
+          return m ? m[1].replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'") : "";
+        } catch { return ""; }
+      })();
+      const lines = ["# OnlyBeachfrontHomes", ""];
+      if (desc) lines.push("> " + desc, "");
+      if (home) lines.push(home, "");
+      lines.push(`The index currently lists ${homes.length} beachfront homes for sale.`, "");
+      lines.push("## Pages", "", `- [Home](${SITE}/)`);
+      for (const o of pages.slice(0, 60)) { const t = titleOf(o.loc); if (t) lines.push(`- [${t}](${SITE}${o.loc})`); }
+      lines.push("", "## More", "", `- Sitemap: ${SITE}/sitemap.xml`, `- Spanish version: ${SITE}/es/`, "");
+      fs.writeFileSync(path.join(root, "public/llms.txt"), lines.join("\n"));
+    }
     return { homes: homes.length, pages: pages.length + 1, spanish: spanish.length };
   }
 }
