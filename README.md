@@ -32,7 +32,7 @@ These are not style preferences. Each one is a mistake that reached production o
 2. **Every photo the page asks for exists in `public/img/`.** The image folder
    vanished from the server once and the site quietly fell back to drawings.
 3. **The inline script parses** and every JSON-LD block is valid JSON.
-4. **Luxury Beach Residence is the cheapest listing**, and no listing is missing a
+4. **Eco Beach City is in the inventory with its current price**, and no listing is missing a
    photo or a real external link.
 5. **No file over 25 MiB** — Cloudflare Pages rejects the entire deploy if one exists.
 

@@ -68,6 +68,15 @@ export function generateRedirects(ctx) {
     }
   }
 
+  /* 2b. listing 1 was renamed on 1 January 2027; its old addresses, whatever
+         the name was, lead to the page it has now. */
+  const one = live.get(1);
+  if (one) {
+    const was = "luxury-beach-residence-residence-in-a-300-ha-beachfront-estate-1/";
+    add(`/home/indonesia/${was}`, listingPath(one));
+    add(`/es/casa/indonesia/${was}`, esListingPath(one));
+  }
+
   /* 3. a country whose Spanish name was missing, so its Spanish pages went
         out under the English slug. Poland was published as /es/pais/poland/
         and /es/casa/poland/... until its Spanish name was added on

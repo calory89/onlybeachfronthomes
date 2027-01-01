@@ -107,7 +107,7 @@ if (NEW_REJECTIONS.length) {
 }
 {
   const have = new Set(INVENTORY.map(p => p.id));
-  const floor = Math.min(...INVENTORY.map(p => p.usd));
+  const floor = 34500; /* fixed 1 January 2027: it used to follow our cheapest listing, whose price changed */
   const held = [];
   let retiredAdds = 0;
   for (const a of ADDITIONS) {

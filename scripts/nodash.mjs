@@ -50,7 +50,7 @@ export const NO_DASH = [
   ["You are offline — photos and source links", "You are offline. Photos and source links"],
   ["to non-residents at all — check before you count", "to non-residents at all. Check before you count"],
   ["OnlyBeachfrontHomes — the marketplace for beachfront property only", "OnlyBeachfrontHomes: the marketplace for beachfront property only"],
-  ["from $34,500 — OnlyBeachfrontHomes", "from $34,500 | OnlyBeachfrontHomes"],
+  [" — OnlyBeachfrontHomes", " | OnlyBeachfrontHomes"],
   ["Thanks — flagged for review", "Thanks, flagged for review"],
   ["Facilities on site — tick everything that applies", "Facilities on site, tick everything that applies"],
   ["Tenure — what exactly is being sold?", "Tenure: what exactly is being sold?"],

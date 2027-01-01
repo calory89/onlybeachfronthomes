@@ -72,10 +72,9 @@ else {
 }
 {
   const inv = INV;
-  const cheapest = Math.min(...inv.map(p => p.usd));
-  const lbr = inv.find(p => /Luxury Beach Residence/i.test(p.name));
-  if (!lbr) fail.push("Luxury Beach Residence is not in the inventory");
-  else if (lbr.usd !== cheapest) fail.push(`LBR at $${lbr.usd} is not the cheapest listing ($${cheapest})`);
+  const ebc = inv.find(p => /Eco Beach City/i.test(p.name));
+  if (!ebc) fail.push("Eco Beach City is not in the inventory");
+  else if (ebc.usd !== 69950) fail.push(`Eco Beach City at $${ebc.usd}: the current price is $69,950`);
   const noPhoto = inv.filter(p => !p.img);
   if (noPhoto.length) fail.push(`${noPhoto.length} listing(s) with no photo: ${noPhoto.slice(0, 3).map(p => p.name).join(", ")}`);
   const badUrl = inv.filter(p => !/^https?:\/\//.test(p.url || ""));
@@ -142,7 +141,7 @@ else {
   } catch (e) { warn.push("coordinate sanity check could not run: " + e.message) }
   const longName = inv.filter(p => p.name.length > 110);
   if (longName.length) warn.push(`${longName.length} listing name(s) longer than 110 characters`);
-  console.log(`inventory: ${inv.length} listings · ${new Set(inv.map(p => p.country)).size} countries · from $${cheapest.toLocaleString("en-US")}`);
+  console.log(`inventory: ${inv.length} listings · ${new Set(inv.map(p => p.country)).size} countries · from $${Math.min(...inv.map(p => p.usd)).toLocaleString("en-US")}`);
 }
 
 /* 4c — the evidence is the product. A listing whose quote does not actually
